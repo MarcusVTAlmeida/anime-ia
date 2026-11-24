@@ -1,5 +1,5 @@
 {
-  "modo": "mock",
+  "modo": "funcao",
   "funcaoNome": "gerarTurnoIA",
   "timeoutMs": 30000
 }

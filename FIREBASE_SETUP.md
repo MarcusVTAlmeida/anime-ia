@@ -108,14 +108,20 @@ Cadastre a chave do provedor somente como secret:
 firebase functions:secrets:set IA_API_KEY
 ```
 
-O código da Function usa por padrão:
+A Function usa apenas modelos gratuitos do OpenCode Go, nesta ordem de fallback:
 
 ```text
-Provedor: https://opencode.ai/inference/go/openai/v1
-Modelo:   hy4-flash-free
+1. hy4-flash-free
+2. hungerg-free
+3. beam-free
+4. iceman-contributor-free
 ```
 
-Se quiser alterar, use variáveis de ambiente da Function (`IA_PROVEDOR_URL`, `IA_PROVEDOR_MODELO`), não o app.
+Se um modelo falhar por limite, timeout, erro do provedor ou resposta vazia, o próximo é tentado. `IA_PROVEDOR_MODELO` pode escolher um desses modelos gratuitos para começar a fila; modelos pagos são ignorados de propósito.
+
+O `opencode/big-pickle` também é gratuito, mas pertence a outro provedor (`opencode`, não `opencode-go`) e não entra nesse fallback.
+
+Se quiser alterar a URL do provedor, use `IA_PROVEDOR_URL`. Não coloque chave no app.
 
 Deploy:
 
