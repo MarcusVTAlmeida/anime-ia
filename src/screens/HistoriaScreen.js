@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,6 +12,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../navigation/GameContext';
+import { removerPersonagem } from '../services/gameStorage';
+import { removerEpilogoPendente } from '../services/firebaseSync';
+import { removerMundo } from '../services/worldStorage';
 import { Botao, Cartao, Etiqueta, Rotulo, TituloSecao } from '../ui/components';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 
@@ -27,12 +31,14 @@ function TelaStatus({ tema, children }) {
 
 export default function HistoriaScreen({ navigation }) {
   const {
+    universoId,
     universo,
     tema,
     carregando,
     erroCarga,
     personagem,
     campanha,
+    mundo,
     pensando,
     erroTurno,
     executarTurno,
@@ -40,12 +46,16 @@ export default function HistoriaScreen({ navigation }) {
   } = useGame();
 
   const [entrada, setEntrada] = useState('');
+  const [campoAcaoAberto, setCampoAcaoAberto] = useState(false);
+  const [reiniciando, setReiniciando] = useState(false);
   const scrollRef = useRef(null);
 
-  const local = universo?.locais?.find(
-    item => item.id === campanha?.localAtual,
-  );
+  const localId = mundo?.jogador?.localAtual || campanha?.localAtual;
+  const local = universo?.locais?.find(item => item.id === localId);
+  const ilha = universo?.knowledge?.getIsland?.(localId);
+  const nomeLocal = ilha?.nome || local?.nome || 'Em alto-mar';
   const turnoAtual = campanha?.memoria?.totalTurnos || 0;
+  const escolhasSugeridas = (campanha?.escolhasAtuais || []).slice(0, 3);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -63,6 +73,33 @@ export default function HistoriaScreen({ navigation }) {
     const resultado = await executarTurno(texto);
     if (resultado?.ok) {
       setEntrada('');
+      setCampoAcaoAberto(false);
+    }
+  }
+
+  async function comecarNovaHistoria() {
+    if (!personagem?.id || reiniciando) {
+      return;
+    }
+
+    setReiniciando(true);
+
+    try {
+      await removerPersonagem(personagem.id);
+      await removerMundo(universoId, personagem.id);
+      await removerEpilogoPendente(universoId);
+      const pai = navigation.getParent?.();
+      if (pai?.replace) {
+        pai.replace('Criacao', { universoId });
+      } else {
+        navigation.navigate('Criacao', { universoId });
+      }
+    } catch {
+      setReiniciando(false);
+      Alert.alert(
+        'Não foi possível começar outra história',
+        'Os dados da aventura anterior não puderam ser removidos. Tente novamente.',
+      );
     }
   }
 
@@ -100,6 +137,61 @@ export default function HistoriaScreen({ navigation }) {
     );
   }
 
+  if (campanha.epilogo) {
+    return (
+      <SafeAreaView
+        style={[estilos.tela, { backgroundColor: tema.fundo }]}
+        edges={['left', 'right']}
+      >
+        <ScrollView
+          contentContainerStyle={estilos.conteudo}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={estilos.cabecalho}>
+            <View style={estilos.cabecalhoInfo}>
+              <Rotulo tema={tema}>FIM DA JORNADA</Rotulo>
+              <Text style={[estilos.local, { color: tema.texto }]}>
+                {personagem.nome}
+              </Text>
+            </View>
+            <Etiqueta
+              texto="EPÍLOGO"
+              cor={tema.primaria}
+              fundo={comAlfa(tema.primaria, 0.1)}
+            />
+          </View>
+
+          <Cartao tema={tema} style={estilos.narrativa}>
+            <Text style={[estilos.textoNarrativa, { color: tema.texto }]}>
+              {campanha.epilogo}
+            </Text>
+            <View style={[estilos.assinatura, { borderTopColor: tema.borda }]}>
+              <Text
+                style={[
+                  estilos.assinaturaTexto,
+                  { color: tema.textoSecundario },
+                ]}
+              >
+                A jornada deste personagem terminou. O mar de One Piece continua.
+              </Text>
+            </View>
+          </Cartao>
+
+          <Botao
+            titulo={
+              reiniciando ? 'Preparando nova história...' : 'Começar nova história'
+            }
+            tema={tema}
+            tipo="destaque"
+            onPress={comecarNovaHistoria}
+            desabilitado={reiniciando}
+            style={estilos.botaoStatus}
+          />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   const config = universo.config;
   const textos = config.textos || {};
 
@@ -127,7 +219,7 @@ export default function HistoriaScreen({ navigation }) {
                   : `TURNO ${turnoAtual}`}
               </Rotulo>
               <Text style={[estilos.local, { color: tema.texto }]}>
-                {local?.nome || 'Em alto-mar'}
+                {nomeLocal}
               </Text>
             </View>
             <Etiqueta
@@ -192,79 +284,89 @@ export default function HistoriaScreen({ navigation }) {
             </View>
           ) : null}
 
-          {campanha.escolhasAtuais?.length > 0 ? (
-            <View style={estilos.escolhas}>
-              <TituloSecao tema={tema}>
-                {textos.escolhasTitulo || 'O que você faz?'}
-              </TituloSecao>
-              {campanha.escolhasAtuais.map((escolha, indice) => (
-                <Botao
-                  key={`${indice}-${escolha}`}
-                  titulo={escolha}
-                  tema={tema}
-                  tipo="secundario"
-                  onPress={() => enviar(escolha)}
-                  desabilitado={pensando}
-                  style={estilos.botaoEscolha}
-                  textoStyle={estilos.textoEscolha}
-                />
-              ))}
-            </View>
-          ) : null}
+          <View style={estilos.escolhas}>
+            <TituloSecao tema={tema}>
+              {textos.escolhasTitulo || 'O que você faz?'}
+            </TituloSecao>
+            {escolhasSugeridas.map((escolha, indice) => (
+              <Botao
+                key={`${indice}-${escolha}`}
+                titulo={escolha}
+                tema={tema}
+                tipo="secundario"
+                onPress={() => enviar(escolha)}
+                desabilitado={pensando}
+                style={estilos.botaoEscolha}
+                textoStyle={estilos.textoEscolha}
+              />
+            ))}
+            <Botao
+              titulo="Fazer outra coisa…"
+              tema={tema}
+              tipo="fantasma"
+              onPress={() => setCampoAcaoAberto(true)}
+              desabilitado={pensando}
+              style={estilos.botaoEscolha}
+              textoStyle={estilos.textoEscolha}
+            />
+          </View>
         </ScrollView>
 
-        <View
-          style={[
-            estilos.areaAcao,
-            {
-              backgroundColor: tema.superficie,
-              borderTopColor: tema.borda,
-            },
-          ]}
-        >
-          <View style={estilos.tituloAcao}>
-            <TituloSecao tema={tema}>
-              {textos.acaoLivreTitulo || 'Ação livre'}
-            </TituloSecao>
-            <Text style={[estilos.contador, { color: tema.textoSecundario }]}>
-              {entrada.length}/300
+        {campoAcaoAberto ? (
+          <View
+            style={[
+              estilos.areaAcao,
+              {
+                backgroundColor: tema.superficie,
+                borderTopColor: tema.borda,
+              },
+            ]}
+          >
+            <View style={estilos.tituloAcao}>
+              <TituloSecao tema={tema}>
+                {textos.acaoLivreTitulo || 'Ação livre'}
+              </TituloSecao>
+              <Text style={[estilos.contador, { color: tema.textoSecundario }]}>
+                {entrada.length}/300
+              </Text>
+            </View>
+            <View style={estilos.linhaEntrada}>
+              <TextInput
+                value={entrada}
+                onChangeText={valor => {
+                  setEntrada(valor);
+                  if (erroTurno) {
+                    limparErro();
+                  }
+                }}
+                placeholder={textos.placeholderAcao || 'Descreva sua ação...'}
+                placeholderTextColor={tema.textoSecundario}
+                multiline
+                maxLength={300}
+                autoFocus
+                style={[
+                  estilos.entrada,
+                  {
+                    color: tema.texto,
+                    borderColor: tema.borda,
+                    backgroundColor: comAlfa(tema.primaria, 0.03),
+                  },
+                ]}
+              />
+              <Botao
+                titulo={pensando ? '...' : 'Enviar'}
+                tema={tema}
+                onPress={() => enviar(entrada)}
+                desabilitado={pensando || entrada.trim().length === 0}
+                style={estilos.botaoEnviar}
+                textoStyle={estilos.textoEnviar}
+              />
+            </View>
+            <Text style={[estilos.dica, { color: tema.textoSecundario }]}>
+              {textos.dica || 'Suas escolhas mudam a maré.'}
             </Text>
           </View>
-          <View style={estilos.linhaEntrada}>
-            <TextInput
-              value={entrada}
-              onChangeText={valor => {
-                setEntrada(valor);
-                if (erroTurno) {
-                  limparErro();
-                }
-              }}
-              placeholder={textos.placeholderAcao || 'Descreva sua ação...'}
-              placeholderTextColor={tema.textoSecundario}
-              multiline
-              maxLength={300}
-              style={[
-                estilos.entrada,
-                {
-                  color: tema.texto,
-                  borderColor: tema.borda,
-                  backgroundColor: comAlfa(tema.primaria, 0.03),
-                },
-              ]}
-            />
-            <Botao
-              titulo={pensando ? '...' : 'Enviar'}
-              tema={tema}
-              onPress={() => enviar(entrada)}
-              desabilitado={pensando || entrada.trim().length === 0}
-              style={estilos.botaoEnviar}
-              textoStyle={estilos.textoEnviar}
-            />
-          </View>
-          <Text style={[estilos.dica, { color: tema.textoSecundario }]}>
-            {textos.dica || 'Suas escolhas mudam a maré.'}
-          </Text>
-        </View>
+        ) : null}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

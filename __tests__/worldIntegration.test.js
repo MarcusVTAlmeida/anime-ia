@@ -69,6 +69,10 @@ describe('integração do mundo com prompt e IA simulada', () => {
     });
 
     expect(mundo.jogador.localAtual).toBe('foosha-village');
+    expect(mundo.procedural.seed).toBeTruthy();
+    expect(prompt).toContain('Semente persistente');
+    expect(prompt).toContain('Nível de divergência');
+    expect(prompt).toContain('EVENTOS RECENTES E CAUSAS');
     expect(prompt).toContain('Foosha Village');
     expect(prompt).toContain('Monkey D. Luffy');
     expect(prompt).not.toContain('Capitã Mara');
@@ -138,5 +142,81 @@ describe('integração do mundo com prompt e IA simulada', () => {
         : [],
     ).toHaveLength(0);
     expect(resultado.mundo.jogador.localAtual).toBe(campanha.localAtual);
+  });
+
+  test('sugestão procedural entra no prompt e vira evento com causa', async () => {
+    const personagem = criarPersonagem(
+      {
+        nome: 'Rina Maré-Baixa',
+        estiloLutaId: 'passo-da-nevoa',
+        atributos: {
+          forca: 4,
+          agilidade: 6,
+          resistencia: 4,
+          percepcao: 6,
+          carisma: 5,
+        },
+      },
+      universo,
+    );
+    const campanha = criarCampanha({ universo, personagem });
+    const mundo = normalizarMundo(
+      criarEstadoInicial('romance-dawn', Date.now(), {
+        seed: 'seed-integracao',
+      }),
+    );
+    const sugestaoProcedural = {
+      id: 'proc-1-integracao',
+      tipo: 'encontro',
+      resumo: 'Luffy cruza seu caminho em Foosha.',
+      personagens: ['monkey-d-luffy'],
+      local: 'foosha-village',
+      origem: 'procedural',
+    };
+    const acao = 'Observar o porto com calma.';
+
+    const prompt = montarPrompt({
+      universo,
+      personagem,
+      memoria: campanha.memoria,
+      acao,
+      localAtual: campanha.localAtual,
+      missoes: campanha.missoes,
+      mundo,
+      sugestaoProcedural,
+    });
+
+    expect(prompt).toContain(sugestaoProcedural.id);
+    expect(prompt).toContain('SUGESTÃO PROCEDURAL');
+
+    const resposta = await gerarTurno({
+      prompt,
+      universoId: 'onepiece',
+      limites: universo.config.limites,
+      contexto: {
+        universo,
+        personagem,
+        memoria: campanha.memoria,
+        acao,
+        localAtual: campanha.localAtual,
+        mundo,
+        sugestaoProcedural,
+      },
+    });
+
+    const resultado = validarMundo(mundo, resposta.mundo, {
+      acao,
+      agora: new Date(Date.UTC(2026, 10, 24, 12, 0, 0)),
+      locais: universo.locais,
+      locaisValidos: universo.locais.map(local => local.id),
+      npcs: universo.npcs,
+      sugestaoProcedural,
+    });
+
+    const evento = resultado.mundo.eventos[resultado.mundo.eventos.length - 1];
+    expect(evento.causaId).toBe(sugestaoProcedural.id);
+    expect(evento.origem).toBe('procedural');
+    expect(evento.tipo).toBe('encontro');
+    expect(resultado.mundo.procedural.contadorEventos).toBe(evento.ordem);
   });
 });

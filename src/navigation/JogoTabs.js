@@ -1,9 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import FichaScreen from '../screens/FichaScreen';
 import HistoriaScreen from '../screens/HistoriaScreen';
-import MissoesScreen from '../screens/MissoesScreen';
+import HistoricoScreen from '../screens/HistoricoScreen';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
 import { obterTema } from '../ui/tema';
 import { GameProvider } from './GameContext';
@@ -82,21 +81,12 @@ export default function JogoTabs({ navigation, route }) {
           }}
         />
         <Tabs.Screen
-          name="Ficha"
-          component={FichaScreen}
+          name="Historico"
+          component={HistoricoScreen}
           initialParams={params}
           options={{
-            title: 'Ficha',
-            tabBarIcon: icone('📋'),
-          }}
-        />
-        <Tabs.Screen
-          name="Missoes"
-          component={MissoesScreen}
-          initialParams={params}
-          options={{
-            title: 'Missões',
-            tabBarIcon: icone('🎯'),
+            title: 'Histórico',
+            tabBarIcon: icone('🕰️'),
           }}
         />
       </Tabs.Navigator>

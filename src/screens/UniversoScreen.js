@@ -11,6 +11,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { listarPersonagens, removerPersonagem } from '../services/gameStorage';
+import { removerMundo } from '../services/worldStorage';
+import {
+  carregarEpilogoPendente,
+  removerEpilogoPendente,
+} from '../services/firebaseSync';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
 import {
   BarraVida,
@@ -42,6 +47,7 @@ export default function UniversoScreen({ navigation, route }) {
   const tema = obterTema(universo);
 
   const [personagens, setPersonagens] = useState([]);
+  const [epilogoPendente, setEpilogoPendente] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
 
@@ -49,7 +55,9 @@ export default function UniversoScreen({ navigation, route }) {
     try {
       setErro(null);
       const lista = await listarPersonagens(universoId);
+      const epilogo = await carregarEpilogoPendente(universoId);
       setPersonagens(lista);
+      setEpilogoPendente(epilogo);
     } catch (falha) {
       setErro('Não foi possível ler os personagens salvos.');
     } finally {
@@ -65,8 +73,10 @@ export default function UniversoScreen({ navigation, route }) {
         try {
           setErro(null);
           const lista = await listarPersonagens(universoId);
+          const epilogo = await carregarEpilogoPendente(universoId);
           if (ativo) {
             setPersonagens(lista);
+            setEpilogoPendente(epilogo);
           }
         } catch (falha) {
           if (ativo) {
@@ -89,8 +99,8 @@ export default function UniversoScreen({ navigation, route }) {
 
   function confirmarExclusao(personagem) {
     Alert.alert(
-      'Excluir personagem',
-      `Apagar "${personagem.nome}" e a campanha deste personagem?`,
+      'Excluir aventura',
+      `Apagar "${personagem.nome}" e o mundo desta aventura?`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -99,14 +109,24 @@ export default function UniversoScreen({ navigation, route }) {
           onPress: async () => {
             try {
               await removerPersonagem(personagem.id);
+              await removerMundo(universoId, personagem.id);
               await carregarLista();
             } catch (falha) {
-              setErro('Não foi possível excluir o personagem.');
+              setErro('Não foi possível excluir a aventura.');
             }
           },
         },
       ],
     );
+  }
+
+  async function comecarNovaHistoria() {
+    try {
+      await removerEpilogoPendente(universoId);
+      navigation.navigate('Criacao', { universoId });
+    } catch (falha) {
+      setErro('Não foi possível iniciar uma nova história.');
+    }
   }
 
   if (!universo) {
@@ -173,11 +193,29 @@ export default function UniversoScreen({ navigation, route }) {
           </View>
         </View>
 
+        {epilogoPendente ? (
+          <View style={estilos.secao}>
+            <TituloSecao tema={tema}>Última jornada</TituloSecao>
+            <Cartao tema={tema} destaque style={estilos.cartaoEpilogo}>
+              <Rotulo tema={tema}>EPÍLOGO PENDENTE</Rotulo>
+              <Text style={[estilos.textoEpilogo, { color: tema.texto }]}>
+                {epilogoPendente.texto}
+              </Text>
+              <Botao
+                titulo="Começar nova história"
+                tema={tema}
+                tipo="destaque"
+                onPress={comecarNovaHistoria}
+                style={estilos.botaoEpilogo}
+              />
+            </Cartao>
+          </View>
+        ) : null}
+
         <View style={estilos.secao}>
-          <TituloSecao tema={tema}>Seus personagens</TituloSecao>
+          <TituloSecao tema={tema}>Suas aventuras</TituloSecao>
           <Text style={[estilos.textoSecao, { color: tema.textoSecundario }]}>
-            Continue uma campanha salva ou crie um novo navegante para este
-            universo.
+            Continue uma aventura salva ou comece uma nova neste universo.
           </Text>
 
           {erro ? (
@@ -204,13 +242,13 @@ export default function UniversoScreen({ navigation, route }) {
             <Cartao tema={tema} style={estilos.vazio}>
               <Text style={estilos.vazioEmoji}>⚓</Text>
               <Text style={[estilos.vazioTitulo, { color: tema.texto }]}>
-                Nenhum personagem ainda
+                Nenhuma aventura ainda
               </Text>
               <Text
                 style={[estilos.vazioTexto, { color: tema.textoSecundario }]}
               >
-                O primeiro passo é escolher um nome, um estilo de luta e como
-                você distribui seus atributos.
+                O primeiro passo é escolher um nome. A história começa no cânone
+                e muda conforme suas ações e escolhas.
               </Text>
             </Cartao>
           ) : (
@@ -269,7 +307,7 @@ export default function UniversoScreen({ navigation, route }) {
 
                     <View style={estilos.acoesPersonagem}>
                       <Botao
-                        titulo="Continuar"
+                        titulo="Continuar aventura"
                         tema={tema}
                         onPress={() =>
                           navigation.navigate('Jogo', {
@@ -298,93 +336,12 @@ export default function UniversoScreen({ navigation, route }) {
           )}
 
           <Botao
-            titulo="+ Criar novo personagem"
+            titulo="+ Nova aventura"
             tema={tema}
             tipo="destaque"
-            onPress={() => navigation.navigate('Criacao', { universoId })}
+            onPress={comecarNovaHistoria}
             style={estilos.botaoCriar}
           />
-        </View>
-
-        <View style={estilos.secao}>
-          <TituloSecao tema={tema}>Estilos de luta</TituloSecao>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={estilos.linhaEstilos}
-          >
-            {config.estilosDeLuta.map(estilo => {
-              const atributo = config.atributos.find(
-                item => item.chave === estilo.atributoPrincipal,
-              );
-              return (
-                <View
-                  key={estilo.id}
-                  style={[
-                    estilos.cartaoEstilo,
-                    {
-                      backgroundColor: tema.superficie,
-                      borderColor: tema.borda,
-                    },
-                  ]}
-                >
-                  <Text style={[estilos.nomeEstilo, { color: tema.texto }]}>
-                    {estilo.nome}
-                  </Text>
-                  <Text
-                    style={[
-                      estilos.textoEstilo,
-                      { color: tema.textoSecundario },
-                    ]}
-                  >
-                    {estilo.descricao}
-                  </Text>
-                  <Text
-                    style={[estilos.atributoEstilo, { color: tema.primaria }]}
-                  >
-                    Base: {atributo?.nome || estilo.atributoPrincipal}
-                  </Text>
-                </View>
-              );
-            })}
-          </ScrollView>
-        </View>
-
-        <View style={estilos.secao}>
-          <TituloSecao tema={tema}>Locais conhecidos</TituloSecao>
-          <View style={estilos.listaLocais}>
-            {universo.locais.map(local => (
-              <View
-                key={local.id}
-                style={[
-                  estilos.local,
-                  {
-                    backgroundColor: comAlfa(tema.primaria, 0.06),
-                    borderColor: comAlfa(tema.primaria, 0.16),
-                  },
-                ]}
-              >
-                <View style={estilos.localTopo}>
-                  <Text style={[estilos.nomeLocal, { color: tema.texto }]}>
-                    {local.nome}
-                  </Text>
-                  <Etiqueta
-                    texto={local.perigo.toUpperCase()}
-                    cor={local.perigo === 'Alto' ? tema.vida : tema.primaria}
-                    fundo={comAlfa(
-                      local.perigo === 'Alto' ? tema.vida : tema.primaria,
-                      0.12,
-                    )}
-                  />
-                </View>
-                <Text
-                  style={[estilos.textoLocal, { color: tema.textoSecundario }]}
-                >
-                  {local.descricao}
-                </Text>
-              </View>
-            ))}
-          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -466,6 +423,17 @@ const estilos = StyleSheet.create({
   },
   aviso: {
     marginBottom: ESPACO.md,
+  },
+  cartaoEpilogo: {
+    marginTop: ESPACO.md,
+  },
+  textoEpilogo: {
+    fontSize: FONTE.corpo,
+    lineHeight: 22,
+    marginTop: ESPACO.sm,
+  },
+  botaoEpilogo: {
+    marginTop: ESPACO.lg,
   },
   textoAviso: {
     fontSize: FONTE.corpo,

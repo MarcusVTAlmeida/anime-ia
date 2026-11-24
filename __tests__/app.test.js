@@ -17,5 +17,5 @@ test('renderiza a tela de login', async () => {
     .join(' ');
 
   expect(textos).toContain('ANIME IA');
-  expect(textos).toContain('Entrar e escolher universo');
+  expect(textos).toContain('Continuar no modo local');
 });

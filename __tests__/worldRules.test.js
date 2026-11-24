@@ -264,4 +264,158 @@ describe('validarMundo — regras do cânone', () => {
     expect(temViolacaoGrave(viagem)).toBe(false);
     expect(viagem.mundo.jogador.localAtual).toBe('mercado-naufragio');
   });
+
+  test('ação do jogador registra divergência com causa e ordem', () => {
+    const mundo = mundoInicial();
+    const resultado = validarMundo(
+      mundo,
+      {
+        npcs: [
+          {
+            id: 'monkey-d-luffy',
+            hostil: true,
+            memoria: 'O jogador o atacou perto do cais.',
+          },
+        ],
+        evento: 'O jogador atacou Luffy no cais de Foosha.',
+        eventoTipo: 'combate',
+        eventoOrigem: 'jogador',
+        eventoPersonagens: ['monkey-d-luffy'],
+      },
+      { agora: AGORA, acao: 'Atacar Luffy no cais.' },
+    );
+
+    expect(temViolacaoGrave(resultado)).toBe(false);
+    const evento = resultado.mundo.eventos[resultado.mundo.eventos.length - 1];
+
+    expect(evento).toMatchObject({
+      tipo: 'combate',
+      origem: 'jogador',
+      resumo: 'O jogador atacou Luffy no cais de Foosha.',
+      local: 'foosha-village',
+    });
+    expect(evento.personagens).toContain('monkey-d-luffy');
+    expect(evento.ordem).toBe(1);
+    expect(resultado.mundo.procedural.contadorEventos).toBe(1);
+  });
+
+  test('ataque e memória persistem para o turno seguinte', () => {
+    const primeiro = validarMundo(
+      mundoInicial(),
+      {
+        npcs: [
+          {
+            id: 'monkey-d-luffy',
+            hostil: true,
+            memoria: 'O jogador o atacou no cais.',
+          },
+        ],
+        evento: 'O jogador atacou Luffy no cais.',
+        eventoTipo: 'combate',
+      },
+      { agora: AGORA, acao: 'Atacar Luffy.' },
+    );
+
+    const segundo = validarMundo(
+      primeiro.mundo,
+      {
+        npcs: [
+          {
+            id: 'monkey-d-luffy',
+            memoria: 'O jogador voltou e tentou conversar depois do ataque.',
+          },
+        ],
+      },
+      {
+        agora: new Date(AGORA.getTime() + 60000),
+        acao: 'Conversar com Luffy.',
+      },
+    );
+
+    const luffy = segundo.mundo.personagens['monkey-d-luffy'];
+    expect(luffy.hostil).toBe(true);
+    expect(luffy.memorias).toHaveLength(2);
+    expect(luffy.memorias[0]).toMatch(/atacou/);
+  });
+
+  test('evento procedural aceita causa da sugestão', () => {
+    const sugestao = {
+      id: 'proc-1-teste',
+      tipo: 'encontro',
+      resumo: 'Luffy cruza seu caminho em Foosha.',
+      personagens: ['monkey-d-luffy'],
+      local: 'foosha-village',
+      origem: 'procedural',
+    };
+
+    const resultado = validarMundo(
+      mundoInicial(),
+      {
+        evento: 'Luffy cruza seu caminho e observa você.',
+        eventoTipo: 'encontro',
+        eventoOrigem: 'procedural',
+        eventoCausaId: sugestao.id,
+        eventoPersonagens: sugestao.personagens,
+      },
+      {
+        agora: AGORA,
+        acao: 'Observar o porto.',
+        sugestaoProcedural: sugestao,
+      },
+    );
+
+    const evento = resultado.mundo.eventos[resultado.mundo.eventos.length - 1];
+    expect(evento.causaId).toBe(sugestao.id);
+    expect(evento.origem).toBe('procedural');
+    expect(evento.personagens).toEqual(['monkey-d-luffy']);
+  });
+
+  test('evento causado por evento anterior é registrado como consequência', () => {
+    const primeiro = validarMundo(
+      mundoInicial(),
+      {
+        evento: 'O jogador atacou Luffy no cais de Foosha.',
+        eventoTipo: 'combate',
+        eventoPersonagens: ['monkey-d-luffy'],
+      },
+      { agora: AGORA, acao: 'Atacar Luffy.' },
+    );
+    const eventoAnterior =
+      primeiro.mundo.eventos[primeiro.mundo.eventos.length - 1];
+
+    const segundo = validarMundo(
+      primeiro.mundo,
+      {
+        evento: 'Luffy passa a evitar o cais depois do ataque.',
+        eventoTipo: 'consequencia',
+        eventoCausaId: eventoAnterior.id,
+        eventoPersonagens: ['monkey-d-luffy'],
+      },
+      {
+        agora: new Date(AGORA.getTime() + 60000),
+        acao: 'Observar o cais.',
+      },
+    );
+
+    const evento = segundo.mundo.eventos[segundo.mundo.eventos.length - 1];
+    expect(evento.causaId).toBe(eventoAnterior.id);
+    expect(evento.origem).toBe('consequencia');
+  });
+
+  test('mudança inválida é descartada sem cancelar as partes válidas', () => {
+    const resultado = validarMundo(
+      mundoInicial(),
+      {
+        localAtual: 'loguetown',
+        recompensa: 1000000,
+        npcs: [{ id: 'pirata-inventado', hostil: true }],
+      },
+      { agora: AGORA, acao: 'Zarpar para Loguetown.' },
+    );
+
+    expect(temViolacaoGrave(resultado)).toBe(true);
+    expect(resultado.mundo.jogador.localAtual).toBe('loguetown');
+    expect(resultado.mundo.jogador.recompensa).toBe(1000000);
+    expect(resultado.mundo.personagens['pirata-inventado']).toBeUndefined();
+  });
 });

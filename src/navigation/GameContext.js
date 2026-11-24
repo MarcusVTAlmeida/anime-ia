@@ -7,22 +7,27 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { gerarTurno } from '../ai/aiClient';
+import { gerarTurno, obterConfigIA } from '../ai/aiClient';
 import { registrarTurno } from '../ai/memory';
-import { montarPrompt } from '../ai/promptBuilder';
+import { montarPrompt, montarPromptEpilogo } from '../ai/promptBuilder';
 import {
   aplicarMudancas,
   atualizarCampanha,
   criarCampanha,
 } from '../engine/estado';
 import { validarMundo } from '../engine/worldRules';
+import { sugerirEventoProcedural } from '../engine/procedural';
+import { normalizarEventos } from '../engine/eventLog';
+import { salvarEpilogoPendente } from '../services/firebaseSync';
+import { funcoesDisponiveis } from '../services/firebase';
 import {
   carregarCampanha,
   carregarPersonagem,
+  removerPersonagem,
   salvarCampanha,
   salvarPersonagem,
 } from '../services/gameStorage';
-import { carregarMundo, salvarMundo } from '../services/worldStorage';
+import { carregarMundo, removerMundo, salvarMundo } from '../services/worldStorage';
 import { getUniverso } from '../universes';
 import { obterTema } from '../ui/tema';
 
@@ -70,6 +75,85 @@ function mensagemDeErro(erro, padrao) {
   return padrao;
 }
 
+function nomeDoNpc(universo, id) {
+  const canonico = universo?.knowledge?.getNPC?.(id);
+  const original = (universo?.npcs || []).find(npc => npc.id === id);
+  return canonico?.nome || original?.nome || id;
+}
+
+function construirEpilogoLocal({ universo, personagem, mundo, causa }) {
+  const eventos = normalizarEventos(mundo?.eventos).slice(-5);
+  const feitos = eventos
+    .map(evento =>
+      evento.resumo.length > 160
+        ? `${evento.resumo.slice(0, 157)}...`
+        : evento.resumo,
+    )
+    .filter(Boolean);
+  const vinculos = [];
+
+  Object.entries(mundo?.personagens || {}).forEach(([id, estado]) => {
+    const memorias = Array.isArray(estado?.memorias)
+      ? estado.memorias.filter(Boolean).slice(-2)
+      : [];
+    if (!memorias.length && !estado?.hostil && !estado?.aliado) {
+      return;
+    }
+    const relacao = estado?.hostil
+      ? 'hostil'
+      : estado?.aliado
+        ? 'aliado'
+        : 'neutro';
+    vinculos.push(
+      `${nomeDoNpc(universo, id)} (${relacao})${
+        memorias.length ? `: ${memorias.join(' / ')}` : ''
+      }`,
+    );
+  });
+
+  return [
+    `A jornada de ${personagem?.nome || 'o navegante'} terminou. ${
+      causa ? `A causa registrada foi: ${causa}.` : ''
+    }`,
+    `Os registros da aventura guardam ${
+      feitos.length
+        ? feitos.join('; ')
+        : 'passos que não chegaram a ser registrados em detalhe'
+    }.`,
+    `Os vínculos deixados pelo caminho ${
+      vinculos.length
+        ? `incluem ${vinculos.slice(0, 6).join('; ')}`
+        : 'foram poucos, mas o mar guarda as marcas de quem passou'
+    }.`,
+    'O mar de One Piece continua, com outras histórias, outras escolhas e outros navegantes. O destino do cânone não termina aqui.',
+  ].join('\n\n');
+}
+
+function campanhaComEpilogo(campanha, texto, causa) {
+  return {
+    ...campanha,
+    escolhasAtuais: [],
+    epilogo: texto,
+    causaMorte: causa || 'A jornada chegou ao fim.',
+    encerradaEm: new Date().toISOString(),
+  };
+}
+
+function iaRemotaDisponivel() {
+  const config = obterConfigIA();
+
+  if (config.modo === 'funcao') {
+    return funcoesDisponiveis();
+  }
+
+  return Boolean(
+    config.modo === 'remoto' &&
+      config.baseUrl &&
+      config.modelo &&
+      config.apiKey,
+  );
+}
+
 export function GameProvider({ universoId, personagemId, children }) {
   const universo = useMemo(() => getUniverso(universoId), [universoId]);
   const tema = useMemo(() => obterTema(universo), [universo]);
@@ -104,7 +188,51 @@ export function GameProvider({ universoId, personagemId, children }) {
           throw new Error('Personagem não encontrado no armazenamento local.');
         }
 
-        let campanhaSalva = await carregarCampanha(personagemId);
+        const campanhaCarregada = await carregarCampanha(personagemId);
+        const mundoCarregado = await carregarMundo(universoId, personagemId);
+
+        if (personagemSalvo.vida <= 0) {
+          const causa =
+            campanhaCarregada?.causaMorte ||
+            'A jornada terminou antes de um novo registro.';
+          const texto =
+            campanhaCarregada?.epilogo ||
+            construirEpilogoLocal({
+              universo,
+              personagem: personagemSalvo,
+              mundo: mundoCarregado,
+              causa,
+            });
+
+          await salvarEpilogoPendente({
+            universoId,
+            personagemId: personagemSalvo.id,
+            personagemNome: personagemSalvo.nome,
+            causaMorte: causa,
+            texto,
+            criadoEm: new Date().toISOString(),
+          });
+          await removerPersonagem(personagemSalvo.id);
+          await removerMundo(universoId, personagemSalvo.id);
+
+          if (!ativo) {
+            return;
+          }
+
+          const campanhaFinal = campanhaComEpilogo(
+            campanhaCarregada ||
+              criarCampanha({ universo, personagem: personagemSalvo }),
+            texto,
+            causa,
+          );
+
+          setPersonagem(personagemSalvo);
+          setCampanha(campanhaFinal);
+          setMundo(mundoCarregado || null);
+          return;
+        }
+
+        let campanhaSalva = campanhaCarregada;
         if (!campanhaSalva) {
           campanhaSalva = criarCampanha({
             universo,
@@ -113,7 +241,7 @@ export function GameProvider({ universoId, personagemId, children }) {
           await salvarCampanha(campanhaSalva);
         }
 
-        let mundoSalvo = await carregarMundo(universoId, personagemId);
+        let mundoSalvo = mundoCarregado;
 
         if (!mundoSalvo && universo.knowledge?.criarEstadoInicial) {
           mundoSalvo = universo.knowledge.criarEstadoInicial(
@@ -124,7 +252,11 @@ export function GameProvider({ universoId, personagemId, children }) {
             await salvarMundo(universoId, personagemId, mundoSalvo);
           }
         } else if (mundoSalvo && universo.knowledge?.normalizarMundo) {
+          const antes = JSON.stringify(mundoSalvo);
           mundoSalvo = universo.knowledge.normalizarMundo(mundoSalvo);
+          if (mundoSalvo && JSON.stringify(mundoSalvo) !== antes) {
+            await salvarMundo(universoId, personagemId, mundoSalvo);
+          }
         }
 
         if (!ativo) {
@@ -162,6 +294,12 @@ export function GameProvider({ universoId, personagemId, children }) {
         setErroTurno('A sessão ainda não está pronta.');
         return { ok: false };
       }
+      if (campanha.epilogo) {
+        setErroTurno(
+          'A jornada deste personagem terminou. Comece uma nova história.',
+        );
+        return { ok: false };
+      }
       if (pensando || turnoEmAndamento.current) {
         return { ok: false };
       }
@@ -180,6 +318,12 @@ export function GameProvider({ universoId, personagemId, children }) {
 
       try {
         const mundoAtual = mundo;
+        const sugestaoProcedural = sugerirEventoProcedural({
+          universo,
+          mundo: mundoAtual,
+          acao,
+          turno: Number(campanha.memoria?.totalTurnos || 0) + 1,
+        });
         const prompt = montarPrompt({
           universo,
           personagem,
@@ -188,6 +332,7 @@ export function GameProvider({ universoId, personagemId, children }) {
           localAtual: campanha.localAtual,
           missoes: campanha.missoes,
           mundo: mundoAtual,
+          sugestaoProcedural,
         });
 
         const chamarIA = promptDoTurno =>
@@ -202,6 +347,7 @@ export function GameProvider({ universoId, personagemId, children }) {
               acao,
               localAtual: campanha.localAtual,
               mundo: mundoAtual,
+              sugestaoProcedural,
             },
           });
 
@@ -210,6 +356,7 @@ export function GameProvider({ universoId, personagemId, children }) {
           locaisValidos: (universo.locais || []).map(local => local.id),
           locais: universo.locais || [],
           npcs: universo.npcs || [],
+          sugestaoProcedural,
         };
 
         const validarRespostaDoMundo = respostaIA => {
@@ -284,36 +431,160 @@ export function GameProvider({ universoId, personagemId, children }) {
           throw new Error('O turno gerado não passou na validação do motor.');
         }
 
-        const salvamentos = [
-          salvarPersonagem(aplicado.personagem),
-          salvarCampanha(campanhaAtualizada.campanha),
-        ];
+        const morreu = aplicado.personagem.vida <= 0;
 
-        if (mundoFinal) {
-          salvamentos.push(
-            salvarMundo(universoId, personagem.id, mundoFinal),
-          );
+        if (!morreu) {
+          const salvamentos = [
+            salvarPersonagem(aplicado.personagem),
+            salvarCampanha(campanhaAtualizada.campanha),
+          ];
+
+          if (mundoFinal) {
+            salvamentos.push(
+              salvarMundo(universoId, personagem.id, mundoFinal),
+            );
+          }
+
+          await Promise.all(salvamentos);
+
+          setPersonagem(aplicado.personagem);
+          setCampanha(campanhaAtualizada.campanha);
+          if (mundoFinal) {
+            setMundo(mundoFinal);
+          }
+
+          return {
+            ok: true,
+            narrativa: resposta.narrativa,
+            escolhas: resposta.escolhas,
+            avisos: [
+              ...aplicado.avisos,
+              ...campanhaAtualizada.avisos,
+              ...avisosMundo,
+            ],
+          };
         }
 
-        await Promise.all(salvamentos);
+        const causa = `Ação final: ${acao}`;
+        let textoEpilogo = '';
+
+        if (iaRemotaDisponivel()) {
+          try {
+            const promptEpilogo = montarPromptEpilogo({
+              universo,
+              personagem: aplicado.personagem,
+              campanha: campanhaAtualizada.campanha,
+              mundo: mundoFinal,
+              causa,
+            });
+            const respostaEpilogo = await gerarTurno({
+              prompt: promptEpilogo,
+              universoId,
+              limites: universo.config.limites,
+              contexto: {
+                universo,
+                personagem: aplicado.personagem,
+                memoria: novaMemoria,
+                acao: 'epilogo',
+                localAtual: mundoFinal?.jogador?.localAtual,
+                mundo: mundoFinal,
+              },
+            });
+            textoEpilogo = respostaEpilogo.narrativa;
+          } catch {
+            textoEpilogo = construirEpilogoLocal({
+              universo,
+              personagem: aplicado.personagem,
+              mundo: mundoFinal,
+              causa,
+            });
+          }
+        } else {
+          textoEpilogo = construirEpilogoLocal({
+            universo,
+            personagem: aplicado.personagem,
+            mundo: mundoFinal,
+            causa,
+          });
+        }
+
+        await salvarEpilogoPendente({
+          universoId,
+          personagemId: aplicado.personagem.id,
+          personagemNome: aplicado.personagem.nome,
+          causaMorte: causa,
+          texto: textoEpilogo,
+          criadoEm: new Date().toISOString(),
+        });
+
+        await removerPersonagem(aplicado.personagem.id);
+        await removerMundo(universoId, aplicado.personagem.id);
+
+        const campanhaFinal = campanhaComEpilogo(
+          campanhaAtualizada.campanha,
+          textoEpilogo,
+          causa,
+        );
 
         setPersonagem(aplicado.personagem);
-        setCampanha(campanhaAtualizada.campanha);
+        setCampanha(campanhaFinal);
         if (mundoFinal) {
           setMundo(mundoFinal);
         }
 
         return {
           ok: true,
-          narrativa: resposta.narrativa,
-          escolhas: resposta.escolhas,
+          narrativa: textoEpilogo,
+          escolhas: [],
           avisos: [
             ...aplicado.avisos,
             ...campanhaAtualizada.avisos,
             ...avisosMundo,
+            'A jornada deste personagem terminou. Comece uma nova história.',
           ],
         };
       } catch (erro) {
+        if (erro?.remoto) {
+          try {
+            const escolhasSeguras = [
+              'Observar ao redor com atenção.',
+              'Seguir em frente.',
+            ];
+            const novaMemoria = registrarTurno(campanha.memoria, {
+              acao,
+              narrativa: NARRATIVA_SEGURA,
+            });
+            const campanhaSegura = atualizarCampanha(
+              campanha,
+              {
+                narrativaAtual: NARRATIVA_SEGURA,
+                escolhasAtuais: escolhasSeguras,
+                memoria: novaMemoria,
+              },
+              universo,
+            );
+
+            if (campanhaSegura.valido) {
+              await salvarCampanha(campanhaSegura.campanha);
+              setCampanha(campanhaSegura.campanha);
+              const mensagem = mensagemDeErro(
+                erro,
+                'A IA não respondeu. O mundo foi mantido e a cena segura foi exibida.',
+              );
+              setErroTurno(mensagem);
+
+              return {
+                ok: true,
+                narrativa: NARRATIVA_SEGURA,
+                escolhas: escolhasSeguras,
+                avisos: [mensagem],
+              };
+            }
+          } catch {
+            // Sem narrativa segura, cai no tratamento de erro padrão.
+          }
+        }
+
         setErroTurno(
           mensagemDeErro(
             erro,

@@ -1,11 +1,14 @@
 {
-  "versaoBase": "1.0.0",
+  "versaoBase": "1.0.4",
   "agrupamento": "frutas",
-  "geradoEm": "2026-11-24T16:13:38.282Z",
+  "geradoEm": "2026-11-24T20:04:54.115Z",
   "importacao": {
     "fontePrincipal": "https://onepiece.fandom.com/api.php",
-    "complementoManual": "fontes/onepiece.json",
+    "complementoManual": "fontes/onepiece.json + fontes/onepiece-expansao.json",
     "creditos": "One Piece Wiki (Fandom) — CC-BY-SA",
+    "limite": 500,
+    "modoIncremental": true,
+    "categoria": "lista.json",
     "erros": []
   },
   "frutas": [
@@ -15,19 +18,10 @@
       "tipo": "Paramecia (classificação histórica; revelada também como Zoan Mítica Hito Hito no Mi, Modelo: Nika)",
       "poder": "Corpo de borracha; elasticidade e resistência a impactos.",
       "significado": "Borracha",
-      "usuarioAtual": "Monkey D. Luffy",
       "usuarioAtualId": "monkey-d-luffy",
-      "usuarioAnterior": "Joy Boy",
-      "usuarioAnteriorId": "joy-boy",
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Gomu_Gomu_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "incerto",
       "verificar": true,
-      "camposVerificar": [
-        "tipo"
-      ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-22T15:45:09Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "mera-mera-no-mi",
@@ -35,17 +29,10 @@
       "tipo": "Logia",
       "poder": "Criar, controlar e transformar-se em fogo.",
       "significado": "Chama",
-      "usuarioAtual": "Sabo",
       "usuarioAtualId": "sabo",
-      "usuarioAnterior": "Portgas D. Ace",
-      "usuarioAnteriorId": "portgas-d-ace",
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Mera_Mera_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-06-27T20:09:56Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "bara-bara-no-mi",
@@ -53,17 +40,10 @@
       "tipo": "Paramecia",
       "poder": "Separar o corpo em partes independentes.",
       "significado": "Despedaçar",
-      "usuarioAtual": "Buggy",
       "usuarioAtualId": "buggy",
-      "usuarioAnterior": null,
-      "usuarioAnteriorId": null,
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Bara_Bara_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-08-17T04:20:33Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "sube-sube-no-mi",
@@ -71,17 +51,10 @@
       "tipo": "Paramecia",
       "poder": "Pele lisa que faz ataques e objetos escorregarem.",
       "significado": "Liso",
-      "usuarioAtual": "Alvida",
       "usuarioAtualId": "alvida",
-      "usuarioAnterior": null,
-      "usuarioAnteriorId": null,
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Sube_Sube_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-03-11T20:35:36Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "moku-moku-no-mi",
@@ -89,17 +62,10 @@
       "tipo": "Logia",
       "poder": "Criar, controlar e transformar-se em fumaça.",
       "significado": "Fumaça",
-      "usuarioAtual": "Smoker",
       "usuarioAtualId": "smoker",
-      "usuarioAnterior": null,
-      "usuarioAnteriorId": null,
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Moku_Moku_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-06-20T02:02:49Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "gura-gura-no-mi",
@@ -107,17 +73,10 @@
       "tipo": "Paramecia",
       "poder": "Gerar ondas de choque capazes de abalar o ar e o mar.",
       "significado": "Tremor",
-      "usuarioAtual": "Marshall D. Teach",
       "usuarioAtualId": "marshall-d-teach",
-      "usuarioAnterior": "Edward Newgate",
-      "usuarioAnteriorId": "edward-newgate",
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Gura_Gura_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-05-23T18:57:18Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "yami-yami-no-mi",
@@ -125,17 +84,10 @@
       "tipo": "Logia",
       "poder": "Escuridão que absorve matéria e anula outros poderes de fruta.",
       "significado": "Escuridão",
-      "usuarioAtual": "Marshall D. Teach",
       "usuarioAtualId": "marshall-d-teach",
-      "usuarioAnterior": null,
-      "usuarioAnteriorId": null,
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Yami_Yami_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-08-01T06:25:58Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "ope-ope-no-mi",
@@ -143,17 +95,10 @@
       "tipo": "Paramecia",
       "poder": "Cria uma área onde o usuário controla espaço e cirurgia.",
       "significado": "Operação",
-      "usuarioAtual": "Trafalgar Law",
       "usuarioAtualId": "trafalgar-law",
-      "usuarioAnterior": null,
-      "usuarioAnteriorId": null,
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Ope_Ope_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-06-12T20:23:16Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "hana-hana-no-mi",
@@ -161,17 +106,10 @@
       "tipo": "Paramecia",
       "poder": "Faz brotar partes do corpo em superfícies próximas.",
       "significado": "Flor",
-      "usuarioAtual": "Nico Robin",
       "usuarioAtualId": "nico-robin",
-      "usuarioAnterior": null,
-      "usuarioAnteriorId": null,
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Hana_Hana_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-11T13:11:16Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "ito-ito-no-mi",
@@ -179,17 +117,329 @@
       "tipo": "Paramecia",
       "poder": "Cria e controla fios quase invisíveis e cortantes.",
       "significado": "Fio",
-      "usuarioAtual": "Donquixote Doflamingo",
       "usuarioAtualId": "donquixote-doflamingo",
-      "usuarioAnterior": null,
-      "usuarioAnteriorId": null,
-      "status": "em uso",
-      "fonte": "https://onepiece.fandom.com/wiki/Ito_Ito_no_Mi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
       "verificar": false,
-      "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-23T01:00:36Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "hito-hito-no-mi",
+      "nome": "Hito Hito no Mi",
+      "tipo": "Zoan",
+      "poder": "Permite transformar-se em humano e compreender outras espécies.",
+      "significado": "Humano",
+      "usuarioAtualId": "tony-tony-chopper",
+      "verificar": false,
+      "revisaoWiki": "2026-10-29T05:36:39Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "yomi-yomi-no-mi",
+      "nome": "Yomi Yomi no Mi",
+      "tipo": "Paramecia",
+      "poder": "Retorna a alma ao corpo uma vez após a morte.",
+      "significado": "Vida após a morte",
+      "usuarioAtualId": "brook",
+      "verificar": false,
+      "revisaoWiki": "2026-08-30T16:33:54Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "suna-suna-no-mi",
+      "nome": "Suna Suna no Mi",
+      "tipo": "Logia",
+      "poder": "Criar, controlar e transformar-se em areia.",
+      "significado": "Areia",
+      "usuarioAtualId": "crocodile",
+      "verificar": false,
+      "revisaoWiki": "2026-06-01T12:06:21Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "goro-goro-no-mi",
+      "nome": "Goro Goro no Mi",
+      "tipo": "Logia",
+      "poder": "Criar e controlar raios com potência destrutiva.",
+      "significado": "Trovão",
+      "usuarioAtualId": "enel",
+      "verificar": false,
+      "revisaoWiki": "2026-05-08T05:58:46Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "hie-hie-no-mi",
+      "nome": "Hie Hie no Mi",
+      "tipo": "Logia",
+      "poder": "Criar e controlar gelo, congelando tudo ao redor.",
+      "significado": "Gelo",
+      "usuarioAtualId": "aokiji",
+      "verificar": false,
+      "revisaoWiki": "2026-04-06T15:17:11Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "magu-magu-no-mi",
+      "nome": "Magu Magu no Mi",
+      "tipo": "Logia",
+      "poder": "Criar e controlar magma de temperatura extrema.",
+      "significado": "Magma",
+      "usuarioAtualId": "akainu",
+      "verificar": false,
+      "revisaoWiki": "2026-07-02T15:31:27Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "pika-pika-no-mi",
+      "nome": "Pika Pika no Mi",
+      "tipo": "Logia",
+      "poder": "Criar e controlar luz; mover-se na velocidade da luz.",
+      "significado": "Luz",
+      "usuarioAtualId": "kizaru",
+      "verificar": false,
+      "revisaoWiki": "2026-07-02T15:34:11Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "nikyu-nikyu-no-mi",
+      "nome": "Nikyu Nikyu no Mi",
+      "tipo": "Paramecia",
+      "poder": "Repelir qualquer coisa com as patas das mãos.",
+      "significado": "Pata",
+      "usuarioAtualId": "bartholomew-kuma",
+      "verificar": false,
+      "revisaoWiki": "2026-05-24T22:49:18Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "mero-mero-no-mi",
+      "nome": "Mero Mero no Mi",
+      "tipo": "Paramecia",
+      "poder": "Petrificar quem sente atração pelo usuário.",
+      "significado": "Amor",
+      "usuarioAtualId": "boa-hancock",
+      "verificar": false,
+      "revisaoWiki": "2026-01-12T06:06:52Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "supa-supa-no-mi",
+      "nome": "Supa Supa no Mi",
+      "tipo": "Paramecia",
+      "poder": "Transformar o corpo em lâminas de aço.",
+      "significado": "Corte",
+      "usuarioAtualId": "daz-bones",
+      "verificar": false,
+      "revisaoWiki": "2026-05-26T10:51:11Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "tori-tori-no-mi-model-phoenix",
+      "nome": "Tori Tori no Mi, Model: Phoenix",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em fênix, com voo e regeneração.",
+      "significado": "Pássaro",
+      "usuarioAtualId": "marco",
+      "verificar": false,
+      "revisaoWiki": "2026-07-02T18:19:53Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "zou-zou-no-mi-model-mammoth",
+      "nome": "Zou Zou no Mi, Model: Mammoth",
+      "tipo": "Zoan Antiga",
+      "poder": "Transformar-se em um mamute colossal.",
+      "significado": "Elefante",
+      "usuarioAtualId": "jack",
+      "verificar": false,
+      "revisaoWiki": "2026-05-04T15:51:30Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "ryu-ryu-no-mi-model-pteranodon",
+      "nome": "Ryu Ryu no Mi, Model: Pteranodon",
+      "tipo": "Zoan Antiga",
+      "poder": "Transformar-se em pteranodonte e voar.",
+      "significado": "Dragão",
+      "usuarioAtualId": "king",
+      "verificar": false,
+      "revisaoWiki": "2026-05-08T05:58:25Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "ryu-ryu-no-mi-model-brachiosaurus",
+      "nome": "Ryu Ryu no Mi, Model: Brachiosaurus",
+      "tipo": "Zoan Antiga",
+      "poder": "Transformar-se em braquiossauro.",
+      "significado": "Dragão",
+      "usuarioAtualId": "queen",
+      "verificar": false,
+      "revisaoWiki": "2026-07-02T15:35:04Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "hebi-hebi-no-mi-model-yamata-no-orochi",
+      "nome": "Hebi Hebi no Mi, Model: Yamata no Orochi",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em uma serpente de oito cabeças.",
+      "significado": "Serpente",
+      "usuarioAtualId": "kurozumi-orochi",
+      "verificar": false,
+      "revisaoWiki": "2026-04-11T18:54:44Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "inu-inu-no-mi-model-okuchi-no-makami",
+      "nome": "Inu Inu no Mi, Model: Okuchi no Makami",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em um lobo divino de gelo.",
+      "significado": "Cão",
+      "usuarioAtualId": "yamato",
+      "verificar": false,
+      "revisaoWiki": "2026-04-21T02:35:24Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "uo-uo-no-mi-model-seiryu",
+      "nome": "Uo Uo no Mi, Model: Seiryu",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em um dragão azul gigante.",
+      "significado": "Peixe",
+      "usuarioAtualId": "kaido",
+      "verificar": false,
+      "revisaoWiki": "2026-11-10T04:05:46Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "soru-soru-no-mi",
+      "nome": "Soru Soru no Mi",
+      "tipo": "Paramecia",
+      "poder": "Manipular almas e anos de vida.",
+      "significado": "Alma",
+      "usuarioAtualId": "charlotte-linlin",
+      "verificar": false,
+      "revisaoWiki": "2026-10-13T22:05:53Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "hito-hito-no-mi-model-daibutsu",
+      "nome": "Hito Hito no Mi, Model: Daibutsu",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em um Buda gigante.",
+      "significado": "Humano",
+      "usuarioAtualId": "sengoku",
+      "verificar": false,
+      "revisaoWiki": "2026-05-08T06:06:17Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kira-kira-no-mi",
+      "nome": "Kira Kira no Mi",
+      "tipo": "Paramecia",
+      "poder": "Transformar o corpo em diamante resistente.",
+      "significado": "Diamante",
+      "usuarioAtualId": "jozu",
+      "verificar": false,
+      "revisaoWiki": "2026-09-13T09:56:22Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "horu-horu-no-mi",
+      "nome": "Horu Horu no Mi",
+      "tipo": "Paramecia",
+      "poder": "Manipular hormônios e alterar corpos.",
+      "significado": "Hormônio",
+      "usuarioAtualId": "emporio-ivankov",
+      "verificar": false,
+      "revisaoWiki": "2026-10-30T22:32:36Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "doku-doku-no-mi",
+      "nome": "Doku Doku no Mi",
+      "tipo": "Paramecia",
+      "poder": "Criar e controlar venenos de diversos efeitos.",
+      "significado": "Veneno",
+      "usuarioAtualId": "magellan",
+      "verificar": false,
+      "revisaoWiki": "2026-09-05T13:49:26Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "suke-suke-no-mi",
+      "nome": "Suke Suke no Mi",
+      "tipo": "Paramecia",
+      "poder": "Tornar o usuário e o que ele toca invisível.",
+      "significado": "Transparência",
+      "usuarioAtualId": "shiryu",
+      "verificar": false,
+      "revisaoWiki": "2025-10-26T18:48:22Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kage-kage-no-mi",
+      "nome": "Kage Kage no Mi",
+      "tipo": "Paramecia",
+      "poder": "Manipular sombras e roubar a sombra de outras pessoas.",
+      "significado": "Sombra",
+      "usuarioAtualId": "gecko-moria",
+      "verificar": false,
+      "revisaoWiki": "2026-06-25T04:28:57Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "fuku-fuku-no-mi",
+      "nome": "Fuku Fuku no Mi",
+      "tipo": "Paramecia",
+      "poder": "Criar e vestir roupas em qualquer alvo.",
+      "significado": "Roupa",
+      "usuarioAtualId": "kin-emon",
+      "verificar": false,
+      "revisaoWiki": "2025-10-30T05:10:30Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "fude-fude-no-mi",
+      "nome": "Fude Fude no Mi",
+      "tipo": "Paramecia",
+      "poder": "Dar vida a desenhos feitos com o pincel do usuário.",
+      "significado": "Pincel",
+      "usuarioAtualId": "kanjuro",
+      "verificar": false,
+      "revisaoWiki": "2026-05-10T15:27:21Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "maki-maki-no-mi",
+      "nome": "Maki Maki no Mi",
+      "tipo": "Paramecia",
+      "poder": "Criar e controlar rolos de pergaminho.",
+      "significado": "Rolo",
+      "usuarioAtualId": "raizo",
+      "verificar": false,
+      "revisaoWiki": "2025-02-09T02:55:02Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "neko-neko-no-mi-model-leopard",
+      "nome": "Neko Neko no Mi, Model: Leopard",
+      "tipo": "Zoan",
+      "poder": "Transformar-se em leopardo e em híbrido.",
+      "significado": "Gato",
+      "usuarioAtualId": "rob-lucci",
+      "verificar": false,
+      "revisaoWiki": "2026-03-26T18:25:51Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "jiki-jiki-no-mi",
+      "nome": "Jiki Jiki no Mi",
+      "tipo": "Paramecia",
+      "poder": "Criar e controlar campos magnéticos.",
+      "significado": "Magnetismo",
+      "usuarioAtualId": "eustass-kid",
+      "verificar": false,
+      "revisaoWiki": "2026-03-22T12:57:54Z",
+      "verificadoEm": "2026-11-24"
     }
   ]
 }

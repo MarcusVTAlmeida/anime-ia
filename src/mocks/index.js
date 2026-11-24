@@ -122,6 +122,7 @@ export function obterRespostaSimulada({
   acao,
   localAtual,
   mundo,
+  sugestaoProcedural,
 } = {}) {
   const id = universoId || universo?.config?.id || 'generico';
   const pacote = PACOTES[id] || mockGenerico;
@@ -175,13 +176,29 @@ export function obterRespostaSimulada({
         ]
       : [];
 
-  const eventoDoMundo = alvoCanonico
-    ? categoria === 'combate'
-      ? `O jogador atacou ${alvoCanonico.nome} em ${valores.local}.`
-      : categoria === 'social'
-        ? `O jogador interagiu com ${alvoCanonico.nome} em ${valores.local}.`
-        : ''
-    : '';
+  const eventoMundo =
+    alvoCanonico && (categoria === 'combate' || categoria === 'social')
+      ? {
+          resumo:
+            categoria === 'combate'
+              ? `O jogador atacou ${alvoCanonico.nome} em ${valores.local}.`
+              : `O jogador interagiu com ${alvoCanonico.nome} em ${valores.local}.`,
+          tipo: categoria === 'combate' ? 'combate' : 'social',
+          causaId: null,
+          origem: 'jogador',
+          personagens: [alvoCanonico.id],
+        }
+      : sugestaoProcedural
+        ? {
+            resumo: sugestaoProcedural.resumo,
+            tipo: sugestaoProcedural.tipo,
+            causaId: sugestaoProcedural.id,
+            origem: 'procedural',
+            personagens: Array.isArray(sugestaoProcedural.personagens)
+              ? sugestaoProcedural.personagens
+              : [],
+          }
+        : null;
 
   return {
     narrativa,
@@ -199,7 +216,12 @@ export function obterRespostaSimulada({
       frutaComida: null,
       haki: {},
       recompensa: null,
-      evento: eventoDoMundo,
+      evento: eventoMundo?.resumo || '',
+      eventoTipo: eventoMundo?.tipo || null,
+      eventoCausaId: eventoMundo?.causaId || null,
+      eventoOrigem: eventoMundo?.origem || null,
+      eventoPersonagens: eventoMundo?.personagens || [],
+      eventoId: null,
     },
   };
 }

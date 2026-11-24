@@ -1,11 +1,14 @@
 {
-  "versaoBase": "1.0.0",
+  "versaoBase": "1.0.1",
   "agrupamento": "personagens",
-  "geradoEm": "2026-11-24T16:13:38.279Z",
+  "geradoEm": "2026-11-24T20:00:25.803Z",
   "importacao": {
     "fontePrincipal": "https://onepiece.fandom.com/api.php",
-    "complementoManual": "fontes/onepiece.json",
+    "complementoManual": "fontes/onepiece.json + fontes/onepiece-expansao.json",
     "creditos": "One Piece Wiki (Fandom) — CC-BY-SA",
+    "limite": 200,
+    "modoIncremental": false,
+    "categoria": "lista.json",
     "erros": []
   },
   "personagens": [
@@ -27,6 +30,7 @@
       "recompensa": 3000000000,
       "status": "vivo",
       "personalidade": "Impulsivo, leal e teimoso; segue o coração e não tolera injustiça.",
+      "local": "foosha-village",
       "aliados": [
         "roronoa-zoro",
         "nami",
@@ -42,13 +46,13 @@
         "marshall-d-teach",
         "donquixote-doflamingo"
       ],
-      "local": "foosha-village",
-      "fonte": "https://onepiece.fandom.com/wiki/Monkey_D._Luffy",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Luffy, commonly known as \"Straw Hat Luffy\" or simply \"Straw Hat\", is the founder and captain of the Straw Hat Pirates . He pursues the legendary treasure of the late Gol D. Roger in order to become t…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-16T22:37:09Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "roronoa-zoro",
@@ -65,6 +69,7 @@
       "recompensa": 1111000000,
       "status": "vivo",
       "personalidade": "Disciplinado, reservado e ferozmente leal; mede a força com silêncio.",
+      "local": "shimotsuki-village",
       "aliados": [
         "monkey-d-luffy",
         "nami",
@@ -75,13 +80,13 @@
       "inimigos": [
         "dracule-mihawk"
       ],
-      "local": "shimotsuki-village",
-      "fonte": "https://onepiece.fandom.com/wiki/Roronoa_Zoro",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Roronoa Zoro, also known as \"Pirate Hunter\" Zoro, is the master swordsman ( 剣豪, kengō ? ) and combatant of the Straw Hat Pirates, one of the Senior Officers of the Straw Hat Grand Fleet, and is publi…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-09T13:31:56Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "nami",
@@ -94,6 +99,7 @@
       "recompensa": 366000000,
       "status": "vivo",
       "personalidade": "Pragmática, esperta e gananciosa na medida; protege quem ama com fúria.",
+      "local": "arlong-park",
       "aliados": [
         "monkey-d-luffy",
         "roronoa-zoro",
@@ -102,13 +108,13 @@
         "nico-robin"
       ],
       "inimigos": [],
-      "local": "arlong-park",
-      "fonte": "https://onepiece.fandom.com/wiki/Nami",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "\"Cat Burglar\" Nami is the navigator of the Straw Hat Pirates and one of the Senior Officers of the Straw Hat Grand Fleet . She is the adoptive sister of Nojiko after the two were orphaned and taken i…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-23T17:02:36Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "usopp",
@@ -123,6 +129,7 @@
       "recompensa": 500000000,
       "status": "vivo",
       "personalidade": "Inventivo, medroso e orgulhoso; conta histórias para esconder o medo.",
+      "local": "syrup-village",
       "aliados": [
         "monkey-d-luffy",
         "roronoa-zoro",
@@ -131,13 +138,13 @@
         "nico-robin"
       ],
       "inimigos": [],
-      "local": "syrup-village",
-      "fonte": "https://onepiece.fandom.com/wiki/Usopp",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "\"God\" Usopp is the sniper of the Straw Hat Pirates and one of the Senior Officers of the Straw Hat Grand Fleet . Usopp is the son of Yasopp and the late Banchina . He was born and raised in Syrup Vil…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-09-18T13:45:35Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "sanji",
@@ -153,6 +160,7 @@
       "recompensa": 1032000000,
       "status": "vivo",
       "personalidade": "Cavalheiro obsessivo, cozinheiro exigente e brigão quando ferem seus princípios.",
+      "local": "baratie",
       "aliados": [
         "monkey-d-luffy",
         "roronoa-zoro",
@@ -161,13 +169,13 @@
         "nico-robin"
       ],
       "inimigos": [],
-      "local": "baratie",
-      "fonte": "https://onepiece.fandom.com/wiki/Sanji",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "\"Black Leg\" Sanji is the cook of the Straw Hat Pirates and one of the Senior Officers of the Straw Hat Grand Fleet . Born as Vinsmoke Sanji, the third son and fourth child of the Vinsmoke Family (thu…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-01T17:48:12Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "portgas-d-ace",
@@ -187,6 +195,7 @@
       "recompensa": 550000000,
       "status": "morto",
       "personalidade": "Intenso, gentil e impaciente; carrega o peso do nome que herdou.",
+      "local": null,
       "aliados": [
         "monkey-d-luffy",
         "sabo",
@@ -195,15 +204,15 @@
       "inimigos": [
         "marshall-d-teach"
       ],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Portgas_D._Ace",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Ace and nicknamed \"Fire Fist\" Ace, was the captain of the Spade Pirates before being recruited into the Whitebeard Pirates and becoming its 2nd division commander . The biological son of the late Pir…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-10-03T02:44:42Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "sabo",
@@ -222,6 +231,7 @@
       "recompensa": 602000000,
       "status": "vivo",
       "personalidade": "Disciplinado e idealista; luta por liberdade com frieza calculada.",
+      "local": null,
       "aliados": [
         "monkey-d-luffy",
         "portgas-d-ace",
@@ -231,15 +241,15 @@
         "marshall-d-teach",
         "donquixote-doflamingo"
       ],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Sabo",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "\"Flame Emperor\" Sabo is the Revolutionary Army 's chief of staff, recognized as the No. 2 of the entire organization under Supreme Commander Monkey D. He is also the sworn brother of the notorious pi…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-07-25T22:29:22Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "shanks",
@@ -256,6 +266,7 @@
       "recompensa": 4048900000,
       "status": "vivo",
       "personalidade": "Descontraído, carismático e implacável quando o equilíbrio é rompido.",
+      "local": null,
       "aliados": [
         "monkey-d-luffy",
         "gol-d-roger"
@@ -263,15 +274,15 @@
       "inimigos": [
         "marshall-d-teach"
       ],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Shanks",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "\"Red-Haired\" Shanks, commonly known as just \"Red Hair\", is the chief of the Red Hair Pirates and one of the Four Emperors that rule over the New World . Born in God Valley to the Figarland Family of…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-09-14T18:41:08Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "buggy",
@@ -287,19 +298,20 @@
       "recompensa": 3189000000,
       "status": "vivo",
       "personalidade": "Vaidoso, teatral e oportunista; transforma pânico em espetáculo.",
+      "local": "orange-town",
       "aliados": [
         "alvida"
       ],
       "inimigos": [
         "monkey-d-luffy"
       ],
-      "local": "orange-town",
-      "fonte": "https://onepiece.fandom.com/wiki/Buggy",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Buggy the Star Clown is the nominal president of Cross Guild, and one of the current Four Emperors dominating the New World . Initially a Roger Pirates apprentice alongside Shanks, Buggy succeeded hi…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-14T22:11:44Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "alvida",
@@ -315,6 +327,7 @@
       "recompensa": 5000000,
       "status": "vivo",
       "personalidade": "Vaidade feroz, temperamento violento e lealdade volúvel.",
+      "local": null,
       "aliados": [
         "buggy"
       ],
@@ -322,16 +335,16 @@
         "monkey-d-luffy",
         "koby"
       ],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Alvida",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "incerto",
+      "historia": {
+        "biografia": "\"Iron Mace\" Alvida is the former captain of the Alvida Pirates, and the first enemy pirate Monkey D. Luffy encountered in his own pirate career. After her defeat by Luffy, she met and allied with Bug…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local",
         "recompensa"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-10-21T19:58:22Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "koby",
@@ -346,6 +359,7 @@
       "recompensa": null,
       "status": "vivo",
       "personalidade": "Tímido, honesto e obstinado; cresce pela disciplina.",
+      "local": null,
       "aliados": [
         "monkey-d-luffy",
         "smoker"
@@ -353,16 +367,16 @@
       "inimigos": [
         "alvida"
       ],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Koby",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Koby the Hero is a Marine Captain, currently serving in the SWORD special forces unit. Alongside fellow SWORD member Helmeppo, he was trained and mentored into prominence under the legendary Vice Adm…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local",
         "epiteto"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-01T00:51:35Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "smoker",
@@ -381,6 +395,7 @@
       "recompensa": null,
       "status": "vivo",
       "personalidade": "Teimoso, justiceiro e avesso a política; persegue piratas sem trégua.",
+      "local": "loguetown",
       "aliados": [
         "tashigi",
         "koby"
@@ -388,13 +403,13 @@
       "inimigos": [
         "monkey-d-luffy"
       ],
-      "local": "loguetown",
-      "fonte": "https://onepiece.fandom.com/wiki/Smoker",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Smoker the White Hunter is a Marine vice-admiral and the commander of G-5 Branch's Unit 01, as well as the overall Base Commander of the G-5 Marine base . Originally a ranking captain in Loguetown, S…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-16T00:30:15Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "tashigi",
@@ -410,19 +425,20 @@
       "recompensa": null,
       "status": "vivo",
       "personalidade": "Idealista, desastrada e honesta; obcecada por espadas famosas.",
+      "local": "loguetown",
       "aliados": [
         "smoker"
       ],
       "inimigos": [],
-      "local": "loguetown",
-      "fonte": "https://onepiece.fandom.com/wiki/Tashigi",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Captain Tashigi is a Marine officer serving under Vice Admiral Smoker in the base of G-5, as well as a member and Captain of G-5 Branch's Unit 01. She was originally introduced as a Master Chief Pett…"
+      },
       "verificar": true,
       "camposVerificar": [
         "epiteto"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-21T23:33:12Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "dracule-mihawk",
@@ -438,19 +454,20 @@
       "recompensa": null,
       "status": "vivo",
       "personalidade": "Solitário, elegante e direto; respeita apenas quem sustenta a própria ambição.",
+      "local": null,
       "aliados": [
         "shanks"
       ],
       "inimigos": [],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Dracule_Mihawk",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Dracule \"Hawk Eyes\" Mihawk is a world-famous pirate currently recognized as the strongest swordsman in the world. Known as the \"Marine Hunter\" in his early career, Mihawk stood as one of the Seven Wa…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-15T22:22:47Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "marshall-d-teach",
@@ -469,6 +486,7 @@
       "recompensa": 3996000000,
       "status": "vivo",
       "personalidade": "Oportunista, expansivo e cruel; acredita que todo sonho tem um preço.",
+      "local": null,
       "aliados": [],
       "inimigos": [
         "monkey-d-luffy",
@@ -476,15 +494,15 @@
         "edward-newgate",
         "shanks"
       ],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Marshall_D._Teach",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Teach, most commonly referred to by his epithet \"Blackbeard\", is the admiral of the Blackbeard Pirates, and one of the Four Emperors that rule over the New World . He is the son of the legendary pira…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-09-29T06:36:26Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "edward-newgate",
@@ -504,21 +522,22 @@
       "recompensa": 5046000000,
       "status": "morto",
       "personalidade": "Paternal, imponente e leal à família; não recua diante do mundo.",
+      "local": null,
       "aliados": [
         "portgas-d-ace"
       ],
       "inimigos": [
         "marshall-d-teach"
       ],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Edward_Newgate",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Edward Newgate, more commonly known as \"Whitebeard\", was a legendary pirate and the captain of the Whitebeard Pirates . Widely known as the \"Strongest Man in the World\", he was considered the \"Man Cl…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-10-07T13:12:11Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "trafalgar-law",
@@ -537,6 +556,7 @@
       "recompensa": 3000000000,
       "status": "vivo",
       "personalidade": "Calculista, sarcástico e reservado; age por objetivos de longo prazo.",
+      "local": null,
       "aliados": [
         "monkey-d-luffy",
         "nico-robin"
@@ -544,15 +564,15 @@
       "inimigos": [
         "donquixote-doflamingo"
       ],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Trafalgar_Law",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Water Law, more commonly known as just Trafalgar Law ( トラファルガー・ロー, Torafarugā Rō ? ) and by his epithet as the \"Surgeon of Death\", is a pirate from the North Blue and the captain and doctor of the He…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-07T14:40:50Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "nico-robin",
@@ -571,6 +591,7 @@
       "recompensa": 930000000,
       "status": "vivo",
       "personalidade": "Serena, observadora e morbidamente bem-humorada; desconfia antes de confiar.",
+      "local": null,
       "aliados": [
         "monkey-d-luffy",
         "roronoa-zoro",
@@ -579,15 +600,15 @@
         "sanji"
       ],
       "inimigos": [],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Nico_Robin",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Nico Robin, also known by her epithet \"Devil Child\" and the \"Light of the Revolution\", is the archaeologist of the Straw Hat Pirates and one of the Senior Officers of the Straw Hat Grand Fleet . Born…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-10-29T01:12:55Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "donquixote-doflamingo",
@@ -607,18 +628,19 @@
       "recompensa": 340000000,
       "status": "vivo",
       "personalidade": "Teatral, cruel e controlador; trata o mundo como um tabuleiro.",
+      "local": "dressrosa",
       "aliados": [],
       "inimigos": [
         "monkey-d-luffy",
         "trafalgar-law"
       ],
-      "local": "dressrosa",
-      "fonte": "https://onepiece.fandom.com/wiki/Donquixote_Doflamingo",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Donquixote Doflamingo, nicknamed \"Heavenly Yaksha\", is the captain of the Donquixote Pirates . Before his imprisonment, he was a member of the Seven Warlords of the Sea with a frozen bounty of 340, 0…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-10-23T00:20:50Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "monkey-d-dragon",
@@ -634,22 +656,23 @@
       "recompensa": null,
       "status": "vivo",
       "personalidade": "Reservado, estratégico e implacável; prefere mudar o mundo pelos bastidores.",
+      "local": null,
       "aliados": [
         "sabo",
         "monkey-d-luffy"
       ],
       "inimigos": [],
-      "local": null,
-      "fonte": "https://onepiece.fandom.com/wiki/Monkey_D._Dragon",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "incerto",
+      "historia": {
+        "biografia": "Dragon, also known as the \"Rebellious Dragon\", is the supreme commander and founder of the Revolutionary Army (originally the Freedom Fighters ). A former Marine, his disgust with the organization's…"
+      },
       "verificar": true,
       "camposVerificar": [
         "local",
         "haki",
         "epiteto"
       ],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-11-22T23:56:46Z",
+      "verificadoEm": "2026-11-24"
     },
     {
       "id": "gol-d-roger",
@@ -666,18 +689,1231 @@
       "recompensa": 5564800000,
       "status": "morto",
       "personalidade": "Alegre, destemido e livre; inspira aliados e inimigos com a mesma intensidade.",
+      "local": "loguetown",
       "aliados": [
         "shanks",
         "edward-newgate"
       ],
       "inimigos": [],
-      "local": "loguetown",
-      "fonte": "https://onepiece.fandom.com/wiki/Gol_D._Roger",
-      "verificadoEm": "2026-11-24",
-      "statusCanonico": "confirmado",
+      "historia": {
+        "biografia": "Roger, more commonly known as Gold Roger, was a legendary pirate who, as captain of the former Roger Pirates, held the title of Pirate King and possessed the legendary treasure known as the One Piece…"
+      },
       "verificar": false,
       "camposVerificar": [],
-      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+      "revisaoWiki": "2026-09-04T06:57:57Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "tony-tony-chopper",
+      "nome": "Tony Tony Chopper",
+      "epiteto": "Cotton Candy Lover",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": {
+        "id": "hito-hito-no-mi",
+        "nome": "Hito Hito no Mi"
+      },
+      "frutaId": "hito-hito-no-mi",
+      "haki": [],
+      "recompensa": 1000,
+      "status": "vivo",
+      "personalidade": "Curioso, gentil e medroso, mas corajoso quando alguém precisa dele.",
+      "local": "drum-island",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Tony Tony Chopper, also known as \"Cotton Candy Lover\" Chopper, is the doctor of the Straw Hat Pirates and one of the Senior Officers of the Straw Hat Grand Fleet . Chopper is a reindeer that ate the…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-28T23:47:58Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "franky",
+      "nome": "Franky",
+      "epiteto": "Iron Man",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 394000000,
+      "status": "vivo",
+      "personalidade": "Extravagante, leal e obcecado por construir coisas impressionantes.",
+      "local": "water-7",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Iron Man\" Franky is the shipwright of the Straw Hat Pirates and one of the Senior Officers of the Straw Hat Grand Fleet . Franky was born in the South Blue to Scien, an infamous scientist and pirate…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-27T02:38:07Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "brook",
+      "nome": "Brook",
+      "epiteto": "Humming Brook",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": {
+        "id": "yomi-yomi-no-mi",
+        "nome": "Yomi Yomi no Mi"
+      },
+      "frutaId": "yomi-yomi-no-mi",
+      "haki": [],
+      "recompensa": 383000000,
+      "status": "vivo",
+      "personalidade": "Cavalheiro, espirituoso e melancólico; esconde a solidão atrás de piadas.",
+      "local": "thriller-bark",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Soul King\" Brook is the musician of the Straw Hat Pirates, one of their two swordsmen, and one of the Senior Officers of the Straw Hat Grand Fleet . Brook ate the Yomi Yomi no Mi, which allowed him…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-28T02:40:51Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "jinbe",
+      "nome": "Jinbe",
+      "epiteto": "Knight of the Sea",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 1100000000,
+      "status": "vivo",
+      "personalidade": "Sereno, honorável e leal; pensa antes de agir e cumpre a palavra.",
+      "local": "fish-man-island",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Knight of the Sea\" Jinbe is the helmsman of the Straw Hat Pirates and one of the Senior Officers of the Straw Hat Grand Fleet . Jinbe is a whale shark fish-man and a powerful master of Fish-Man Kara…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-28T02:58:19Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "helmeppo",
+      "nome": "Helmeppo",
+      "epiteto": null,
+      "tripulacao": "Marinha (Quartel-General)",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 100000000,
+      "status": "vivo",
+      "personalidade": "Inseguro no início, mas esforçado; tenta provar o próprio valor.",
+      "local": "shells-town",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Lieutenant Commander Helmeppo is a Marine officer and the son of ex-Marine Captain \"Axe-Hand\" Morgan . Once a civilian who shamelessly exploited his father's status, he (together with Koby ) underwen…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-17T10:14:19Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "morgan",
+      "nome": "Morgan",
+      "epiteto": "Axe-Hand Morgan",
+      "tripulacao": "Marinha (153ª Divisão, desertor)",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "incerto",
+      "personalidade": "Autoritário, vaidoso e violento; confunde medo com respeito.",
+      "local": "shells-town",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Axe-Hand\" Morgan is a former Marine captain, the father of Helmeppo and the first significant Marine officer to appear in the story. After his defeat by Monkey D. Luffy and Roronoa Zoro, he was stri…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-17T03:27:48Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kuro",
+      "nome": "Kuro",
+      "epiteto": "Kuro of a Hundred Plans",
+      "tripulacao": "Piratas do Gato Negro",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 16000000,
+      "status": "incerto",
+      "personalidade": "Frio, meticuloso e paciente; prefere um plano silencioso à força.",
+      "local": "syrup-village",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kuro of a Hundred Plans is the captain of the Black Cat Pirates . After faking his own capture and execution, he assumed the alias Klahadore and infiltrated Syrup Village 's wealthiest family, acting…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-18T22:35:12Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "jango",
+      "nome": "Jango",
+      "epiteto": "One-Two",
+      "tripulacao": "Marinha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 1000000,
+      "status": "vivo",
+      "personalidade": "Hipnótico, supersticioso e teatral; segue ordens com entusiasmo estranho.",
+      "local": "syrup-village",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "The subject of this article is sometimes called Django . Jango the Turncoat is a hypnotist and Marine lieutenant commander serving under Rear Admiral Hina . Formerly the first mate —and for a time ca…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-29T01:26:48Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "krieg",
+      "nome": "Krieg",
+      "epiteto": "Don Krieg",
+      "tripulacao": "Piratas do Krieg",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 17000000,
+      "status": "vivo",
+      "personalidade": "Arrogante, cruel e obcecado por poder e armas.",
+      "local": "baratie",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Don Krieg is the admiral of the Krieg Pirates, widely reputed as Foul-Play Krieg for his underhanded methods. At his height, he was also known as the Pirate Fleet Admiral, commanding a fleet of fifty…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-06-18T10:45:54Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "gin",
+      "nome": "Gin",
+      "epiteto": "Man-Demon",
+      "tripulacao": "Piratas do Krieg",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 12000000,
+      "status": "incerto",
+      "personalidade": "Leal, taciturno e dividido entre dívida e sobrevivência.",
+      "local": "baratie",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Gin the \"Man-Demon\" is a pirate and the Combat Commander ( 戦闘総隊長, Sentō sōtaichō ? ) of the Krieg Pirates . He is initially introduced as a mere combatant of Krieg before his actual rank and abilitie…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-06-17T16:25:32Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "arlong",
+      "nome": "Arlong",
+      "epiteto": "Arlong the Saw",
+      "tripulacao": "Piratas do Arlong",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 20000000,
+      "status": "vivo",
+      "personalidade": "Superior, cruel e convencido da supremacia dos homens-peixe.",
+      "local": "arlong-park",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Arlong the Saw is a sawshark fish-man . He was the captain of the all fish-man crew (excluding Nami ), the Arlong Pirates, a former member of the Sun Pirates, and the older half-brother of Madam Shya…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-10-11T12:08:02Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "hatchan",
+      "nome": "Hatchan",
+      "epiteto": "Six Sword Style Hachi",
+      "tripulacao": "Takoyaki 8",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 8000000,
+      "status": "vivo",
+      "personalidade": "Ingênuo, gentil e leal; quer ser aceito apesar do passado.",
+      "local": "arlong-park",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Hatchan, nicknamed \" Hachi \" ( ハチ, Hachi ? ), is an octopus fish-man who was an officer of the Arlong Pirates before their defeat, and a member of the Sun Pirates before that. After the rest of the A…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-09-09T17:51:23Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "zeff",
+      "nome": "Zeff",
+      "epiteto": "Red-Leg Zeff",
+      "tripulacao": "Baratie",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Ranzinza, exigente e protetor; demonstra afeto pela comida.",
+      "local": "baratie",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Zeff is the head chef and owner of the Baratie, as well as the adoptive father and mentor of Sanji . Once the feared \"Red-Leg\" Zeff, captain of the Cook Pirates, his notoriety ended in a storm that a…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-04T19:32:49Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "marco",
+      "nome": "Marco",
+      "epiteto": "Marco the Phoenix",
+      "tripulacao": "Piratas do Barba Branca (ex-membro)",
+      "fruta": {
+        "id": "tori-tori-no-mi-model-phoenix",
+        "nome": "Tori Tori no Mi, Model: Phoenix"
+      },
+      "frutaId": "tori-tori-no-mi-model-phoenix",
+      "haki": [],
+      "recompensa": 1374000000,
+      "status": "vivo",
+      "personalidade": "Calmo, pragmático e leal; assume responsabilidades sem drama.",
+      "local": "marineford",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Polo Marco, better known as Marco the Phoenix, is the former 1st division commander of the Whitebeard Pirates . The son of Whitebeard 's partner Polo Gram, Marco started out as an apprentice on the c…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-10T10:48:51Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "jozu",
+      "nome": "Jozu",
+      "epiteto": "Diamond",
+      "tripulacao": "Piratas do Barba Branca",
+      "fruta": {
+        "id": "kira-kira-no-mi",
+        "nome": "Kira Kira no Mi"
+      },
+      "frutaId": "kira-kira-no-mi",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Reservado, obstinado e ferozmente leal à tripulação.",
+      "local": "marineford",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Diamond\" Jozu is the former 3rd division commander of the Whitebeard Pirates, serving as one of the crew's most prominent members."
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-10T18:25:52Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "vista",
+      "nome": "Vista",
+      "epiteto": "Vista of the Flower Swords",
+      "tripulacao": "Piratas do Barba Branca (ex-membro)",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Cavalheiresco, experiente e orgulhoso do próprio estilo de esgrima.",
+      "local": "marineford",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Vista of the Flower Swords\" is the former 5th division commander of the Whitebeard Pirates . He is one of the most prominent members of his crew."
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-02T15:36:52Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "akainu",
+      "nome": "Akainu",
+      "epiteto": null,
+      "tripulacao": "Marinha",
+      "fruta": {
+        "id": "magu-magu-no-mi",
+        "nome": "Magu Magu no Mi"
+      },
+      "frutaId": "magu-magu-no-mi",
+      "haki": [],
+      "recompensa": 5000000000,
+      "status": "vivo",
+      "personalidade": "Rígido, implacável e convencido de que justiça exige sacrifício.",
+      "local": "marineford",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Sakazuki, formerly known by his admiral alias Akainu, is the current Fleet Admiral of the Marines, succeeding the previous Fleet Admiral, Sengoku . During the first half of the series, he was one of…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-09-08T08:37:07Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "aokiji",
+      "nome": "Aokiji",
+      "epiteto": null,
+      "tripulacao": "Piratas do Barba Negra",
+      "fruta": {
+        "id": "hie-hie-no-mi",
+        "nome": "Hie Hie no Mi"
+      },
+      "frutaId": "hie-hie-no-mi",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Relaxado, observador e cético; age por convicção, não por obediência.",
+      "local": "marineford",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kuzan, better known by his alias Aokiji, is one of the Ten Titanic Captains of the Blackbeard Pirates, serving as the captain of the tenth ship of the fleet . Before joining Blackbeard 's crew, he se…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-17T03:27:20Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kizaru",
+      "nome": "Kizaru",
+      "epiteto": null,
+      "tripulacao": "Marinha",
+      "fruta": {
+        "id": "pika-pika-no-mi",
+        "nome": "Pika Pika no Mi"
+      },
+      "frutaId": "pika-pika-no-mi",
+      "haki": [],
+      "recompensa": 3000000000,
+      "status": "vivo",
+      "personalidade": "Despreocupado, irritantemente calmo e letal quando decide agir.",
+      "local": "marineford",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Borsalino, more commonly known by his alias Kizaru, is an Admiral in the Marines . After Kuzan resigned from the Marines and Sakazuki was promoted to Fleet Admiral, Kizaru is now the only remaining A…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-20T19:19:48Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "sengoku",
+      "nome": "Sengoku",
+      "epiteto": "Sengoku the Buddha",
+      "tripulacao": "Marinha (semi-aposentado)",
+      "fruta": {
+        "id": "hito-hito-no-mi-model-daibutsu",
+        "nome": "Hito Hito no Mi, Model: Daibutsu"
+      },
+      "frutaId": "hito-hito-no-mi-model-daibutsu",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Estratégico, disciplinado e atormentado pelo peso das decisões.",
+      "local": "marineford",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Sengoku the Buddha is a former Fleet Admiral of the Marines, succeeding Kong and preceding Sakazuki . He retired from his leadership position after the Summit War of Marineford, but remained in the M…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-10-24T12:59:59Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "monkey-d-garp",
+      "nome": "Monkey D. Garp",
+      "epiteto": "Garp the Fist",
+      "tripulacao": "Marinha (semi-aposentado)",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 3000000000,
+      "status": "vivo",
+      "personalidade": "Brincalhão, teimoso e afetuoso; esconde o dever atrás de piadas.",
+      "local": "marineford",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Garp, also known as \"Garp the Fist\", is an extremely famous and powerful Marine Vice Admiral . He is the father of Monkey D. Dragon, the paternal grandfather of Monkey D. Luffy, and the adoptive gran…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-20T17:05:19Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "boa-hancock",
+      "nome": "Boa Hancock",
+      "epiteto": "Snake Princess",
+      "tripulacao": "Piratas Kuja",
+      "fruta": {
+        "id": "mero-mero-no-mi",
+        "nome": "Mero Mero no Mi"
+      },
+      "frutaId": "mero-mero-no-mi",
+      "haki": [],
+      "recompensa": 1659000000,
+      "status": "vivo",
+      "personalidade": "Orgulhosa, imponente e desconfiada; protege as suas acima de tudo.",
+      "local": "amazon-lily",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Pirate Empress\" Boa Hancock is the current captain of the Kuja Pirates and was the only female Warlord of the Sea before the organization's disbandment. She is the current empress of Amazon Lily, al…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-10-18T22:57:28Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "crocodile",
+      "nome": "Crocodile",
+      "epiteto": "Sir Crocodile",
+      "tripulacao": "Cross Guild",
+      "fruta": {
+        "id": "suna-suna-no-mi",
+        "nome": "Suna Suna no Mi"
+      },
+      "frutaId": "suna-suna-no-mi",
+      "haki": [],
+      "recompensa": 1965000000,
+      "status": "vivo",
+      "personalidade": "Frio, calculista e obcecado por controle e poder.",
+      "local": "arabasta",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Desert King\" Sir Crocodile is a former Warlord of the Sea and former president—under the codename \"Mr. 0\" —of the mysterious crime syndicate Baroque Works . During his time as Warlord, Crocodile mai…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-10-11T21:28:19Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "daz-bones",
+      "nome": "Daz Bones",
+      "epiteto": "The Killer",
+      "tripulacao": "Cross Guild",
+      "fruta": {
+        "id": "supa-supa-no-mi",
+        "nome": "Supa Supa no Mi"
+      },
+      "frutaId": "supa-supa-no-mi",
+      "haki": [],
+      "recompensa": 75000000,
+      "status": "vivo",
+      "personalidade": "Disciplinado, silencioso e letal; age com precisão de lâmina.",
+      "local": "arabasta",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"The Killer\" Daz Bonez, alias Mr. 1, is a former bounty hunter and the former highest-ranked male Officer Agent of Baroque Works . His partner was Miss Doublefinger . After escaping Impel Down, he tr…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-13T04:34:36Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "emporio-ivankov",
+      "nome": "Emporio Ivankov",
+      "epiteto": "Okama King",
+      "tripulacao": "Exército Revolucionário",
+      "fruta": {
+        "id": "horu-horu-no-mi",
+        "nome": "Horu Horu no Mi"
+      },
+      "frutaId": "horu-horu-no-mi",
+      "haki": [],
+      "recompensa": 100000000,
+      "status": "vivo",
+      "personalidade": "Extravagante, otimista e ferozmente livre; acredita em revolução.",
+      "local": "impel-down",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Emporio Ivankov, or Iva for short, is the queen of the Kamabakka Kingdom, known as \"Okama King\" and a \"Miracle Person\" . He is one of the Revolutionary Army 's founding members, as well as the comman…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-20T22:44:31Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "magellan",
+      "nome": "Magellan",
+      "epiteto": null,
+      "tripulacao": "Impel Down",
+      "fruta": {
+        "id": "doku-doku-no-mi",
+        "nome": "Doku Doku no Mi"
+      },
+      "frutaId": "doku-doku-no-mi",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Diligente, tenso e dominado pelo dever; teme falhar.",
+      "local": "impel-down",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Magellan is the vice warden of Impel Down . He was formerly the chief warden, but after his failure to stop the jail's one and only mass-breakout, he was replaced by Hannyabal and demoted to vice war…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-06T00:39:35Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "shiryu",
+      "nome": "Shiryu",
+      "epiteto": "Shiryu of the Rain",
+      "tripulacao": "Piratas do Barba Negra",
+      "fruta": {
+        "id": "suke-suke-no-mi",
+        "nome": "Suke Suke no Mi"
+      },
+      "frutaId": "suke-suke-no-mi",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Sádico, paciente e traiçoeiro; aprecia o momento da queda.",
+      "local": "impel-down",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Shiryu of the Rain is one of the Ten Titanic Captains of the Blackbeard Pirates, serving as the captain of the second ship of the fleet . He was originally introduced as the ex-Head Jailer of Impel D…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-02T15:35:46Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "gecko-moria",
+      "nome": "Gecko Moria",
+      "epiteto": null,
+      "tripulacao": "Piratas do Thriller Bark",
+      "fruta": {
+        "id": "kage-kage-no-mi",
+        "nome": "Kage Kage no Mi"
+      },
+      "frutaId": "kage-kage-no-mi",
+      "haki": [],
+      "recompensa": 320000000,
+      "status": "incerto",
+      "personalidade": "Vaidoso, preguiçoso e ressentido; prefere roubar força a treinar.",
+      "local": "thriller-bark",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Gecko Moria is the captain of the Thriller Bark Pirates and a former member of the Seven Warlords of the Sea who resides on Thriller Bark, the largest ship in the world . His bounty is 320, 000, 000,…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-08T03:21:19Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "bartholomew-kuma",
+      "nome": "Bartholomew Kuma",
+      "epiteto": "Tyrant",
+      "tripulacao": "Guerrilheiros",
+      "fruta": {
+        "id": "nikyu-nikyu-no-mi",
+        "nome": "Nikyu Nikyu no Mi"
+      },
+      "frutaId": "nikyu-nikyu-no-mi",
+      "haki": [],
+      "recompensa": 296000000,
+      "status": "vivo",
+      "personalidade": "Enigmático, estoico e altruísta; guarda segredos até o fim.",
+      "local": "sabaody-archipelago",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Bartholomew Kuma is a former Warlord of the Sea, the former king of the Sorbet Kingdom, and most notably an officer, as well as founding member of the Revolutionary Army with a bounty of 296, 000, 00…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-22T20:40:20Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kaido",
+      "nome": "Kaido",
+      "epiteto": "Kaidou of the Beasts",
+      "tripulacao": "Piratas das Feras",
+      "fruta": {
+        "id": "uo-uo-no-mi-model-seiryu",
+        "nome": "Uo Uo no Mi, Model: Seiryu"
+      },
+      "frutaId": "uo-uo-no-mi-model-seiryu",
+      "haki": [],
+      "recompensa": 4611100000,
+      "status": "incerto",
+      "personalidade": "Brutal, obcecado por guerra e convencido de que só a força importa.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kaidou of the Beasts, renowned as the world 's \"Strongest Creature\", is the Governor-General of the Beasts Pirates and was formerly one of the Four Emperors who ruled over the New World . He is also…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-12T21:48:42Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "charlotte-linlin",
+      "nome": "Charlotte Linlin",
+      "epiteto": "Big Mom",
+      "tripulacao": "Piratas da Big Mom",
+      "fruta": {
+        "id": "soru-soru-no-mi",
+        "nome": "Soru Soru no Mi"
+      },
+      "frutaId": "soru-soru-no-mi",
+      "haki": [],
+      "recompensa": 4388000000,
+      "status": "incerto",
+      "personalidade": "Impulsiva, gulosa e tirânica; alterna doçura e fúria.",
+      "local": "whole-cake-island",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Charlotte Linlin, better known as \"Big Mom\", is the captain of the Big Mom Pirates and was formerly one of the Four Emperors ruling over the New World, as the only female member of the group. She is…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-18T14:29:39Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "king",
+      "nome": "King",
+      "epiteto": "King the Conflagration",
+      "tripulacao": "Piratas das Feras",
+      "fruta": {
+        "id": "ryu-ryu-no-mi-model-pteranodon",
+        "nome": "Ryu Ryu no Mi, Model: Pteranodon"
+      },
+      "frutaId": "ryu-ryu-no-mi-model-pteranodon",
+      "haki": [],
+      "recompensa": 1390000000,
+      "status": "incerto",
+      "personalidade": "Leal, austero e reservado; serve Kaido com convicção absoluta.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "King the Conflagration is one of the three All-Stars of the Beasts Pirates and Kaidou 's right-hand man. Born as Arber, he is a member of the near-extinct lunarian race from the Red Line, noted for t…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-02T15:31:00Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "queen",
+      "nome": "Queen",
+      "epiteto": "Queen the Plague",
+      "tripulacao": "Piratas das Feras",
+      "fruta": {
+        "id": "ryu-ryu-no-mi-model-brachiosaurus",
+        "nome": "Ryu Ryu no Mi, Model: Brachiosaurus"
+      },
+      "frutaId": "ryu-ryu-no-mi-model-brachiosaurus",
+      "haki": [],
+      "recompensa": 1320000000,
+      "status": "incerto",
+      "personalidade": "Exibido, teatral e engenhoso; adora atenção e invenções.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Queen the Plague is an All-Star of the Beasts Pirates as one of Kaidou 's three closest confidants . He was formerly the ruler of the Udon region in Wano Country . Born as Scien, he previously was al…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-04T00:06:52Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "jack",
+      "nome": "Jack",
+      "epiteto": "Jack the Drought",
+      "tripulacao": "Piratas das Feras",
+      "fruta": {
+        "id": "zou-zou-no-mi-model-mammoth",
+        "nome": "Zou Zou no Mi, Model: Mammoth"
+      },
+      "frutaId": "zou-zou-no-mi-model-mammoth",
+      "haki": [],
+      "recompensa": 1000000000,
+      "status": "incerto",
+      "personalidade": "Violento, persistente e pouco falante; cumpre ordens sem hesitar.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Jack the Drought is a giant grouper fish-man, an All-Star of the Beasts Pirates as one of Kaidou 's three closest confidants, and captain of the Mammoth, prior to its destruction. He was formerly the…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-06-02T15:05:45Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "yamato",
+      "nome": "Yamato",
+      "epiteto": "Oni Princess",
+      "tripulacao": "Aliança Ninja-Pirata-Mink-Samurai",
+      "fruta": {
+        "id": "inu-inu-no-mi-model-okuchi-no-makami",
+        "nome": "Inu Inu no Mi, Model: Okuchi no Makami"
+      },
+      "frutaId": "inu-inu-no-mi-model-okuchi-no-makami",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Impulsivo, idealista e livre; quer viver como Oden.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Yamato is the son of Kaidou . Born as Kaidou's daughter and groomed from a young age to be his heir, Yamato instead developed a profound admiration for the legendary samurai Kouzuki Oden . After Oden…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-10-27T03:59:28Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kin-emon",
+      "nome": "Kin'emon",
+      "epiteto": "Foxfire Kin'emon",
+      "tripulacao": "Família Kouzuki",
+      "fruta": {
+        "id": "fuku-fuku-no-mi",
+        "nome": "Fuku Fuku no Mi"
+      },
+      "frutaId": "fuku-fuku-no-mi",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Leal, formal e teimoso; esconde insegurança atrás de dignidade.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "\"Foxfire\" Kin'emon is a samurai from the region of Kuri in Wano Country who currently serves the shogunate as a great elder in the Flower Capital . Once a thug in his youth, he became a retainer of t…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-09-27T00:38:28Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kozuki-momonosuke",
+      "nome": "Kozuki Momonosuke",
+      "epiteto": null,
+      "tripulacao": "Família Kouzuki",
+      "fruta": {
+        "id": "uo-uo-no-mi-model-seiryu",
+        "nome": "Uo Uo no Mi, Model: Seiryu"
+      },
+      "frutaId": "uo-uo-no-mi-model-seiryu",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Inseguro, corajoso e sobrecarregado; cresce com a responsabilidade.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kouzuki Momonosuke is the current shogun of Wano Country . A member of the Kouzuki Family, he is the son of the late daimyo of Kuri Kouzuki Oden and his wife Toki, the grandson of the former shogun S…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-16T08:57:23Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kozuki-oden",
+      "nome": "Kozuki Oden",
+      "epiteto": "Idiot Lord",
+      "tripulacao": "Família Kouzuki",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "morto",
+      "personalidade": "Aventureiro, extravagante e generoso; segue o próprio código.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kouzuki Oden was the daimyo of Kuri in Wano Country and the son of the former shogun Kouzuki Sukiyaki, being a member of the Kouzuki Family . He was the husband of Kouzuki Toki and the father of Momo…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-17T22:52:30Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kurozumi-orochi",
+      "nome": "Kurozumi Orochi",
+      "epiteto": null,
+      "tripulacao": "Família Kurozumi",
+      "fruta": {
+        "id": "hebi-hebi-no-mi-model-yamata-no-orochi",
+        "nome": "Hebi Hebi no Mi, Model: Yamata no Orochi"
+      },
+      "frutaId": "hebi-hebi-no-mi-model-yamata-no-orochi",
+      "haki": [],
+      "recompensa": null,
+      "status": "morto",
+      "personalidade": "Paranoico, cruel e covarde; compensa o medo com crueldade.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kurozumi Orochi was the former shogun of Wano Country and one of the last members of the Kurozumi Family . Persecuted in his youth due to his grandfather's failed attempt to seize the shogunate from…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-16T04:27:22Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kanjuro",
+      "nome": "Kanjuro",
+      "epiteto": "Evening Shower",
+      "tripulacao": "Família Kurozumi",
+      "fruta": {
+        "id": "fude-fude-no-mi",
+        "nome": "Fude Fude no Mi"
+      },
+      "frutaId": "fude-fude-no-mi",
+      "haki": [],
+      "recompensa": null,
+      "status": "morto",
+      "personalidade": "Teatral, ressentido e traiçoeiro; transforma dor em vingança.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kurozumi Kanjuro, nicknamed \"Evening Shower\" Kanjuro, was a samurai from the Kuri region of Wano Country and a member of the Kurozumi Family . After losing his parents, he was instructed by Kurozumi…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-14T21:19:58Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "raizo",
+      "nome": "Raizo",
+      "epiteto": "Raizo of the Mist",
+      "tripulacao": "Família Kouzuki",
+      "fruta": {
+        "id": "maki-maki-no-mi",
+        "nome": "Maki Maki no Mi"
+      },
+      "frutaId": "maki-maki-no-mi",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Leal, dramático e resistente; cumpre missões com teimosia.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Raizo of the Mist is a ninja from Wano Country and one of the Nine Red Scabbards who served as Kouzuki Oden 's retainers. Following Kouzuki Momonosuke 's ascent to shogun, he serves as the daimyo of…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-04T22:00:29Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "inuarashi",
+      "nome": "Inuarashi",
+      "epiteto": "Duke Inuarashi",
+      "tripulacao": "Ducado Mokomo",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Digno, paciente e estratégico; carrega o peso do ducado.",
+      "local": "zou",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Duke Inuarashi is a canine mink . He was one of the two rulers of the Mokomo Dukedom, dubbed the \" Ruler of Day \", holding the position from 6:00 AM to 6:00 PM. He currently serves as the daimyo of K…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-02T15:30:30Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "nekomamushi",
+      "nome": "Nekomamushi",
+      "epiteto": "Master Nekomamushi",
+      "tripulacao": "Ducado Mokomo",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Impulsivo, afetuoso e briguento; age antes de pensar.",
+      "local": "zou",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Master Nekomamushi is a feline mink and the former guardian deity of the Whale Forest on Zou . He was one of the two rulers of the Mokomo Dukedom, dubbed the \"Ruler of Night\", holding the position fr…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-12T15:57:38Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kawamatsu",
+      "nome": "Kawamatsu",
+      "epiteto": "Kawamatsu the Kappa",
+      "tripulacao": "Família Kouzuki",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Solitário, leal e protetor; guarda promessas por décadas.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kawamatsu the Kappa is a Japanese puffer fish-man who is a yokozuna -ranked sumo wrestler. As a child, he was shipwrecked in Wano and orphaned soon afterwards. After spending 7 years watching over Od…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-02T15:30:52Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "denjiro",
+      "nome": "Denjiro",
+      "epiteto": "Dozing Kyoshiro",
+      "tripulacao": "Família Kouzuki",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Calculista, leal e atormentado; esconde a dor atrás de frieza.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Denjiro is a samurai from Wano Country and one of the Nine Red Scabbards who served as Kouzuki Oden 's retainers. He currently serves as the daimyo of Kibi . With this new identity, he became a yakuz…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2025-11-03T09:36:49Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "ashura-doji",
+      "nome": "Ashura Doji",
+      "epiteto": "Strongest Monster of Kuri",
+      "tripulacao": "Ladrões do Monte Atama",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "morto",
+      "personalidade": "Rústico, desconfiado e leal; prefere ações a discursos.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Ashura Doji was a bandit, samurai from Wano Country and a retainer of the Kouzuki Family, serving as one of Kouzuki Oden 's Nine Red Scabbards . After Oden's death, he returned to being a criminal un…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-07-10T17:12:40Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "izo",
+      "nome": "Izo",
+      "epiteto": null,
+      "tripulacao": "Piratas do Barba Branca (ex-membro)",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 510000000,
+      "status": "morto",
+      "personalidade": "Elegante, leal e sereno; mantém a compostura sob pressão.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Izou was the former 16th division commander of the Whitebeard Pirates and prior to this, a retainer of the Wano Country daimyo Kouzuki Oden . He was the older brother of fellow retainer Kikunojo . He…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-19T00:38:34Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "kikunojo",
+      "nome": "Kikunojo",
+      "epiteto": "Kikunojo of the Lingering Snow",
+      "tripulacao": "Família Kouzuki",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Gentil, determinada e cortês; luta com graça e disciplina.",
+      "local": "wano-country",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Kikunojo of the Lingering Snow, more commonly referred to as Kiku, is a samurai from Wano Country and a retainer for the Kouzuki Family, serving as one of Kouzuki Oden 's Nine Red Scabbards . She is…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-11-24T12:14:15Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "enel",
+      "nome": "Enel",
+      "epiteto": "God Enel",
+      "tripulacao": "Exército de Deus",
+      "fruta": {
+        "id": "goro-goro-no-mi",
+        "nome": "Goro Goro no Mi"
+      },
+      "frutaId": "goro-goro-no-mi",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Arrogante, megalomaníaco e convencido de divindade.",
+      "local": "skypiea",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Enel is the former tyrannical \" God \" of Skypiea who established a theocracy around himself. Once an inhabitant of Birka, Enel destroyed his homeland through the powers of the Goro Goro no Mi and led…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-10-16T19:35:06Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "rob-lucci",
+      "nome": "Rob Lucci",
+      "epiteto": "Massacre Weapon",
+      "tripulacao": "CP0",
+      "fruta": {
+        "id": "neko-neko-no-mi-model-leopard",
+        "nome": "Neko Neko no Mi, Model: Leopard"
+      },
+      "frutaId": "neko-neko-no-mi-model-leopard",
+      "haki": [],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Frio, disciplinado e sádico; vê missões como caçadas.",
+      "local": "enies-lobby",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Rob Lucci, also known as \"Massacre Weapon\", is a masked agent of CP0 . Originally, he was introduced as part of CP9, reputed as the assassin unit's strongest member in history. Operating undercover t…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-08-28T17:12:04Z",
+      "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "eustass-kid",
+      "nome": "Eustass Kid",
+      "epiteto": "Captain",
+      "tripulacao": "Piratas do Kid",
+      "fruta": {
+        "id": "jiki-jiki-no-mi",
+        "nome": "Jiki Jiki no Mi"
+      },
+      "frutaId": "jiki-jiki-no-mi",
+      "haki": [],
+      "recompensa": 3000000000,
+      "status": "incerto",
+      "personalidade": "Impulsivo, violento e orgulhoso; não recua diante de desafio.",
+      "local": "sabaody-archipelago",
+      "aliados": [],
+      "inimigos": [],
+      "historia": {
+        "biografia": "Eustass \"Captain\" Kid is a notorious pirate from the South Blue and the captain of the Kid Pirates . He is one of twelve pirates who are referred to as the \" Worst Generation \". Kid first appeared at…"
+      },
+      "verificar": false,
+      "camposVerificar": [],
+      "revisaoWiki": "2026-10-25T21:45:02Z",
+      "verificadoEm": "2026-11-24"
     }
   ]
 }

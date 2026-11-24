@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,13 +14,9 @@ import {
   criarCampanha,
   criarPersonagem,
 } from '../engine/estado';
-import {
-  calcularPontosDisponiveis,
-  calcularVidaMaxima,
-} from '../engine/regras';
 import { salvarCampanha, salvarPersonagem } from '../services/gameStorage';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
-import { Botao, Cartao, Etiqueta, Rotulo, TituloSecao } from '../ui/components';
+import { Botao, Cartao, Rotulo, TituloSecao } from '../ui/components';
 import { ESPACO, FONTE, RAIO, comAlfa, obterTema } from '../ui/tema';
 
 function atributosIniciais(config) {
@@ -42,10 +37,6 @@ export default function CriacaoScreen({ navigation, route }) {
   const tema = obterTema(universo);
 
   const [nome, setNome] = useState('');
-  const [estiloId, setEstiloId] = useState(
-    config?.estilosDeLuta?.[0]?.id || '',
-  );
-  const [atributos, setAtributos] = useState(() => atributosIniciais(config));
   const [erro, setErro] = useState(null);
   const [salvando, setSalvando] = useState(false);
 
@@ -70,30 +61,6 @@ export default function CriacaoScreen({ navigation, route }) {
     );
   }
 
-  const { atributoMin, atributoMax, pontosAtributos } = config.criacao;
-  const pontosRestantes = calcularPontosDisponiveis(atributos, universo);
-  const vidaPrevista = calcularVidaMaxima(atributos, universo);
-  const estiloSelecionado = config.estilosDeLuta.find(
-    item => item.id === estiloId,
-  );
-
-  function alterarAtributo(chave, delta) {
-    setErro(null);
-    setAtributos(atuais => {
-      const valorAtual = atuais[chave];
-      const proximo = valorAtual + delta;
-
-      if (proximo < atributoMin || proximo > atributoMax) {
-        return atuais;
-      }
-      if (delta > 0 && calcularPontosDisponiveis(atuais, universo) <= 0) {
-        return atuais;
-      }
-
-      return { ...atuais, [chave]: proximo };
-    });
-  }
-
   async function criar() {
     if (salvando) {
       return;
@@ -106,8 +73,8 @@ export default function CriacaoScreen({ navigation, route }) {
       const personagem = criarPersonagem(
         {
           nome,
-          estiloLutaId: estiloId,
-          atributos,
+          estiloLutaId: config.estilosDeLuta[0]?.id,
+          atributos: atributosIniciais(config),
         },
         universo,
       );
@@ -152,8 +119,8 @@ export default function CriacaoScreen({ navigation, route }) {
             Quem vai zarpar?
           </Text>
           <Text style={[estilos.subtitulo, { color: tema.textoSecundario }]}>
-            Defina nome, estilo de luta e atributos. A história começa com uma
-            mochila leve e uma dívida no porto.
+            Você é alguém que acaba de entrar no mundo de One Piece. A história
+            parte do cânone e muda conforme suas ações e escolhas.
           </Text>
 
           <Cartao tema={tema} style={estilos.bloco}>
@@ -180,201 +147,6 @@ export default function CriacaoScreen({ navigation, route }) {
             />
             <Text style={[estilos.contador, { color: tema.textoSecundario }]}>
               {nome.trim().length}/30 caracteres
-            </Text>
-          </Cartao>
-
-          <Cartao tema={tema} style={estilos.bloco}>
-            <TituloSecao tema={tema}>Estilo de luta</TituloSecao>
-            <Text style={[estilos.ajuda, { color: tema.textoSecundario }]}>
-              O estilo define seu atributo principal em combate.
-            </Text>
-            <View style={estilos.listaEstilos}>
-              {config.estilosDeLuta.map(estilo => {
-                const selecionado = estilo.id === estiloId;
-                const atributo = config.atributos.find(
-                  item => item.chave === estilo.atributoPrincipal,
-                );
-                return (
-                  <Pressable
-                    key={estilo.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: selecionado }}
-                    onPress={() => {
-                      setEstiloId(estilo.id);
-                      setErro(null);
-                    }}
-                    style={({ pressed }) => [
-                      estilos.estilo,
-                      {
-                        borderColor: selecionado ? tema.primaria : tema.borda,
-                        backgroundColor: selecionado
-                          ? comAlfa(tema.primaria, 0.07)
-                          : tema.superficie,
-                        opacity: pressed ? 0.8 : 1,
-                      },
-                    ]}
-                  >
-                    <View style={estilos.estiloTopo}>
-                      <Text style={[estilos.nomeEstilo, { color: tema.texto }]}>
-                        {estilo.nome}
-                      </Text>
-                      {selecionado ? (
-                        <Etiqueta
-                          texto="ESCOLHIDO"
-                          cor={tema.primaria}
-                          fundo={comAlfa(tema.primaria, 0.12)}
-                        />
-                      ) : null}
-                    </View>
-                    <Text
-                      style={[
-                        estilos.descricaoEstilo,
-                        { color: tema.textoSecundario },
-                      ]}
-                    >
-                      {estilo.descricao}
-                    </Text>
-                    <Text
-                      style={[estilos.baseEstilo, { color: tema.primaria }]}
-                    >
-                      Atributo-base:{' '}
-                      {atributo?.nome || estilo.atributoPrincipal}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {estiloSelecionado?.armaInicial ? (
-              <Text style={[estilos.arma, { color: tema.textoSecundario }]}>
-                Equipamento inicial: {estiloSelecionado.armaInicial}
-              </Text>
-            ) : null}
-          </Cartao>
-
-          <Cartao tema={tema} style={estilos.bloco}>
-            <View style={estilos.linhaTituloAtributos}>
-              <TituloSecao tema={tema}>Atributos</TituloSecao>
-              <View
-                style={[
-                  estilos.pontos,
-                  {
-                    backgroundColor:
-                      pontosRestantes === 0
-                        ? comAlfa(tema.sucesso, 0.12)
-                        : comAlfa(tema.primaria, 0.1),
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    estilos.textoPontos,
-                    {
-                      color:
-                        pontosRestantes === 0 ? tema.sucesso : tema.primaria,
-                    },
-                  ]}
-                >
-                  {pontosRestantes} PONTOS
-                </Text>
-              </View>
-            </View>
-            <Text style={[estilos.ajuda, { color: tema.textoSecundario }]}>
-              Cada atributo começa em {atributoMin} e vai até {atributoMax}.
-              Você tem {pontosAtributos} pontos para distribuir.
-            </Text>
-
-            <View style={estilos.listaAtributos}>
-              {config.atributos.map(atributo => {
-                const valor = atributos[atributo.chave];
-                const podeAumentar = pontosRestantes > 0 && valor < atributoMax;
-                const podeDiminuir = valor > atributoMin;
-                return (
-                  <View
-                    key={atributo.chave}
-                    style={[estilos.atributo, { borderColor: tema.borda }]}
-                  >
-                    <View style={estilos.infoAtributo}>
-                      <Text
-                        style={[estilos.nomeAtributo, { color: tema.texto }]}
-                      >
-                        {atributo.nome}
-                      </Text>
-                      <Text
-                        style={[
-                          estilos.descricaoAtributo,
-                          { color: tema.textoSecundario },
-                        ]}
-                      >
-                        {atributo.descricao}
-                      </Text>
-                    </View>
-                    <View style={estilos.controleAtributo}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Diminuir ${atributo.nome}`}
-                        disabled={!podeDiminuir}
-                        onPress={() => alterarAtributo(atributo.chave, -1)}
-                        style={[
-                          estilos.botaoPasso,
-                          { borderColor: tema.borda },
-                          !podeDiminuir && estilos.passoDesativado,
-                        ]}
-                      >
-                        <Text
-                          style={[estilos.textoPasso, { color: tema.primaria }]}
-                        >
-                          −
-                        </Text>
-                      </Pressable>
-                      <Text
-                        style={[estilos.valorAtributo, { color: tema.texto }]}
-                      >
-                        {valor}
-                      </Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Aumentar ${atributo.nome}`}
-                        disabled={!podeAumentar}
-                        onPress={() => alterarAtributo(atributo.chave, 1)}
-                        style={[
-                          estilos.botaoPasso,
-                          { borderColor: tema.borda },
-                          !podeAumentar && estilos.passoDesativado,
-                        ]}
-                      >
-                        <Text
-                          style={[estilos.textoPasso, { color: tema.primaria }]}
-                        >
-                          +
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          </Cartao>
-
-          <Cartao tema={tema} destaque style={estilos.bloco}>
-            <View style={estilos.resumoLinha}>
-              <View>
-                <Rotulo tema={tema}>PREVISÃO DE VIDA</Rotulo>
-                <Text style={[estilos.vidaValor, { color: tema.texto }]}>
-                  {vidaPrevista}
-                </Text>
-              </View>
-              <View style={estilos.resumoEstilo}>
-                <Rotulo tema={tema}>ESTILO</Rotulo>
-                <Text
-                  style={[estilos.resumoEstiloTexto, { color: tema.texto }]}
-                >
-                  {estiloSelecionado?.nome || '—'}
-                </Text>
-              </View>
-            </View>
-            <Text style={[estilos.ajuda, { color: tema.textoSecundario }]}>
-              A vida vem da Resistência. Você pode ajustar os atributos antes de
-              partir; depois, só a história muda sua ficha.
             </Text>
           </Cartao>
 

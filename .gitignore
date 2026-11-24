@@ -66,6 +66,21 @@ yarn-error.log
 # testing
 /coverage
 
+# Chave local de IA (não versionar)
+src/ai/config.local.js
+
+# Firebase: credenciais/configuração local e secrets
+android/app/google-services.json
+ios/AnimeIA/GoogleService-Info.plist
+src/firebase/firebase.local.js
+functions/.env
+functions/.env.*
+.firebase/
+firebase-debug.log
+
+# Base completa da wiki (fora do bundle; gere com scripts/importWiki.js)
+knowledge-db/
+
 # Yarn
 .yarn/*
 !.yarn/patches

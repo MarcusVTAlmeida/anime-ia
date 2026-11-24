@@ -1,6 +1,13 @@
 import charactersData from './characters.json';
 import fruitsData from './fruits.json';
 import timelineData from './timeline.json';
+import {
+  criarProcedural,
+  gerarSeed,
+  hashString,
+  normalizarProcedural,
+} from '../../../engine/procedural';
+import { normalizarEventos } from '../../../engine/eventLog';
 
 /**
  * Estado inicial da campanha, derivado da timeline e das frutas.
@@ -55,6 +62,7 @@ function personagemNoPonto(personagem, ponto) {
 export function criarEstadoInicial(
   pontoDaTimeline = PONTO_PADRAO,
   agora = Date.now(),
+  opcoes = {},
 ) {
   const ponto = acharPonto(pontoDaTimeline) || pontosDaTimeline[0] || null;
 
@@ -102,11 +110,18 @@ export function criarEstadoInicial(
     personagens.find(item => item.local)?.local ||
     null;
 
+  const procedural = criarProcedural({
+    seed: opcoes.seed || gerarSeed(agora),
+    nivelDivergencia: opcoes.nivelDivergencia,
+    contadorEventos: 0,
+  });
+
   return {
     versaoBase,
     pontoDaTimeline: ponto.id,
     criadoEm: agoraISO(agora),
     atualizadoEm: agoraISO(agora),
+    procedural,
     frutas: estadoFrutas,
     personagens: estadoPersonagens,
     jogador: {
@@ -163,7 +178,18 @@ export function clonarMundo(mundo) {
         ? [...mundo.jogador.inimigos]
         : [],
     },
-    eventos: Array.isArray(mundo.eventos) ? [...mundo.eventos] : [],
+    eventos: Array.isArray(mundo.eventos)
+      ? mundo.eventos.map(evento =>
+          evento && typeof evento === 'object'
+            ? {
+                ...evento,
+                personagens: Array.isArray(evento.personagens)
+                  ? [...evento.personagens]
+                  : [],
+              }
+            : evento,
+        )
+      : [],
   };
 }
 
@@ -185,7 +211,12 @@ export function normalizarMundo(mundo) {
         typeof estado.hostilMotivo === 'string' ? estado.hostilMotivo : null,
       aliado: Boolean(estado.aliado),
       memorias: Array.isArray(estado.memorias)
-        ? estado.memorias.filter(item => typeof item === 'string')
+        ? estado.memorias
+            .map(memoria =>
+              typeof memoria === 'string' ? memoria : memoria?.texto,
+            )
+            .filter(memoria => typeof memoria === 'string' && memoria.trim())
+            .slice(-20)
         : [],
     };
   });
@@ -222,7 +253,19 @@ export function normalizarMundo(mundo) {
     };
   });
 
-  novo.eventos = novo.eventos.filter(item => typeof item === 'string');
+  novo.eventos = normalizarEventos(novo.eventos);
+
+  const seedCompatibilidade = `compat-${hashString(
+    `${novo.criadoEm || ''}|${novo.pontoDaTimeline || ''}|${
+      novo.jogador.localAtual || ''
+    }`,
+  ).toString(36)}`;
+
+  novo.procedural = normalizarProcedural(
+    novo.procedural,
+    seedCompatibilidade,
+    novo.eventos,
+  );
 
   return novo;
 }

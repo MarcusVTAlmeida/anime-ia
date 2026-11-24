@@ -21,7 +21,103 @@
     "Nico Robin",
     "Donquixote Doflamingo",
     "Monkey D. Dragon",
-    "Gol D. Roger"
+    "Gol D. Roger",
+    "Tony Tony Chopper",
+    "Franky",
+    "Brook",
+    "Jinbe",
+    "Helmeppo",
+    {
+      "pagina": "Morgan",
+      "id": "morgan"
+    },
+    "Kuro",
+    "Jango",
+    {
+      "pagina": "Krieg",
+      "id": "krieg"
+    },
+    "Gin",
+    "Arlong",
+    "Hatchan",
+    "Zeff",
+    {
+      "pagina": "Polo Marco",
+      "id": "marco"
+    },
+    "Jozu",
+    "Vista",
+    {
+      "pagina": "Sakazuki",
+      "id": "akainu"
+    },
+    {
+      "pagina": "Kuzan",
+      "id": "aokiji"
+    },
+    {
+      "pagina": "Borsalino",
+      "id": "kizaru"
+    },
+    "Sengoku",
+    "Monkey D. Garp",
+    "Boa Hancock",
+    "Crocodile",
+    {
+      "pagina": "Daz Bonez",
+      "id": "daz-bones"
+    },
+    "Emporio Ivankov",
+    "Magellan",
+    "Shiryu",
+    "Gecko Moria",
+    "Bartholomew Kuma",
+    {
+      "pagina": "Kaidou",
+      "id": "kaido"
+    },
+    "Charlotte Linlin",
+    {
+      "pagina": "King",
+      "id": "king"
+    },
+    {
+      "pagina": "Queen",
+      "id": "queen"
+    },
+    {
+      "pagina": "Jack",
+      "id": "jack"
+    },
+    "Yamato",
+    "Kin'emon",
+    {
+      "pagina": "Kouzuki Momonosuke",
+      "id": "kozuki-momonosuke"
+    },
+    {
+      "pagina": "Kouzuki Oden",
+      "id": "kozuki-oden"
+    },
+    "Kurozumi Orochi",
+    {
+      "pagina": "Kurozumi Kanjuro",
+      "id": "kanjuro"
+    },
+    "Raizo",
+    "Inuarashi",
+    "Nekomamushi",
+    "Kawamatsu",
+    "Denjiro",
+    "Ashura Doji",
+    {
+      "pagina": "Izou",
+      "id": "izo"
+    },
+    "Kikunojo",
+    "Enel",
+    "Rob Lucci",
+    "Eustass Kid"
   ],
   "ilhas": [
     "Foosha Village",
@@ -44,7 +140,19 @@
     "Whole Cake Island",
     "Wano Country",
     "Marineford",
-    "Egghead"
+    "Egghead",
+    "Dawn Island",
+    "Goat Island",
+    "Gecko Islands",
+    "Conomi Islands",
+    "Little Garden",
+    "Jaya",
+    "Long Ring Long Land",
+    "Thriller Bark",
+    "Amazon Lily",
+    "Impel Down",
+    "Onigashima",
+    "Zou"
   ],
   "frutas": [
     "Gomu Gomu no Mi",
@@ -56,6 +164,35 @@
     "Yami Yami no Mi",
     "Ope Ope no Mi",
     "Hana Hana no Mi",
-    "Ito Ito no Mi"
+    "Ito Ito no Mi",
+    "Hito Hito no Mi",
+    "Yomi Yomi no Mi",
+    "Suna Suna no Mi",
+    "Goro Goro no Mi",
+    "Hie Hie no Mi",
+    "Magu Magu no Mi",
+    "Pika Pika no Mi",
+    "Nikyu Nikyu no Mi",
+    "Mero Mero no Mi",
+    "Supa Supa no Mi",
+    "Tori Tori no Mi, Model: Phoenix",
+    "Zou Zou no Mi, Model: Mammoth",
+    "Ryu Ryu no Mi, Model: Pteranodon",
+    "Ryu Ryu no Mi, Model: Brachiosaurus",
+    "Hebi Hebi no Mi, Model: Yamata no Orochi",
+    "Inu Inu no Mi, Model: Okuchi no Makami",
+    "Uo Uo no Mi, Model: Seiryu",
+    "Soru Soru no Mi",
+    "Hito Hito no Mi, Model: Daibutsu",
+    "Kira Kira no Mi",
+    "Horu Horu no Mi",
+    "Doku Doku no Mi",
+    "Suke Suke no Mi",
+    "Kage Kage no Mi",
+    "Fuku Fuku no Mi",
+    "Fude Fude no Mi",
+    "Maki Maki no Mi",
+    "Neko Neko no Mi, Model: Leopard",
+    "Jiki Jiki no Mi"
   ]
 }

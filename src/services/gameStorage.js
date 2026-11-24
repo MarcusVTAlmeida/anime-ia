@@ -1,4 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  registrarExclusaoAventura,
+  sincronizarCampanha,
+  sincronizarPersonagem,
+} from './firebaseSync';
 
 /**
  * Camada de persistência local.
@@ -57,6 +62,7 @@ export async function salvarPersonagem(personagem) {
     await gravarJSON(chaveIndice, ids);
   }
 
+  sincronizarPersonagem(personagem).catch(() => {});
   return personagem;
 }
 
@@ -95,6 +101,7 @@ export async function removerPersonagem(personagemId) {
 
   const personagem = await carregarPersonagem(personagemId);
   if (!personagem) {
+    registrarExclusaoAventura(personagemId).catch(() => {});
     return false;
   }
 
@@ -108,6 +115,7 @@ export async function removerPersonagem(personagemId) {
   );
   await gravarJSON(chaveIndice, restantes);
 
+  registrarExclusaoAventura(personagemId).catch(() => {});
   return true;
 }
 
@@ -117,6 +125,7 @@ export async function salvarCampanha(campanha) {
   }
 
   await gravarJSON(CHAVES.campanha(campanha.personagemId), campanha);
+  sincronizarCampanha(campanha).catch(() => {});
   return campanha;
 }
 

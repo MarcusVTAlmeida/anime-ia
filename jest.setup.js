@@ -27,3 +27,14 @@ jest.mock('@react-native-async-storage/async-storage', () => {
     },
   };
 });
+
+// Os testes nunca devem chamar a IA real. O modo remoto é exercitado
+// apenas com fetch simulado nos testes específicos de aiClient.
+const { configurarIA } = require('./src/ai/aiClient');
+configurarIA({
+  modo: 'mock',
+  baseUrl: '',
+  modelo: '',
+  apiKey: '',
+  timeoutMs: 30000,
+});

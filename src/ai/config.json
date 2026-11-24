@@ -1,7 +1,5 @@
 {
   "modo": "mock",
-  "url": "",
-  "chave": "",
-  "modelo": "",
-  "timeoutMs": 20000
+  "funcaoNome": "gerarTurnoIA",
+  "timeoutMs": 30000
 }

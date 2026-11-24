@@ -1,0 +1,1019 @@
+{
+  "personagens": {
+    "tony-tony-chopper": {
+      "id": "tony-tony-chopper",
+      "nome": "Tony Tony Chopper",
+      "status": "vivo",
+      "local": "drum-island",
+      "personalidade": "Curioso, gentil e medroso, mas corajoso quando alguém precisa dele.",
+      "fruta": {
+        "id": "hito-hito-no-mi",
+        "nome": "Hito Hito no Mi"
+      },
+      "epiteto": "Cotton Candy Lover",
+      "tripulacao": "Piratas do Chapéu de Palha"
+    },
+    "franky": {
+      "id": "franky",
+      "nome": "Franky",
+      "status": "vivo",
+      "local": "water-7",
+      "personalidade": "Extravagante, leal e obcecado por construir coisas impressionantes.",
+      "epiteto": "Iron Man",
+      "tripulacao": "Piratas do Chapéu de Palha"
+    },
+    "brook": {
+      "id": "brook",
+      "nome": "Brook",
+      "status": "vivo",
+      "local": "thriller-bark",
+      "personalidade": "Cavalheiro, espirituoso e melancólico; esconde a solidão atrás de piadas.",
+      "fruta": {
+        "id": "yomi-yomi-no-mi",
+        "nome": "Yomi Yomi no Mi"
+      },
+      "epiteto": "Humming Brook",
+      "tripulacao": "Piratas do Chapéu de Palha"
+    },
+    "jinbe": {
+      "id": "jinbe",
+      "nome": "Jinbe",
+      "status": "vivo",
+      "local": "fish-man-island",
+      "personalidade": "Sereno, honorável e leal; pensa antes de agir e cumpre a palavra.",
+      "epiteto": "Knight of the Sea",
+      "tripulacao": "Piratas do Chapéu de Palha"
+    },
+    "helmeppo": {
+      "id": "helmeppo",
+      "nome": "Helmeppo",
+      "status": "vivo",
+      "local": "shells-town",
+      "personalidade": "Inseguro no início, mas esforçado; tenta provar o próprio valor.",
+      "tripulacao": "Marinha (Quartel-General)"
+    },
+    "morgan": {
+      "id": "morgan",
+      "nome": "Morgan",
+      "status": "incerto",
+      "local": "shells-town",
+      "personalidade": "Autoritário, vaidoso e violento; confunde medo com respeito.",
+      "epiteto": "Axe-Hand Morgan",
+      "tripulacao": "Marinha (153ª Divisão, desertor)"
+    },
+    "kuro": {
+      "id": "kuro",
+      "nome": "Kuro",
+      "status": "incerto",
+      "local": "syrup-village",
+      "personalidade": "Frio, meticuloso e paciente; prefere um plano silencioso à força.",
+      "epiteto": "Kuro of a Hundred Plans",
+      "tripulacao": "Piratas do Gato Negro"
+    },
+    "jango": {
+      "id": "jango",
+      "nome": "Jango",
+      "status": "vivo",
+      "local": "syrup-village",
+      "personalidade": "Hipnótico, supersticioso e teatral; segue ordens com entusiasmo estranho.",
+      "epiteto": "One-Two",
+      "tripulacao": "Marinha"
+    },
+    "krieg": {
+      "id": "krieg",
+      "nome": "Krieg",
+      "status": "vivo",
+      "local": "baratie",
+      "personalidade": "Arrogante, cruel e obcecado por poder e armas.",
+      "epiteto": "Don Krieg",
+      "tripulacao": "Piratas do Krieg"
+    },
+    "gin": {
+      "id": "gin",
+      "nome": "Gin",
+      "status": "incerto",
+      "local": "baratie",
+      "personalidade": "Leal, taciturno e dividido entre dívida e sobrevivência.",
+      "epiteto": "Man-Demon",
+      "tripulacao": "Piratas do Krieg"
+    },
+    "arlong": {
+      "id": "arlong",
+      "nome": "Arlong",
+      "status": "vivo",
+      "local": "arlong-park",
+      "personalidade": "Superior, cruel e convencido da supremacia dos homens-peixe.",
+      "epiteto": "Arlong the Saw",
+      "tripulacao": "Piratas do Arlong"
+    },
+    "hatchan": {
+      "id": "hatchan",
+      "nome": "Hatchan",
+      "status": "vivo",
+      "local": "arlong-park",
+      "personalidade": "Ingênuo, gentil e leal; quer ser aceito apesar do passado.",
+      "epiteto": "Six Sword Style Hachi",
+      "tripulacao": "Takoyaki 8"
+    },
+    "zeff": {
+      "id": "zeff",
+      "nome": "Zeff",
+      "status": "vivo",
+      "local": "baratie",
+      "personalidade": "Ranzinza, exigente e protetor; demonstra afeto pela comida.",
+      "epiteto": "Red-Leg Zeff",
+      "tripulacao": "Baratie"
+    },
+    "marco": {
+      "id": "marco",
+      "nome": "Marco",
+      "status": "vivo",
+      "local": "marineford",
+      "personalidade": "Calmo, pragmático e leal; assume responsabilidades sem drama.",
+      "fruta": {
+        "id": "tori-tori-no-mi-model-phoenix",
+        "nome": "Tori Tori no Mi, Model: Phoenix"
+      },
+      "epiteto": "Marco the Phoenix",
+      "tripulacao": "Piratas do Barba Branca (ex-membro)"
+    },
+    "jozu": {
+      "id": "jozu",
+      "nome": "Jozu",
+      "status": "vivo",
+      "local": "marineford",
+      "personalidade": "Reservado, obstinado e ferozmente leal à tripulação.",
+      "epiteto": "Diamond",
+      "tripulacao": "Piratas do Barba Branca"
+    },
+    "vista": {
+      "id": "vista",
+      "nome": "Vista",
+      "status": "vivo",
+      "local": "marineford",
+      "personalidade": "Cavalheiresco, experiente e orgulhoso do próprio estilo de esgrima.",
+      "epiteto": "Vista of the Flower Swords",
+      "tripulacao": "Piratas do Barba Branca (ex-membro)"
+    },
+    "akainu": {
+      "id": "akainu",
+      "nome": "Akainu",
+      "status": "vivo",
+      "local": "marineford",
+      "personalidade": "Rígido, implacável e convencido de que justiça exige sacrifício.",
+      "fruta": {
+        "id": "magu-magu-no-mi",
+        "nome": "Magu Magu no Mi"
+      },
+      "tripulacao": "Marinha"
+    },
+    "aokiji": {
+      "id": "aokiji",
+      "nome": "Aokiji",
+      "status": "vivo",
+      "local": "marineford",
+      "personalidade": "Relaxado, observador e cético; age por convicção, não por obediência.",
+      "fruta": {
+        "id": "hie-hie-no-mi",
+        "nome": "Hie Hie no Mi"
+      },
+      "tripulacao": "Piratas do Barba Negra"
+    },
+    "kizaru": {
+      "id": "kizaru",
+      "nome": "Kizaru",
+      "status": "vivo",
+      "local": "marineford",
+      "personalidade": "Despreocupado, irritantemente calmo e letal quando decide agir.",
+      "fruta": {
+        "id": "pika-pika-no-mi",
+        "nome": "Pika Pika no Mi"
+      },
+      "tripulacao": "Marinha"
+    },
+    "sengoku": {
+      "id": "sengoku",
+      "nome": "Sengoku",
+      "status": "vivo",
+      "local": "marineford",
+      "personalidade": "Estratégico, disciplinado e atormentado pelo peso das decisões.",
+      "fruta": {
+        "id": "hito-hito-no-mi-model-daibutsu",
+        "nome": "Hito Hito no Mi, Model: Daibutsu"
+      },
+      "epiteto": "Sengoku the Buddha",
+      "tripulacao": "Marinha (semi-aposentado)"
+    },
+    "monkey-d-garp": {
+      "id": "monkey-d-garp",
+      "nome": "Monkey D. Garp",
+      "status": "vivo",
+      "local": "marineford",
+      "personalidade": "Brincalhão, teimoso e afetuoso; esconde o dever atrás de piadas.",
+      "epiteto": "Garp the Fist",
+      "tripulacao": "Marinha (semi-aposentado)"
+    },
+    "boa-hancock": {
+      "id": "boa-hancock",
+      "nome": "Boa Hancock",
+      "status": "vivo",
+      "local": "amazon-lily",
+      "personalidade": "Orgulhosa, imponente e desconfiada; protege as suas acima de tudo.",
+      "fruta": {
+        "id": "mero-mero-no-mi",
+        "nome": "Mero Mero no Mi"
+      },
+      "epiteto": "Snake Princess",
+      "tripulacao": "Piratas Kuja"
+    },
+    "crocodile": {
+      "id": "crocodile",
+      "nome": "Crocodile",
+      "status": "vivo",
+      "local": "arabasta",
+      "personalidade": "Frio, calculista e obcecado por controle e poder.",
+      "fruta": {
+        "id": "suna-suna-no-mi",
+        "nome": "Suna Suna no Mi"
+      },
+      "epiteto": "Sir Crocodile",
+      "tripulacao": "Cross Guild"
+    },
+    "daz-bones": {
+      "id": "daz-bones",
+      "nome": "Daz Bones",
+      "status": "vivo",
+      "local": "arabasta",
+      "personalidade": "Disciplinado, silencioso e letal; age com precisão de lâmina.",
+      "fruta": {
+        "id": "supa-supa-no-mi",
+        "nome": "Supa Supa no Mi"
+      },
+      "epiteto": "The Killer",
+      "tripulacao": "Cross Guild"
+    },
+    "emporio-ivankov": {
+      "id": "emporio-ivankov",
+      "nome": "Emporio Ivankov",
+      "status": "vivo",
+      "local": "impel-down",
+      "personalidade": "Extravagante, otimista e ferozmente livre; acredita em revolução.",
+      "epiteto": "Okama King",
+      "tripulacao": "Exército Revolucionário"
+    },
+    "magellan": {
+      "id": "magellan",
+      "nome": "Magellan",
+      "status": "vivo",
+      "local": "impel-down",
+      "personalidade": "Diligente, tenso e dominado pelo dever; teme falhar.",
+      "tripulacao": "Impel Down"
+    },
+    "shiryu": {
+      "id": "shiryu",
+      "nome": "Shiryu",
+      "status": "vivo",
+      "local": "impel-down",
+      "personalidade": "Sádico, paciente e traiçoeiro; aprecia o momento da queda.",
+      "epiteto": "Shiryu of the Rain",
+      "tripulacao": "Piratas do Barba Negra"
+    },
+    "gecko-moria": {
+      "id": "gecko-moria",
+      "nome": "Gecko Moria",
+      "status": "incerto",
+      "local": "thriller-bark",
+      "personalidade": "Vaidoso, preguiçoso e ressentido; prefere roubar força a treinar.",
+      "tripulacao": "Piratas do Thriller Bark"
+    },
+    "bartholomew-kuma": {
+      "id": "bartholomew-kuma",
+      "nome": "Bartholomew Kuma",
+      "status": "vivo",
+      "local": "sabaody-archipelago",
+      "personalidade": "Enigmático, estoico e altruísta; guarda segredos até o fim.",
+      "fruta": {
+        "id": "nikyu-nikyu-no-mi",
+        "nome": "Nikyu Nikyu no Mi"
+      },
+      "epiteto": "Tyrant",
+      "tripulacao": "Guerrilheiros"
+    },
+    "kaido": {
+      "id": "kaido",
+      "nome": "Kaido",
+      "status": "incerto",
+      "local": "wano-country",
+      "personalidade": "Brutal, obcecado por guerra e convencido de que só a força importa.",
+      "fruta": {
+        "id": "uo-uo-no-mi-model-seiryu",
+        "nome": "Uo Uo no Mi, Model: Seiryu"
+      },
+      "epiteto": "Kaidou of the Beasts",
+      "tripulacao": "Piratas das Feras"
+    },
+    "charlotte-linlin": {
+      "id": "charlotte-linlin",
+      "nome": "Charlotte Linlin",
+      "status": "incerto",
+      "local": "whole-cake-island",
+      "personalidade": "Impulsiva, gulosa e tirânica; alterna doçura e fúria.",
+      "fruta": {
+        "id": "soru-soru-no-mi",
+        "nome": "Soru Soru no Mi"
+      },
+      "epiteto": "Big Mom",
+      "tripulacao": "Piratas da Big Mom"
+    },
+    "king": {
+      "id": "king",
+      "nome": "King",
+      "status": "incerto",
+      "local": "wano-country",
+      "personalidade": "Leal, austero e reservado; serve Kaido com convicção absoluta.",
+      "fruta": {
+        "id": "ryu-ryu-no-mi-model-pteranodon",
+        "nome": "Ryu Ryu no Mi, Model: Pteranodon"
+      },
+      "epiteto": "King the Conflagration",
+      "tripulacao": "Piratas das Feras"
+    },
+    "queen": {
+      "id": "queen",
+      "nome": "Queen",
+      "status": "incerto",
+      "local": "wano-country",
+      "personalidade": "Exibido, teatral e engenhoso; adora atenção e invenções.",
+      "fruta": {
+        "id": "ryu-ryu-no-mi-model-brachiosaurus",
+        "nome": "Ryu Ryu no Mi, Model: Brachiosaurus"
+      },
+      "epiteto": "Queen the Plague",
+      "tripulacao": "Piratas das Feras"
+    },
+    "jack": {
+      "id": "jack",
+      "nome": "Jack",
+      "status": "incerto",
+      "local": "wano-country",
+      "personalidade": "Violento, persistente e pouco falante; cumpre ordens sem hesitar.",
+      "fruta": {
+        "id": "zou-zou-no-mi-model-mammoth",
+        "nome": "Zou Zou no Mi, Model: Mammoth"
+      },
+      "epiteto": "Jack the Drought",
+      "tripulacao": "Piratas das Feras"
+    },
+    "yamato": {
+      "id": "yamato",
+      "nome": "Yamato",
+      "status": "vivo",
+      "local": "wano-country",
+      "personalidade": "Impulsivo, idealista e livre; quer viver como Oden.",
+      "fruta": {
+        "id": "inu-inu-no-mi-model-okuchi-no-makami",
+        "nome": "Inu Inu no Mi, Model: Okuchi no Makami"
+      },
+      "epiteto": "Oni Princess",
+      "tripulacao": "Aliança Ninja-Pirata-Mink-Samurai"
+    },
+    "kin-emon": {
+      "id": "kin-emon",
+      "nome": "Kin'emon",
+      "status": "vivo",
+      "local": "wano-country",
+      "personalidade": "Leal, formal e teimoso; esconde insegurança atrás de dignidade.",
+      "epiteto": "Foxfire Kin'emon",
+      "tripulacao": "Família Kouzuki"
+    },
+    "kozuki-momonosuke": {
+      "id": "kozuki-momonosuke",
+      "nome": "Kozuki Momonosuke",
+      "status": "vivo",
+      "local": "wano-country",
+      "personalidade": "Inseguro, corajoso e sobrecarregado; cresce com a responsabilidade.",
+      "tripulacao": "Família Kouzuki"
+    },
+    "kozuki-oden": {
+      "id": "kozuki-oden",
+      "nome": "Kozuki Oden",
+      "status": "morto",
+      "local": "wano-country",
+      "personalidade": "Aventureiro, extravagante e generoso; segue o próprio código.",
+      "epiteto": "Idiot Lord",
+      "tripulacao": "Família Kouzuki"
+    },
+    "kurozumi-orochi": {
+      "id": "kurozumi-orochi",
+      "nome": "Kurozumi Orochi",
+      "status": "morto",
+      "local": "wano-country",
+      "personalidade": "Paranoico, cruel e covarde; compensa o medo com crueldade.",
+      "fruta": {
+        "id": "hebi-hebi-no-mi-model-yamata-no-orochi",
+        "nome": "Hebi Hebi no Mi, Model: Yamata no Orochi"
+      },
+      "tripulacao": "Família Kurozumi"
+    },
+    "kanjuro": {
+      "id": "kanjuro",
+      "nome": "Kanjuro",
+      "status": "morto",
+      "local": "wano-country",
+      "personalidade": "Teatral, ressentido e traiçoeiro; transforma dor em vingança.",
+      "epiteto": "Evening Shower",
+      "tripulacao": "Família Kurozumi"
+    },
+    "raizo": {
+      "id": "raizo",
+      "nome": "Raizo",
+      "status": "vivo",
+      "local": "wano-country",
+      "personalidade": "Leal, dramático e resistente; cumpre missões com teimosia.",
+      "epiteto": "Raizo of the Mist",
+      "tripulacao": "Família Kouzuki"
+    },
+    "inuarashi": {
+      "id": "inuarashi",
+      "nome": "Inuarashi",
+      "status": "vivo",
+      "local": "zou",
+      "personalidade": "Digno, paciente e estratégico; carrega o peso do ducado.",
+      "epiteto": "Duke Inuarashi",
+      "tripulacao": "Ducado Mokomo"
+    },
+    "nekomamushi": {
+      "id": "nekomamushi",
+      "nome": "Nekomamushi",
+      "status": "vivo",
+      "local": "zou",
+      "personalidade": "Impulsivo, afetuoso e briguento; age antes de pensar.",
+      "epiteto": "Master Nekomamushi",
+      "tripulacao": "Ducado Mokomo"
+    },
+    "kawamatsu": {
+      "id": "kawamatsu",
+      "nome": "Kawamatsu",
+      "status": "vivo",
+      "local": "wano-country",
+      "personalidade": "Solitário, leal e protetor; guarda promessas por décadas.",
+      "epiteto": "Kawamatsu the Kappa",
+      "tripulacao": "Família Kouzuki"
+    },
+    "denjiro": {
+      "id": "denjiro",
+      "nome": "Denjiro",
+      "status": "vivo",
+      "local": "wano-country",
+      "personalidade": "Calculista, leal e atormentado; esconde a dor atrás de frieza.",
+      "epiteto": "Dozing Kyoshiro",
+      "tripulacao": "Família Kouzuki"
+    },
+    "ashura-doji": {
+      "id": "ashura-doji",
+      "nome": "Ashura Doji",
+      "status": "morto",
+      "local": "wano-country",
+      "personalidade": "Rústico, desconfiado e leal; prefere ações a discursos.",
+      "epiteto": "Strongest Monster of Kuri",
+      "tripulacao": "Ladrões do Monte Atama"
+    },
+    "izo": {
+      "id": "izo",
+      "nome": "Izo",
+      "status": "morto",
+      "local": "wano-country",
+      "personalidade": "Elegante, leal e sereno; mantém a compostura sob pressão.",
+      "tripulacao": "Piratas do Barba Branca (ex-membro)"
+    },
+    "kikunojo": {
+      "id": "kikunojo",
+      "nome": "Kikunojo",
+      "status": "vivo",
+      "local": "wano-country",
+      "personalidade": "Gentil, determinada e cortês; luta com graça e disciplina.",
+      "epiteto": "Kikunojo of the Lingering Snow",
+      "tripulacao": "Família Kouzuki"
+    },
+    "enel": {
+      "id": "enel",
+      "nome": "Enel",
+      "status": "vivo",
+      "local": "skypiea",
+      "personalidade": "Arrogante, megalomaníaco e convencido de divindade.",
+      "fruta": {
+        "id": "goro-goro-no-mi",
+        "nome": "Goro Goro no Mi"
+      },
+      "epiteto": "God Enel",
+      "tripulacao": "Exército de Deus"
+    },
+    "rob-lucci": {
+      "id": "rob-lucci",
+      "nome": "Rob Lucci",
+      "status": "vivo",
+      "local": "enies-lobby",
+      "personalidade": "Frio, disciplinado e sádico; vê missões como caçadas.",
+      "epiteto": "Massacre Weapon",
+      "tripulacao": "CP0"
+    },
+    "eustass-kid": {
+      "id": "eustass-kid",
+      "nome": "Eustass Kid",
+      "status": "incerto",
+      "local": "sabaody-archipelago",
+      "personalidade": "Impulsivo, violento e orgulhoso; não recua diante de desafio.",
+      "epiteto": "Captain",
+      "tripulacao": "Piratas do Kid"
+    }
+  },
+  "ilhas": {
+    "dawn-island": {
+      "id": "dawn-island",
+      "nome": "Dawn Island",
+      "mar": "East Blue",
+      "tipo": "ilha",
+      "descricao": "Ilha natal de Luffy, onde fica Foosha Village e a montanha dos bandidos.",
+      "localizacao": "East Blue",
+      "statusCanonico": "confirmado"
+    },
+    "goat-island": {
+      "id": "goat-island",
+      "nome": "Goat Island",
+      "mar": "East Blue",
+      "tipo": "ilha",
+      "descricao": "Ilha calma onde Usopp cresceu, próxima de Syrup Village.",
+      "localizacao": "East Blue",
+      "statusCanonico": "confirmado"
+    },
+    "gecko-islands": {
+      "id": "gecko-islands",
+      "nome": "Gecko Islands",
+      "mar": "East Blue",
+      "tipo": "arquipélago",
+      "descricao": "Arquipélago de Syrup Village e da mansão de Kuro.",
+      "localizacao": "East Blue",
+      "statusCanonico": "confirmado"
+    },
+    "conomi-islands": {
+      "id": "conomi-islands",
+      "nome": "Conomi Islands",
+      "mar": "East Blue",
+      "tipo": "arquipélago",
+      "descricao": "Arquipélago dominado por Arlong Park e pela vila de Cocoyasi.",
+      "localizacao": "East Blue",
+      "statusCanonico": "confirmado"
+    },
+    "little-garden": {
+      "id": "little-garden",
+      "nome": "Little Garden",
+      "mar": "Grand Line",
+      "tipo": "ilha",
+      "descricao": "Ilha pré-histórica de gigantes, dinossauros e duelos antigos.",
+      "localizacao": "Grand Line",
+      "statusCanonico": "confirmado"
+    },
+    "jaya": {
+      "id": "jaya",
+      "nome": "Jaya",
+      "mar": "Grand Line",
+      "tipo": "ilha",
+      "descricao": "Ilha de contrabandistas e ponto de partida para Skypiea.",
+      "localizacao": "Grand Line",
+      "statusCanonico": "confirmado"
+    },
+    "long-ring-long-land": {
+      "id": "long-ring-long-land",
+      "nome": "Long Ring Long Land",
+      "mar": "Grand Line",
+      "tipo": "ilha",
+      "descricao": "Ilha de pradarias longas e desafios dos Foxy Pirates.",
+      "localizacao": "Grand Line",
+      "statusCanonico": "confirmado"
+    },
+    "thriller-bark": {
+      "id": "thriller-bark",
+      "nome": "Thriller Bark",
+      "mar": "Grand Line",
+      "tipo": "ilha",
+      "descricao": "Navio-ilha de Gecko Moria, coberto por névoa e sombras.",
+      "localizacao": "Florian Triangle, Grand Line",
+      "statusCanonico": "confirmado"
+    },
+    "amazon-lily": {
+      "id": "amazon-lily",
+      "nome": "Amazon Lily",
+      "mar": "Calm Belt",
+      "tipo": "ilha",
+      "descricao": "Ilha das Kuja, lar de Boa Hancock e de uma sociedade de guerreiras.",
+      "localizacao": "Calm Belt",
+      "statusCanonico": "confirmado"
+    },
+    "impel-down": {
+      "id": "impel-down",
+      "nome": "Impel Down",
+      "mar": "Calm Belt",
+      "tipo": "prisão",
+      "descricao": "Prisão submarina de segurança máxima da Marinha.",
+      "localizacao": "Calm Belt",
+      "statusCanonico": "confirmado"
+    },
+    "onigashima": {
+      "id": "onigashima",
+      "nome": "Onigashima",
+      "mar": "New World",
+      "tipo": "ilha",
+      "descricao": "Ilha-fortaleza de Kaido durante a guerra de Wano.",
+      "localizacao": "Wano Country, New World",
+      "statusCanonico": "confirmado"
+    },
+    "zou": {
+      "id": "zou",
+      "nome": "Zou",
+      "mar": "New World",
+      "tipo": "ilha",
+      "descricao": "Ilha ambulante carregada por Zunesha e lar dos minks.",
+      "localizacao": "New World",
+      "statusCanonico": "confirmado"
+    }
+  },
+  "frutas": {
+    "hito-hito-no-mi": {
+      "id": "hito-hito-no-mi",
+      "nome": "Hito Hito no Mi",
+      "tipo": "Zoan",
+      "poder": "Permite transformar-se em humano e compreender outras espécies.",
+      "significado": "Humano",
+      "usuarioAtual": "Tony Tony Chopper",
+      "usuarioAtualId": "tony-tony-chopper",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "yomi-yomi-no-mi": {
+      "id": "yomi-yomi-no-mi",
+      "nome": "Yomi Yomi no Mi",
+      "tipo": "Paramecia",
+      "poder": "Retorna a alma ao corpo uma vez após a morte.",
+      "significado": "Vida após a morte",
+      "usuarioAtual": "Brook",
+      "usuarioAtualId": "brook",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "suna-suna-no-mi": {
+      "id": "suna-suna-no-mi",
+      "nome": "Suna Suna no Mi",
+      "tipo": "Logia",
+      "poder": "Criar, controlar e transformar-se em areia.",
+      "significado": "Areia",
+      "usuarioAtual": "Crocodile",
+      "usuarioAtualId": "crocodile",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "goro-goro-no-mi": {
+      "id": "goro-goro-no-mi",
+      "nome": "Goro Goro no Mi",
+      "tipo": "Logia",
+      "poder": "Criar e controlar raios com potência destrutiva.",
+      "significado": "Trovão",
+      "usuarioAtual": "Enel",
+      "usuarioAtualId": "enel",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "hie-hie-no-mi": {
+      "id": "hie-hie-no-mi",
+      "nome": "Hie Hie no Mi",
+      "tipo": "Logia",
+      "poder": "Criar e controlar gelo, congelando tudo ao redor.",
+      "significado": "Gelo",
+      "usuarioAtual": "Aokiji",
+      "usuarioAtualId": "aokiji",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "magu-magu-no-mi": {
+      "id": "magu-magu-no-mi",
+      "nome": "Magu Magu no Mi",
+      "tipo": "Logia",
+      "poder": "Criar e controlar magma de temperatura extrema.",
+      "significado": "Magma",
+      "usuarioAtual": "Akainu",
+      "usuarioAtualId": "akainu",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "pika-pika-no-mi": {
+      "id": "pika-pika-no-mi",
+      "nome": "Pika Pika no Mi",
+      "tipo": "Logia",
+      "poder": "Criar e controlar luz; mover-se na velocidade da luz.",
+      "significado": "Luz",
+      "usuarioAtual": "Kizaru",
+      "usuarioAtualId": "kizaru",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "nikyu-nikyu-no-mi": {
+      "id": "nikyu-nikyu-no-mi",
+      "nome": "Nikyu Nikyu no Mi",
+      "tipo": "Paramecia",
+      "poder": "Repelir qualquer coisa com as patas das mãos.",
+      "significado": "Pata",
+      "usuarioAtual": "Bartholomew Kuma",
+      "usuarioAtualId": "bartholomew-kuma",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "mero-mero-no-mi": {
+      "id": "mero-mero-no-mi",
+      "nome": "Mero Mero no Mi",
+      "tipo": "Paramecia",
+      "poder": "Petrificar quem sente atração pelo usuário.",
+      "significado": "Amor",
+      "usuarioAtual": "Boa Hancock",
+      "usuarioAtualId": "boa-hancock",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "supa-supa-no-mi": {
+      "id": "supa-supa-no-mi",
+      "nome": "Supa Supa no Mi",
+      "tipo": "Paramecia",
+      "poder": "Transformar o corpo em lâminas de aço.",
+      "significado": "Corte",
+      "usuarioAtual": "Daz Bones",
+      "usuarioAtualId": "daz-bones",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "tori-tori-no-mi-model-phoenix": {
+      "id": "tori-tori-no-mi-model-phoenix",
+      "nome": "Tori Tori no Mi, Model: Phoenix",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em fênix, com voo e regeneração.",
+      "significado": "Pássaro",
+      "usuarioAtual": "Marco",
+      "usuarioAtualId": "marco",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "zou-zou-no-mi-model-mammoth": {
+      "id": "zou-zou-no-mi-model-mammoth",
+      "nome": "Zou Zou no Mi, Model: Mammoth",
+      "tipo": "Zoan Antiga",
+      "poder": "Transformar-se em um mamute colossal.",
+      "significado": "Elefante",
+      "usuarioAtual": "Jack",
+      "usuarioAtualId": "jack",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "ryu-ryu-no-mi-model-pteranodon": {
+      "id": "ryu-ryu-no-mi-model-pteranodon",
+      "nome": "Ryu Ryu no Mi, Model: Pteranodon",
+      "tipo": "Zoan Antiga",
+      "poder": "Transformar-se em pteranodonte e voar.",
+      "significado": "Dragão",
+      "usuarioAtual": "King",
+      "usuarioAtualId": "king",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "ryu-ryu-no-mi-model-brachiosaurus": {
+      "id": "ryu-ryu-no-mi-model-brachiosaurus",
+      "nome": "Ryu Ryu no Mi, Model: Brachiosaurus",
+      "tipo": "Zoan Antiga",
+      "poder": "Transformar-se em braquiossauro.",
+      "significado": "Dragão",
+      "usuarioAtual": "Queen",
+      "usuarioAtualId": "queen",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "hebi-hebi-no-mi-model-yamata-no-orochi": {
+      "id": "hebi-hebi-no-mi-model-yamata-no-orochi",
+      "nome": "Hebi Hebi no Mi, Model: Yamata no Orochi",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em uma serpente de oito cabeças.",
+      "significado": "Serpente",
+      "usuarioAtual": "Kurozumi Orochi",
+      "usuarioAtualId": "kurozumi-orochi",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "inu-inu-no-mi-model-okuchi-no-makami": {
+      "id": "inu-inu-no-mi-model-okuchi-no-makami",
+      "nome": "Inu Inu no Mi, Model: Okuchi no Makami",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em um lobo divino de gelo.",
+      "significado": "Cão",
+      "usuarioAtual": "Yamato",
+      "usuarioAtualId": "yamato",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "uo-uo-no-mi-model-seiryu": {
+      "id": "uo-uo-no-mi-model-seiryu",
+      "nome": "Uo Uo no Mi, Model: Seiryu",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em um dragão azul gigante.",
+      "significado": "Peixe",
+      "usuarioAtual": "Kaido",
+      "usuarioAtualId": "kaido",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "soru-soru-no-mi": {
+      "id": "soru-soru-no-mi",
+      "nome": "Soru Soru no Mi",
+      "tipo": "Paramecia",
+      "poder": "Manipular almas e anos de vida.",
+      "significado": "Alma",
+      "usuarioAtual": "Charlotte Linlin",
+      "usuarioAtualId": "charlotte-linlin",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "hito-hito-no-mi-model-daibutsu": {
+      "id": "hito-hito-no-mi-model-daibutsu",
+      "nome": "Hito Hito no Mi, Model: Daibutsu",
+      "tipo": "Zoan Mítica",
+      "poder": "Transformar-se em um Buda gigante.",
+      "significado": "Humano",
+      "usuarioAtual": "Sengoku",
+      "usuarioAtualId": "sengoku",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "kira-kira-no-mi": {
+      "id": "kira-kira-no-mi",
+      "nome": "Kira Kira no Mi",
+      "tipo": "Paramecia",
+      "poder": "Transformar o corpo em diamante resistente.",
+      "significado": "Diamante",
+      "usuarioAtual": "Jozu",
+      "usuarioAtualId": "jozu",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "horu-horu-no-mi": {
+      "id": "horu-horu-no-mi",
+      "nome": "Horu Horu no Mi",
+      "tipo": "Paramecia",
+      "poder": "Manipular hormônios e alterar corpos.",
+      "significado": "Hormônio",
+      "usuarioAtual": "Emporio Ivankov",
+      "usuarioAtualId": "emporio-ivankov",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "doku-doku-no-mi": {
+      "id": "doku-doku-no-mi",
+      "nome": "Doku Doku no Mi",
+      "tipo": "Paramecia",
+      "poder": "Criar e controlar venenos de diversos efeitos.",
+      "significado": "Veneno",
+      "usuarioAtual": "Magellan",
+      "usuarioAtualId": "magellan",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "suke-suke-no-mi": {
+      "id": "suke-suke-no-mi",
+      "nome": "Suke Suke no Mi",
+      "tipo": "Paramecia",
+      "poder": "Tornar o usuário e o que ele toca invisível.",
+      "significado": "Transparência",
+      "usuarioAtual": "Shiryu",
+      "usuarioAtualId": "shiryu",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "kage-kage-no-mi": {
+      "id": "kage-kage-no-mi",
+      "nome": "Kage Kage no Mi",
+      "tipo": "Paramecia",
+      "poder": "Manipular sombras e roubar a sombra de outras pessoas.",
+      "significado": "Sombra",
+      "usuarioAtual": "Gecko Moria",
+      "usuarioAtualId": "gecko-moria",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "fuku-fuku-no-mi": {
+      "id": "fuku-fuku-no-mi",
+      "nome": "Fuku Fuku no Mi",
+      "tipo": "Paramecia",
+      "poder": "Criar e vestir roupas em qualquer alvo.",
+      "significado": "Roupa",
+      "usuarioAtual": "Kin'emon",
+      "usuarioAtualId": "kin-emon",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "fude-fude-no-mi": {
+      "id": "fude-fude-no-mi",
+      "nome": "Fude Fude no Mi",
+      "tipo": "Paramecia",
+      "poder": "Dar vida a desenhos feitos com o pincel do usuário.",
+      "significado": "Pincel",
+      "usuarioAtual": "Kanjuro",
+      "usuarioAtualId": "kanjuro",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "desconhecido",
+      "statusCanonico": "confirmado"
+    },
+    "maki-maki-no-mi": {
+      "id": "maki-maki-no-mi",
+      "nome": "Maki Maki no Mi",
+      "tipo": "Paramecia",
+      "poder": "Criar e controlar rolos de pergaminho.",
+      "significado": "Rolo",
+      "usuarioAtual": "Raizo",
+      "usuarioAtualId": "raizo",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "neko-neko-no-mi-model-leopard": {
+      "id": "neko-neko-no-mi-model-leopard",
+      "nome": "Neko Neko no Mi, Model: Leopard",
+      "tipo": "Zoan",
+      "poder": "Transformar-se em leopardo e em híbrido.",
+      "significado": "Gato",
+      "usuarioAtual": "Rob Lucci",
+      "usuarioAtualId": "rob-lucci",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    },
+    "jiki-jiki-no-mi": {
+      "id": "jiki-jiki-no-mi",
+      "nome": "Jiki Jiki no Mi",
+      "tipo": "Paramecia",
+      "poder": "Criar e controlar campos magnéticos.",
+      "significado": "Magnetismo",
+      "usuarioAtual": "Eustass Kid",
+      "usuarioAtualId": "eustass-kid",
+      "usuarioAnterior": null,
+      "usuarioAnteriorId": null,
+      "status": "em uso",
+      "statusCanonico": "confirmado"
+    }
+  }
+}

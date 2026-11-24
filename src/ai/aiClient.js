@@ -1,15 +1,34 @@
 import configuracaoPadrao from './config.json';
 import { obterRespostaSimulada } from '../mocks';
+import {
+  funcoesDisponiveis,
+  obterFunctions,
+} from '../services/firebase';
 
 /**
  * ÚNICO ponto de chamada de IA do app.
  *
  * - Em modo "mock" (padrão), retorna uma resposta simulada local.
- * - Em modo "remoto", lê url/chave/modelo de ./config.json (ou de
- *   configurarIA em tempo de execução). Nenhuma URL ou chave fica no código.
+ * - Em modo "funcao", chama a Cloud Function autenticada `gerarTurnoIA`.
+ * - O modo "remoto" direto é legado/testes e só funciona com apiKey em
+ *   configurarIA em tempo de execução; o app não embute chave.
  * - Independentemente da origem, a resposta passa por validarRespostaIA.
- * - As mudanças só são aplicadas pelo validador do engine (estado.js).
  */
+
+const TIMEOUT_PADRAO_MS = 30000;
+const TEMPERATURA_REMOTA = 0.7;
+const MAX_TENTATIVAS_REMOTAS = 2;
+
+let avisoFallbackEmitido = false;
+
+function avisarFallbackRemoto(motivo) {
+  if (avisoFallbackEmitido) {
+    return;
+  }
+  avisoFallbackEmitido = true;
+  // Nunca inclua chave, headers ou corpo da requisição neste aviso.
+  console.warn(`[IA] ${motivo} Usando modo mock.`);
+}
 
 export class ErroIA extends Error {
   constructor(mensagem) {
@@ -34,7 +53,16 @@ export function configurarIA(parcial = {}) {
 }
 
 export function obterConfigIA() {
-  return { ...configuracaoPadrao, ...configuracaoRuntime };
+  const runtime = { ...configuracaoPadrao, ...configuracaoRuntime };
+  const chaveRuntime =
+    typeof configuracaoRuntime.apiKey === 'string'
+      ? configuracaoRuntime.apiKey.trim()
+      : '';
+
+  return {
+    ...runtime,
+    apiKey: chaveRuntime,
+  };
 }
 
 function textoLimpo(valor, maximo) {
@@ -72,6 +100,24 @@ export function extrairJSON(bruto) {
 
 function numeroBooleano(valor) {
   return typeof valor === 'boolean' ? valor : undefined;
+}
+
+function listaDeIds(valor, maximo = 8) {
+  if (!Array.isArray(valor)) {
+    return [];
+  }
+
+  const vistos = new Set();
+  return valor
+    .map(item => textoLimpo(item, 80))
+    .filter(item => {
+      if (!item || vistos.has(item)) {
+        return false;
+      }
+      vistos.add(item);
+      return true;
+    })
+    .slice(0, maximo);
 }
 
 /**
@@ -167,10 +213,44 @@ export function normalizarMundoResposta(bruto) {
   }
 
   if (Object.prototype.hasOwnProperty.call(bruto, 'evento')) {
-    mundo.evento =
-      typeof bruto.evento === 'string'
-        ? textoLimpo(bruto.evento, MAX_EVENTO)
-        : '';
+    const eventoBruto = bruto.evento;
+    const eventoObjeto =
+      eventoBruto && typeof eventoBruto === 'object' && !Array.isArray(eventoBruto)
+        ? eventoBruto
+        : {};
+    mundo.evento = textoLimpo(
+      typeof eventoBruto === 'string' ? eventoBruto : eventoObjeto.resumo,
+      MAX_EVENTO,
+    );
+  }
+
+  const eventoTipo = bruto.eventoTipo ?? bruto.evento?.tipo;
+  if (typeof eventoTipo === 'string') {
+    mundo.eventoTipo = textoLimpo(eventoTipo, 40);
+  }
+
+  const eventoCausaId =
+    bruto.eventoCausaId ?? bruto.evento?.causaId ?? null;
+  if (eventoCausaId === null) {
+    mundo.eventoCausaId = null;
+  } else if (typeof eventoCausaId === 'string') {
+    mundo.eventoCausaId = textoLimpo(eventoCausaId, 80) || null;
+  }
+
+  const eventoOrigem = bruto.eventoOrigem ?? bruto.evento?.origem;
+  if (typeof eventoOrigem === 'string') {
+    mundo.eventoOrigem = textoLimpo(eventoOrigem, 20);
+  }
+
+  const eventoPersonagens =
+    bruto.eventoPersonagens ?? bruto.evento?.personagens;
+  if (Array.isArray(eventoPersonagens)) {
+    mundo.eventoPersonagens = listaDeIds(eventoPersonagens);
+  }
+
+  const eventoId = bruto.eventoId ?? bruto.evento?.id;
+  if (typeof eventoId === 'string') {
+    mundo.eventoId = textoLimpo(eventoId, 80);
   }
 
   return Object.keys(mundo).length ? mundo : null;
@@ -193,7 +273,7 @@ export function validarRespostaIA(bruto, opcoes = {}) {
   const vistos = new Set();
   const escolhas = Array.isArray(objeto.escolhas)
     ? objeto.escolhas
-        .slice(0, 4)
+        .slice(0, 3)
         .map(escolha => textoLimpo(escolha, MAX_ESCOLHA))
         .filter(escolha => {
           const chave = escolha.toLowerCase();
@@ -262,6 +342,7 @@ function respostaSimulada(payload) {
     acao: contexto.acao || payload.acao,
     localAtual: contexto.localAtual,
     mundo: contexto.mundo,
+    sugestaoProcedural: contexto.sugestaoProcedural,
   });
 
   return {
@@ -270,12 +351,139 @@ function respostaSimulada(payload) {
   };
 }
 
+function montarUrlChatCompletions(baseUrl) {
+  const base = String(baseUrl || '').trim().replace(/\/+$/, '');
+  if (!base) {
+    return '';
+  }
+  return /\/chat\/completions$/i.test(base)
+    ? base
+    : `${base}/chat/completions`;
+}
+
+function criarErroRemoto(codigo, mensagem, extras = {}) {
+  const erro = new ErroIA(mensagem);
+  erro.remoto = true;
+  erro.recuperavel = true;
+  erro.codigo = codigo;
+
+  if (extras.status) {
+    erro.status = extras.status;
+  }
+  if (extras.causa) {
+    erro.causa = extras.causa;
+  }
+
+  return erro;
+}
+
+function mensagemHttp(status) {
+  if (status === 401) {
+    return 'A chave do provedor no servidor foi recusada. Verifique o secret da Cloud Function.';
+  }
+  if (status === 402) {
+    return 'A conta da IA está sem créditos. Verifique seu plano ou faturamento.';
+  }
+  if (status === 429) {
+    return 'Muitas requisições à IA. Aguarde alguns instantes e tente novamente.';
+  }
+  if (status >= 500) {
+    return 'O serviço de IA está indisponível no momento. Tente novamente mais tarde.';
+  }
+  return `Não foi possível falar com a IA (HTTP ${status}).`;
+}
+
+function mensagemFuncao(erro) {
+  const codigo = String(erro?.code || '');
+
+  if (codigo.includes('unauthenticated')) {
+    return 'Entre na sua conta para usar a IA.';
+  }
+  if (codigo.includes('resource-exhausted')) {
+    return 'Muitas chamadas à IA. Aguarde alguns instantes e tente novamente.';
+  }
+  if (codigo.includes('failed-precondition')) {
+    return 'A IA ainda não está configurada no servidor.';
+  }
+  if (codigo.includes('invalid-argument')) {
+    return 'O pedido enviado para a IA é inválido.';
+  }
+  if (codigo.includes('unavailable')) {
+    return 'O serviço de IA está indisponível no momento.';
+  }
+  return 'Não foi possível falar com a IA. Tente novamente.';
+}
+
+async function chamarFuncaoUmaVez(payload, config) {
+  if (!funcoesDisponiveis()) {
+    throw criarErroRemoto(
+      'funcao',
+      'Firebase Functions ainda não está configurado.',
+    );
+  }
+
+  try {
+    const functions = obterFunctions();
+    const callable = functions().httpsCallable(
+      config.funcaoNome || 'gerarTurnoIA',
+    );
+    const resposta = await callable({ prompt: payload.prompt });
+    const conteudo =
+      resposta?.data?.content ??
+      resposta?.data?.conteudo ??
+      resposta?.data?.resposta ??
+      resposta?.data;
+
+    return validarRespostaIA(conteudo, {
+      limiteVida: payload.limites?.variacaoVidaPorTurno,
+      limiteItens: payload.limites?.itensPorTurno,
+    });
+  } catch (erro) {
+    if (erro?.remoto) {
+      throw erro;
+    }
+    throw criarErroRemoto('funcao', mensagemFuncao(erro), {
+      causa: erro,
+    });
+  }
+}
+
+async function chamarFuncao(payload, config) {
+  let ultimoErro = null;
+
+  for (
+    let tentativa = 1;
+    tentativa <= MAX_TENTATIVAS_REMOTAS;
+    tentativa += 1
+  ) {
+    try {
+      return await chamarFuncaoUmaVez(payload, config);
+    } catch (erro) {
+      ultimoErro = erro;
+      if (tentativa < MAX_TENTATIVAS_REMOTAS) {
+        await esperar(300);
+      }
+    }
+  }
+
+  throw criarErroRemoto(
+    'funcao',
+    ultimoErro?.message || 'Não foi possível falar com a IA.',
+    { causa: ultimoErro },
+  );
+}
+
 function montarCorpoRemoto(payload, config) {
   return {
-    model: config.modelo || undefined,
-    temperature: 0.8,
+    model: config.modelo,
+    temperature: TEMPERATURA_REMOTA,
     response_format: { type: 'json_object' },
     messages: [
+      {
+        role: 'system',
+        content:
+          'Responda somente com um objeto JSON válido, sem markdown e sem texto fora do JSON.',
+      },
       {
         role: 'user',
         content: payload.prompt,
@@ -284,28 +492,44 @@ function montarCorpoRemoto(payload, config) {
   };
 }
 
-async function chamarRemoto(payload, config) {
+function esperar(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function chamarRemotoUmaVez(payload, config) {
   if (typeof fetch !== 'function') {
-    throw new ErroIA('fetch não está disponível neste ambiente.');
+    throw criarErroRemoto(
+      'rede',
+      'Não foi possível falar com a IA. Verifique sua conexão.',
+    );
   }
 
   const controller =
     typeof AbortController === 'function' ? new AbortController() : null;
-  const timeoutMs = Math.max(1000, Number(config.timeoutMs) || 20000);
+  const timeoutMs = Math.max(
+    1000,
+    Number(config.timeoutMs) || TIMEOUT_PADRAO_MS,
+  );
   const timer = controller
     ? setTimeout(() => controller.abort(), timeoutMs)
     : null;
 
   try {
+    const identificadorSessao = String(
+      payload.contexto?.personagem?.id || 'anime_ia',
+    )
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .slice(0, 80);
+
     const cabecalhos = {
       'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Authorization: `Bearer ${config.apiKey}`,
+      'User-Agent': 'anime-ia/0.0.1',
+      'x-opencode-session': `ses_${identificadorSessao || 'anime_ia'}`,
     };
 
-    if (config.chave) {
-      cabecalhos.Authorization = `Bearer ${config.chave}`;
-    }
-
-    const resposta = await fetch(config.url, {
+    const resposta = await fetch(montarUrlChatCompletions(config.baseUrl), {
       method: 'POST',
       headers: cabecalhos,
       body: JSON.stringify(montarCorpoRemoto(payload, config)),
@@ -313,28 +537,54 @@ async function chamarRemoto(payload, config) {
     });
 
     if (!resposta.ok) {
-      throw new ErroIA(`Falha na chamada de IA (HTTP ${resposta.status}).`);
+      throw criarErroRemoto('http', mensagemHttp(resposta.status), {
+        status: resposta.status,
+      });
     }
 
-    const corpo = await resposta.json();
+    let corpo;
+    try {
+      corpo = await resposta.json();
+    } catch (erro) {
+      throw criarErroRemoto(
+        'formato',
+        'A IA respondeu em um formato inválido. Tente novamente.',
+      );
+    }
+
     const conteudo =
       corpo?.choices?.[0]?.message?.content ??
       corpo?.resposta ??
       corpo?.narrativa ??
       corpo;
 
-    return validarRespostaIA(conteudo, {
-      limiteVida: payload.limites?.variacaoVidaPorTurno,
-      limiteItens: payload.limites?.itensPorTurno,
-    });
+    try {
+      return validarRespostaIA(conteudo, {
+        limiteVida: payload.limites?.variacaoVidaPorTurno,
+        limiteItens: payload.limites?.itensPorTurno,
+      });
+    } catch (erro) {
+      throw criarErroRemoto(
+        'formato',
+        'A IA respondeu em um formato inválido. Tente novamente.',
+        { causa: erro },
+      );
+    }
   } catch (erro) {
-    if (erro instanceof ErroIA) {
+    if (erro?.remoto) {
       throw erro;
     }
     if (erro?.name === 'AbortError') {
-      throw new ErroIA('A IA demorou demais para responder.');
+      throw criarErroRemoto(
+        'timeout',
+        'A IA demorou demais para responder. Tente novamente.',
+      );
     }
-    throw new ErroIA('Não foi possível falar com a IA.');
+    throw criarErroRemoto(
+      'rede',
+      'Não foi possível falar com a IA. Verifique sua conexão.',
+      { causa: erro },
+    );
   } finally {
     if (timer) {
       clearTimeout(timer);
@@ -342,12 +592,69 @@ async function chamarRemoto(payload, config) {
   }
 }
 
+async function chamarRemoto(payload, config) {
+  let ultimoErro = null;
+
+  for (
+    let tentativa = 1;
+    tentativa <= MAX_TENTATIVAS_REMOTAS;
+    tentativa += 1
+  ) {
+    try {
+      return await chamarRemotoUmaVez(payload, config);
+    } catch (erro) {
+      ultimoErro = erro;
+      if (tentativa < MAX_TENTATIVAS_REMOTAS) {
+        await esperar(300);
+      }
+    }
+  }
+
+  throw criarErroRemoto(
+    ultimoErro?.codigo || 'rede',
+    ultimoErro?.message ||
+      'Não foi possível falar com a IA. Verifique sua conexão.',
+    { status: ultimoErro?.status, causa: ultimoErro },
+  );
+}
+
 export async function gerarTurno(payload = {}) {
   const config = obterConfigIA();
+
+  if (config.modo === 'funcao') {
+    if (!funcoesDisponiveis()) {
+      avisarFallbackRemoto('Cloud Function de IA não configurada.');
+      return validarRespostaIA(respostaSimulada(payload), {
+        limiteVida: payload.limites?.variacaoVidaPorTurno,
+        limiteItens: payload.limites?.itensPorTurno,
+      });
+    }
+
+    if (!payload.prompt) {
+      throw new ErroIA('O prompt do turno está vazio.');
+    }
+
+    return chamarFuncao(payload, config);
+  }
+
+  const remotoSolicitado = config.modo === 'remoto';
+  const baseUrl = String(config.baseUrl || config.url || '').trim();
+  const modelo = String(config.modelo || '').trim();
+  const apiKey = String(config.apiKey || '').trim();
   const podeUsarRemoto =
-    config.modo === 'remoto' &&
-    typeof config.url === 'string' &&
-    config.url.trim().length > 0;
+    remotoSolicitado && Boolean(baseUrl) && Boolean(modelo) && Boolean(apiKey);
+
+  if (remotoSolicitado && !podeUsarRemoto) {
+    if (!apiKey) {
+      avisarFallbackRemoto(
+        'Chave de API ausente; o app não embute chave de provedor.',
+      );
+    } else {
+      avisarFallbackRemoto(
+        'baseUrl ou modelo ausente em src/ai/config.json.',
+      );
+    }
+  }
 
   if (!podeUsarRemoto) {
     return validarRespostaIA(respostaSimulada(payload), {
@@ -360,5 +667,10 @@ export async function gerarTurno(payload = {}) {
     throw new ErroIA('O prompt do turno está vazio.');
   }
 
-  return chamarRemoto(payload, config);
+  return chamarRemoto(payload, {
+    ...config,
+    baseUrl,
+    modelo,
+    apiKey,
+  });
 }

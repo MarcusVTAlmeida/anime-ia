@@ -1,0 +1,353 @@
+import React from 'react';
+import ReactTestRenderer from 'react-test-renderer';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { GameProvider, useGame } from '../src/navigation/GameContext';
+import { criarCampanha, criarPersonagem } from '../src/engine/estado';
+import { criarEstadoInicial } from '../src/universes/onepiece/knowledge';
+import {
+  carregarCampanha,
+  carregarPersonagem,
+  removerPersonagem,
+  salvarCampanha,
+  salvarPersonagem,
+} from '../src/services/gameStorage';
+import {
+  carregarMundo,
+  removerMundo,
+  salvarMundo,
+} from '../src/services/worldStorage';
+import { sugerirEventoProcedural } from '../src/engine/procedural';
+import { configurarIA } from '../src/ai/aiClient';
+import {
+  carregarEpilogoPendente,
+  removerEpilogoPendente,
+  salvarEpilogoPendente,
+} from '../src/services/firebaseSync';
+import { getUniverso } from '../src/universes';
+
+const universo = getUniverso('onepiece');
+const AGORA = new Date(Date.UTC(2026, 10, 24, 12, 0, 0));
+const fetchOriginal = global.fetch;
+
+let ultimoContexto = null;
+
+function Sonda() {
+  ultimoContexto = useGame();
+  return null;
+}
+
+async function renderizarSessao(personagemId) {
+  await ReactTestRenderer.act(async () => {
+    ReactTestRenderer.create(
+      <GameProvider universoId="onepiece" personagemId={personagemId}>
+        <Sonda />
+      </GameProvider>,
+    );
+  });
+
+  await ReactTestRenderer.act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 50));
+  });
+}
+
+function criarSessaoBase() {
+  const personagem = criarPersonagem(
+    {
+      nome: 'Rina Maré-Baixa',
+      estiloLutaId: 'passo-da-nevoa',
+      atributos: {
+        forca: 4,
+        agilidade: 6,
+        resistencia: 4,
+        percepcao: 6,
+        carisma: 5,
+      },
+    },
+    universo,
+  );
+  const campanha = criarCampanha({ universo, personagem });
+  return { personagem, campanha };
+}
+
+beforeEach(async () => {
+  ultimoContexto = null;
+  await AsyncStorage.clear();
+});
+
+afterEach(() => {
+  configurarIA({
+    modo: 'mock',
+    baseUrl: '',
+    modelo: '',
+    apiKey: '',
+    timeoutMs: 30000,
+  });
+  if (fetchOriginal) {
+    global.fetch = fetchOriginal;
+  } else {
+    delete global.fetch;
+  }
+  jest.restoreAllMocks();
+});
+
+describe('GameContext — seed e compatibilidade do mundo', () => {
+  test('campanha sem mundo ganha seed nova e a persiste', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+
+    await renderizarSessao(personagem.id);
+
+    expect(ultimoContexto).toBeTruthy();
+    expect(ultimoContexto.mundo.procedural.seed).toBeTruthy();
+    expect(ultimoContexto.mundo.procedural.nivelDivergencia).toBe('medio');
+
+    const salvo = await carregarMundo('onepiece', personagem.id);
+    expect(salvo.procedural.seed).toBe(
+      ultimoContexto.mundo.procedural.seed,
+    );
+  });
+
+  test('campanha carregada mantém a seed já salva', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-persistida',
+      nivelDivergencia: 'alto',
+    });
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+
+    await renderizarSessao(personagem.id);
+
+    expect(ultimoContexto.mundo.procedural.seed).toBe('seed-persistida');
+    expect(ultimoContexto.mundo.procedural.nivelDivergencia).toBe('alto');
+  });
+
+  test('save antigo sem procedural é migrado sem perder dados', async () => {    const { personagem, campanha } = criarSessaoBase();
+    campanha.narrativaAtual = 'Cena antiga que deve ser preservada.';
+
+    const mundoAntigo = criarEstadoInicial('romance-dawn', AGORA);
+    delete mundoAntigo.procedural;
+    mundoAntigo.jogador.localAtual = campanha.localAtual;
+    mundoAntigo.jogador.recompensa = 12345;
+    mundoAntigo.eventos = ['O jogador ajudou no cais antigo.'];
+    mundoAntigo.personagens['capita-mara'] = {
+      vivo: true,
+      local: campanha.localAtual,
+      hostil: false,
+      hostilMotivo: null,
+      aliado: true,
+      memorias: ['O jogador ajudou no cais antigo.'],
+    };
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundoAntigo);
+
+    await renderizarSessao(personagem.id);
+
+    expect(ultimoContexto.campanha.narrativaAtual).toBe(
+      'Cena antiga que deve ser preservada.',
+    );
+    expect(ultimoContexto.mundo.jogador.recompensa).toBe(12345);
+    expect(ultimoContexto.mundo.eventos[0]).toMatchObject({
+      resumo: 'O jogador ajudou no cais antigo.',
+      tipo: 'legado',
+    });
+    expect(
+      ultimoContexto.mundo.personagens['capita-mara'].memorias,
+    ).toContain('O jogador ajudou no cais antigo.');
+    expect(ultimoContexto.mundo.procedural.seed).toMatch(/^compat-/);
+
+    const salvo = await carregarMundo('onepiece', personagem.id);
+    expect(salvo.procedural.seed).toBe(
+      ultimoContexto.mundo.procedural.seed,
+    );
+    expect(salvo.jogador.recompensa).toBe(12345);
+  });
+
+  test('executa turno simulado e persiste evento procedural', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    const mundo = criarEstadoInicial('romance-dawn', AGORA);
+
+    let sugestao = null;
+    for (let indice = 0; indice < 50 && !sugestao; indice += 1) {
+      mundo.procedural.seed = `seed-fluxo-${indice}`;
+      sugestao = sugerirEventoProcedural({
+        universo,
+        mundo,
+        acao: 'Observar o porto.',
+        turno: 1,
+      });
+    }
+
+    expect(sugestao).not.toBeNull();
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+
+    await renderizarSessao(personagem.id);
+
+    let resultado;
+    await ReactTestRenderer.act(async () => {
+      resultado = await ultimoContexto.executarTurno('Observar o porto.');
+    });
+
+    expect(resultado.ok).toBe(true);
+    expect(ultimoContexto.mundo.procedural.contadorEventos).toBeGreaterThan(0);
+
+    const eventos = ultimoContexto.mundo.eventos;
+    const evento = eventos[eventos.length - 1];
+    expect(evento.origem).toBe('procedural');
+    expect(evento.causaId).toBe(sugestao.id);
+
+    const salvo = await carregarMundo('onepiece', personagem.id);
+    expect(salvo.procedural.contadorEventos).toBe(
+      ultimoContexto.mundo.procedural.contadorEventos,
+    );
+    expect(salvo.eventos[salvo.eventos.length - 1].causaId).toBe(
+      sugestao.id,
+    );
+  });
+
+  test('falha remota após retry preserva o mundo e mostra narrativa segura', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-falha-remota',
+    });
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+
+    await renderizarSessao(personagem.id);
+
+    const mundoAntes = JSON.parse(JSON.stringify(ultimoContexto.mundo));
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+    });
+    global.fetch = fetchMock;
+    configurarIA({
+      modo: 'remoto',
+      baseUrl: 'https://api.exemplo/v1',
+      modelo: 'modelo-teste',
+      apiKey: 'chave-recusada',
+    });
+
+    let resultado;
+    await ReactTestRenderer.act(async () => {
+      resultado = await ultimoContexto.executarTurno('Observar o mar.');
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(resultado.ok).toBe(true);
+    expect(resultado.narrativa).toContain('A cena se desfaz');
+    expect(ultimoContexto.erroTurno).toMatch(/chave do provedor.*recusada/i);
+    expect(ultimoContexto.mundo.jogador.localAtual).toBe(
+      mundoAntes.jogador.localAtual,
+    );
+    expect(ultimoContexto.mundo.eventos).toEqual(mundoAntes.eventos);
+    expect(ultimoContexto.campanha.memoria.totalTurnos).toBe(1);
+
+    const salvo = await carregarMundo('onepiece', personagem.id);
+    expect(salvo.jogador.localAtual).toBe(mundoAntes.jogador.localAtual);
+    expect(salvo.eventos).toEqual(mundoAntes.eventos);
+  });
+
+  test('vida zero encerra a aventura, salva epílogo pendente e apaga o save ativo', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    personagem.vida = 1;
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-morte',
+    });
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+
+    await renderizarSessao(personagem.id);
+
+    let resultado;
+    await ReactTestRenderer.act(async () => {
+      resultado = await ultimoContexto.executarTurno('Atacar o cais.');
+    });
+
+    expect(resultado.ok).toBe(true);
+    expect(ultimoContexto.personagem.vida).toBe(0);
+    expect(ultimoContexto.campanha.epilogo).toBeTruthy();
+    expect(ultimoContexto.campanha.epilogo).toMatch(/jornada.*terminou/i);
+    expect(ultimoContexto.campanha.epilogo).toMatch(/mar de One Piece continua/i);
+    expect(ultimoContexto.campanha.epilogo.split('\n\n').length).toBeGreaterThanOrEqual(3);
+    expect(ultimoContexto.campanha.escolhasAtuais).toEqual([]);
+
+    const epilogo = await carregarEpilogoPendente('onepiece');
+    expect(epilogo.texto).toBe(ultimoContexto.campanha.epilogo);
+    expect(await carregarPersonagem(personagem.id)).toBeNull();
+    expect(await carregarCampanha(personagem.id)).toBeNull();
+    expect(await carregarMundo('onepiece', personagem.id)).toBeNull();
+
+    let bloqueado;
+    await ReactTestRenderer.act(async () => {
+      bloqueado = await ultimoContexto.executarTurno('Continuar.');
+    });
+
+    expect(bloqueado.ok).toBe(false);
+    expect(ultimoContexto.erroTurno).toMatch(/jornada deste personagem terminou/i);
+  });
+
+  test('epílogo pendente é gerado ao reabrir e o save ativo é apagado', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    personagem.vida = 0;
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-epilogo-pendente',
+    });
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+
+    await renderizarSessao(personagem.id);
+
+    expect(ultimoContexto.erroCarga).toBeNull();
+    expect(ultimoContexto.campanha.epilogo).toBeTruthy();
+    expect(ultimoContexto.campanha.escolhasAtuais).toEqual([]);
+
+    const epilogo = await carregarEpilogoPendente('onepiece');
+    expect(epilogo.texto).toBe(ultimoContexto.campanha.epilogo);
+    expect(await carregarPersonagem(personagem.id)).toBeNull();
+    expect(await carregarCampanha(personagem.id)).toBeNull();
+    expect(await carregarMundo('onepiece', personagem.id)).toBeNull();
+  });
+
+  test('reset completo remove personagem, campanha e mundo', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-reset',
+    });
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+    await salvarEpilogoPendente({
+      universoId: 'onepiece',
+      personagemId: personagem.id,
+      personagemNome: personagem.nome,
+      causaMorte: 'teste',
+      texto: 'Epílogo de teste.',
+      criadoEm: AGORA.toISOString(),
+    });
+
+    await removerPersonagem(personagem.id);
+    await removerMundo('onepiece', personagem.id);
+    await removerEpilogoPendente('onepiece');
+
+    expect(await carregarPersonagem(personagem.id)).toBeNull();
+    expect(await carregarCampanha(personagem.id)).toBeNull();
+    expect(await carregarMundo('onepiece', personagem.id)).toBeNull();
+    expect(await carregarEpilogoPendente('onepiece')).toBeNull();
+  });
+});

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { sincronizarMundo } from './firebaseSync';
 
 /**
  * Persistência do estado do mundo (campanha canônica).
@@ -35,6 +36,7 @@ export async function salvarMundo(universoId, personagemId, mundo) {
     JSON.stringify(mundo),
   );
 
+  sincronizarMundo(universoId, personagemId, mundo).catch(() => {});
   return mundo;
 }
 

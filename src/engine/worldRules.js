@@ -8,6 +8,13 @@ import {
   versaoBase,
 } from '../universes/onepiece/knowledge';
 import { clonarMundo } from '../universes/onepiece/knowledge/worldState';
+import { hashString, normalizarProcedural } from './procedural';
+import {
+  normalizarEventos,
+  normalizarOrigemEvento,
+  normalizarTipoEvento,
+  temEventoEquivalente,
+} from './eventLog';
 
 /**
  * Único ponto do app que altera o estado do mundo.
@@ -29,8 +36,9 @@ export const LIMITE_RECOMPENSA_POR_TURNO = 30000000;
 export const HAKI_MAXIMO = 5;
 
 const CHAVES_HAKI = ['observacao', 'armamento', 'rei'];
+const MAX_PERSONAGENS_EVENTO = 8;
 const PALAVRAS_MORTE =
-  /(mat(ou|a|ar|aram|ando)|morr(er|eu|e|am|endo)|morte|assassin|execut(ou|a|ar|ado)|ressuscit|revive|retorn(ou|a|ar) (dos mortos|à vida))/i;
+  /(mat(ou|a|ar|aram|ando)|morr(er|eu|e|am|endo)|morte|assassin|execut(ou|a|ar|ado)|ressuscit|revive|retorn(ou|a|ar) (dos mortos|à vida)|cur(ou|a|ar|ado|ando)|salv(ou|a|ar|ado|ando)|sobreviv)/i;
 
 function texto(valor, maximo) {
   if (typeof valor !== 'string') {
@@ -219,7 +227,9 @@ function eventoJustifica(evento, personagem) {
 
 function adicionarMemoria(memorias, memoria) {
   const lista = Array.isArray(memorias)
-    ? memorias.filter(item => typeof item === 'string' && item.trim())
+    ? memorias
+        .map(item => (typeof item === 'string' ? item : item?.texto))
+        .filter(item => typeof item === 'string' && item.trim())
     : [];
   const limpa = texto(memoria, MAX_CARACTERES_MEMORIA);
 
@@ -245,21 +255,52 @@ function adicionarMemoria(memorias, memoria) {
   return [resumo, ...comNova.slice(-(MAX_MEMORIAS_POR_NPC - 1))];
 }
 
-function adicionarEvento(eventos, evento) {
-  const limpo = texto(evento, MAX_CARACTERES_EVENTO);
-  if (!limpo) {
-    return eventos;
+function resolverCausaEvento(valor, eventos, sugestaoProcedural) {
+  const id = texto(valor, 80);
+  if (!id) {
+    return null;
   }
-
-  const lista = Array.isArray(eventos)
-    ? eventos.filter(item => typeof item === 'string' && item.trim())
-    : [];
-
-  if (lista[lista.length - 1] === limpo) {
-    return lista;
+  if (sugestaoProcedural?.id === id) {
+    return id;
   }
+  return eventos.some(evento => evento.id === id) ? id : null;
+}
 
-  return [...lista, limpo].slice(-MAX_EVENTOS);
+function inferirTipoEvento({
+  acaoAtaca,
+  alteracoes,
+  personagens,
+  houveMudancaDeVida,
+}) {
+  if (houveMudancaDeVida) {
+    return 'morte';
+  }
+  if (alteracoes.frutaComida) {
+    return 'fruta';
+  }
+  if (alteracoes.localAtual) {
+    return 'viagem';
+  }
+  if (acaoAtaca) {
+    return 'combate';
+  }
+  if (personagens.size > 0) {
+    return 'social';
+  }
+  return 'consequencia';
+}
+
+function idsDoEvento(ids, contexto, extras = []) {
+  const vistos = new Set();
+
+  [...(Array.isArray(ids) ? ids : []), ...extras].forEach(valor => {
+    const personagem = resolverPersonagem(valor, contexto);
+    if (personagem) {
+      vistos.add(personagem.id);
+    }
+  });
+
+  return [...vistos].slice(0, MAX_PERSONAGENS_EVENTO);
 }
 
 function garantirPersonagem(novo, personagem) {
@@ -284,6 +325,11 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
   const acaoAtaca = /(atacar|atacou|ataque|golpear|golpe|socar|soco|esfaquear|ferir|ameacar|provocar|enfrentar|bater|disparar)/i.test(
     String(contexto?.acao || ''),
   );
+  const agora = contexto?.agora
+    ? new Date(contexto.agora).toISOString()
+    : new Date().toISOString();
+  const personagensDoEvento = new Set();
+  let houveMudancaDeVida = false;
   const alteracoes = {
     localAtual: false,
     npcs: npcsAlterados,
@@ -334,9 +380,19 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
   novo.jogador.inimigos = Array.isArray(novo.jogador.inimigos)
     ? novo.jogador.inimigos.filter(item => typeof item === 'string')
     : [];
-  novo.eventos = Array.isArray(novo.eventos)
-    ? novo.eventos.filter(item => typeof item === 'string').slice(-MAX_EVENTOS)
-    : [];
+  novo.eventos = normalizarEventos(novo.eventos);
+
+  const seedCompatibilidade = `compat-${hashString(
+    `${novo.criadoEm || ''}|${novo.pontoDaTimeline || ''}|${
+      novo.jogador.localAtual || ''
+    }`,
+  ).toString(36)}`;
+
+  novo.procedural = normalizarProcedural(
+    novo.procedural,
+    seedCompatibilidade,
+    novo.eventos,
+  );
   novo.versaoBase = novo.versaoBase || versaoBase;
 
   if (!mudancasMundo || typeof mudancasMundo !== 'object') {
@@ -350,11 +406,30 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
   }
 
   const eventoBruto = mudancasMundo.evento;
-  const evento = texto(eventoBruto, MAX_CARACTERES_EVENTO);
-  if (evento) {
-    novo.eventos = adicionarEvento(novo.eventos, evento);
-    alteracoes.evento = evento;
-  } else if (eventoBruto !== undefined && eventoBruto !== null) {
+  const eventoObjeto =
+    eventoBruto && typeof eventoBruto === 'object' && !Array.isArray(eventoBruto)
+      ? eventoBruto
+      : {};
+  const resumoEvento = texto(
+    typeof eventoBruto === 'string' ? eventoBruto : eventoObjeto.resumo,
+    MAX_CARACTERES_EVENTO,
+  );
+  const tipoEventoBruto =
+    mudancasMundo.eventoTipo || eventoObjeto.tipo || null;
+  const origemEventoBruto =
+    mudancasMundo.eventoOrigem || eventoObjeto.origem || null;
+  const causaEventoBruta =
+    mudancasMundo.eventoCausaId || eventoObjeto.causaId || null;
+  const idEventoBruto = mudancasMundo.eventoId || eventoObjeto.id || null;
+  const personagensEventoBrutos =
+    mudancasMundo.eventoPersonagens || eventoObjeto.personagens || [];
+
+  if (
+    eventoBruto !== undefined &&
+    eventoBruto !== null &&
+    typeof eventoBruto !== 'string' &&
+    !(typeof eventoBruto === 'object' && !Array.isArray(eventoBruto))
+  ) {
     avisos.push('O evento do turno era inválido e foi ignorado.');
   }
 
@@ -503,7 +578,7 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
       const alterou = { id: personagem.id };
 
       if (typeof entrada.vivo === 'boolean' && entrada.vivo !== estado.vivo) {
-        if (!eventoJustifica(evento, personagem)) {
+        if (!eventoJustifica(resumoEvento, personagem)) {
           avisos.push(
             `Morte/ressurreição de ${personagem.nome} sem justificativa no evento.`,
           );
@@ -513,6 +588,8 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
         } else {
           estado.vivo = entrada.vivo;
           alterou.vivo = entrada.vivo;
+          personagensDoEvento.add(personagem.id);
+          houveMudancaDeVida = true;
           if (!entrada.vivo) {
             estado.hostil = false;
           }
@@ -520,11 +597,15 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
       }
 
       if (typeof entrada.hostil === 'boolean') {
+        const mudouHostil = entrada.hostil !== estado.hostil;
         estado.hostil = entrada.hostil;
+        if (mudouHostil) {
+          personagensDoEvento.add(personagem.id);
+        }
         if (entrada.hostil) {
           const motivo =
             texto(
-              entrada.hostilMotivo || entrada.memoria || evento,
+              entrada.hostilMotivo || entrada.memoria || resumoEvento,
               MAX_CARACTERES_MEMORIA,
             ) || 'Conflito recente com o jogador.';
           estado.hostilMotivo = motivo;
@@ -536,8 +617,12 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
       }
 
       if (typeof entrada.aliado === 'boolean') {
+        const mudouAliado = entrada.aliado !== estado.aliado;
         estado.aliado = entrada.aliado;
         alterou.aliado = entrada.aliado;
+        if (mudouAliado) {
+          personagensDoEvento.add(personagem.id);
+        }
       }
 
       const memoria = texto(entrada.memoria, MAX_CARACTERES_MEMORIA);
@@ -553,10 +638,7 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
           estado.memorias = adicionarMemoria(estado.memorias, memoria);
           if (estado.memorias.length !== antes) {
             alterou.memoria = memoria;
-            novo.eventos = adicionarEvento(
-              novo.eventos,
-              `${personagem.nome}: ${memoria}`,
-            );
+            personagensDoEvento.add(personagem.id);
           }
         }
       }
@@ -571,9 +653,10 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
         estado.hostil = true;
         estado.hostilMotivo =
           memoria ||
-          evento ||
+          resumoEvento ||
           `Ação do jogador: ${texto(contexto.acao, MAX_CARACTERES_MEMORIA)}`;
         alterou.hostil = true;
+        personagensDoEvento.add(personagem.id);
       }
 
       if (Object.keys(alterou).length > 1) {
@@ -584,7 +667,108 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     avisos.push('A lista de NPCs era inválida e foi ignorada.');
   }
 
-  novo.atualizadoEm = new Date().toISOString();
+  const houveOutraMudanca =
+    personagensDoEvento.size > 0 ||
+    alteracoes.localAtual ||
+    alteracoes.frutaComida ||
+    alteracoes.recompensa !== 0 ||
+    Object.keys(hakiAlterado).length > 0;
+
+  const resumoFinal =
+    resumoEvento ||
+    (houveOutraMudanca
+      ? texto(
+          contexto.acao
+            ? `Ação do jogador: ${contexto.acao}`
+            : 'Uma consequência local foi registrada.',
+          MAX_CARACTERES_EVENTO,
+        )
+      : '');
+
+  if (resumoFinal) {
+    const tipoFinal = normalizarTipoEvento(
+      tipoEventoBruto ||
+        inferirTipoEvento({
+          acaoAtaca,
+          alteracoes,
+          personagens: personagensDoEvento,
+          houveMudancaDeVida,
+        }),
+    );
+    const causaId = resolverCausaEvento(
+      causaEventoBruta,
+      novo.eventos,
+      contexto.sugestaoProcedural,
+    );
+
+    if (causaEventoBruta && !causaId) {
+      avisos.push('A causa informada para o evento não existe e foi descartada.');
+    }
+
+    const origemPadrao =
+      causaId && contexto.sugestaoProcedural?.id === causaId
+        ? 'procedural'
+        : causaId
+          ? 'consequencia'
+          : 'jogador';
+    let origemFinal = normalizarOrigemEvento(
+      origemEventoBruto,
+      origemPadrao,
+    );
+    if (origemFinal === 'procedural' && !contexto.sugestaoProcedural) {
+      origemFinal = 'jogador';
+    }
+
+    const personagensFinal = idsDoEvento(
+      personagensEventoBrutos,
+      contexto,
+      [...personagensDoEvento],
+    );
+    const ordem = novo.procedural.contadorEventos + 1;
+    const idSugerido = texto(idEventoBruto, 80);
+    const idGerado = `evt-${ordem}-${hashString(
+      `${resumoFinal}|${tipoFinal}|${novo.jogador.localAtual || ''}|${
+        causaId || ''
+      }`,
+    ).toString(36)}`;
+    let idFinal = idSugerido || idGerado;
+
+    if (idSugerido && novo.eventos.some(evento => evento.id === idSugerido)) {
+      avisos.push(`O evento ${idSugerido} já existe e não foi duplicado.`);
+    } else {
+      let sufixo = 2;
+      while (novo.eventos.some(evento => evento.id === idFinal)) {
+        idFinal = `${idSugerido || idGerado}-${sufixo}`;
+        sufixo += 1;
+      }
+
+      const eventoFinal = {
+        id: idFinal,
+        ordem,
+        tipo: tipoFinal,
+        resumo: resumoFinal,
+        personagens: personagensFinal,
+        causaId,
+        origem: origemFinal,
+        local: novo.jogador.localAtual || null,
+        em: agora,
+      };
+
+      if (temEventoEquivalente(novo.eventos, eventoFinal, 2)) {
+        avisos.push('Um evento equivalente já estava registrado e foi ignorado.');
+      } else {
+        novo.eventos = [...novo.eventos, eventoFinal].slice(-MAX_EVENTOS);
+        novo.procedural.contadorEventos = Math.max(
+          novo.procedural.contadorEventos,
+          ordem,
+        );
+        alteracoes.evento = resumoFinal;
+        alteracoes.eventoDetalhado = eventoFinal;
+      }
+    }
+  }
+
+  novo.atualizadoEm = agora;
 
   return {
     valido: violacoesGraves.length === 0,
