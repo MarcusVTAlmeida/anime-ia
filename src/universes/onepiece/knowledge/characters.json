@@ -1,0 +1,683 @@
+{
+  "versaoBase": "1.0.0",
+  "agrupamento": "personagens",
+  "geradoEm": "2026-11-24T16:13:38.279Z",
+  "importacao": {
+    "fontePrincipal": "https://onepiece.fandom.com/api.php",
+    "complementoManual": "fontes/onepiece.json",
+    "creditos": "One Piece Wiki (Fandom) — CC-BY-SA",
+    "erros": []
+  },
+  "personagens": [
+    {
+      "id": "monkey-d-luffy",
+      "nome": "Monkey D. Luffy",
+      "epiteto": "Chapéu de Palha",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": {
+        "id": "gomu-gomu-no-mi",
+        "nome": "Gomu Gomu no Mi"
+      },
+      "frutaId": "gomu-gomu-no-mi",
+      "haki": [
+        "observacao",
+        "armamento",
+        "rei"
+      ],
+      "recompensa": 3000000000,
+      "status": "vivo",
+      "personalidade": "Impulsivo, leal e teimoso; segue o coração e não tolera injustiça.",
+      "aliados": [
+        "roronoa-zoro",
+        "nami",
+        "usopp",
+        "sanji",
+        "portgas-d-ace",
+        "sabo",
+        "shanks",
+        "trafalgar-law",
+        "nico-robin"
+      ],
+      "inimigos": [
+        "marshall-d-teach",
+        "donquixote-doflamingo"
+      ],
+      "local": "foosha-village",
+      "fonte": "https://onepiece.fandom.com/wiki/Monkey_D._Luffy",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "roronoa-zoro",
+      "nome": "Roronoa Zoro",
+      "epiteto": "Caçador de Piratas",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao",
+        "armamento",
+        "rei"
+      ],
+      "recompensa": 1111000000,
+      "status": "vivo",
+      "personalidade": "Disciplinado, reservado e ferozmente leal; mede a força com silêncio.",
+      "aliados": [
+        "monkey-d-luffy",
+        "nami",
+        "usopp",
+        "sanji",
+        "nico-robin"
+      ],
+      "inimigos": [
+        "dracule-mihawk"
+      ],
+      "local": "shimotsuki-village",
+      "fonte": "https://onepiece.fandom.com/wiki/Roronoa_Zoro",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "nami",
+      "nome": "Nami",
+      "epiteto": "Gata Ladra",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [],
+      "recompensa": 366000000,
+      "status": "vivo",
+      "personalidade": "Pragmática, esperta e gananciosa na medida; protege quem ama com fúria.",
+      "aliados": [
+        "monkey-d-luffy",
+        "roronoa-zoro",
+        "usopp",
+        "sanji",
+        "nico-robin"
+      ],
+      "inimigos": [],
+      "local": "arlong-park",
+      "fonte": "https://onepiece.fandom.com/wiki/Nami",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "usopp",
+      "nome": "Usopp",
+      "epiteto": "Deus Usopp",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao"
+      ],
+      "recompensa": 500000000,
+      "status": "vivo",
+      "personalidade": "Inventivo, medroso e orgulhoso; conta histórias para esconder o medo.",
+      "aliados": [
+        "monkey-d-luffy",
+        "roronoa-zoro",
+        "nami",
+        "sanji",
+        "nico-robin"
+      ],
+      "inimigos": [],
+      "local": "syrup-village",
+      "fonte": "https://onepiece.fandom.com/wiki/Usopp",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "sanji",
+      "nome": "Sanji",
+      "epiteto": "Perna Negra",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": 1032000000,
+      "status": "vivo",
+      "personalidade": "Cavalheiro obsessivo, cozinheiro exigente e brigão quando ferem seus princípios.",
+      "aliados": [
+        "monkey-d-luffy",
+        "roronoa-zoro",
+        "nami",
+        "usopp",
+        "nico-robin"
+      ],
+      "inimigos": [],
+      "local": "baratie",
+      "fonte": "https://onepiece.fandom.com/wiki/Sanji",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "portgas-d-ace",
+      "nome": "Portgas D. Ace",
+      "epiteto": "Punho de Fogo",
+      "tripulacao": "Piratas do Barba Branca",
+      "fruta": {
+        "id": "mera-mera-no-mi",
+        "nome": "Mera Mera no Mi"
+      },
+      "frutaId": "mera-mera-no-mi",
+      "haki": [
+        "observacao",
+        "armamento",
+        "rei"
+      ],
+      "recompensa": 550000000,
+      "status": "morto",
+      "personalidade": "Intenso, gentil e impaciente; carrega o peso do nome que herdou.",
+      "aliados": [
+        "monkey-d-luffy",
+        "sabo",
+        "edward-newgate"
+      ],
+      "inimigos": [
+        "marshall-d-teach"
+      ],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Portgas_D._Ace",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "sabo",
+      "nome": "Sabo",
+      "epiteto": "Imperador das Chamas",
+      "tripulacao": "Exército Revolucionário",
+      "fruta": {
+        "id": "mera-mera-no-mi",
+        "nome": "Mera Mera no Mi"
+      },
+      "frutaId": "mera-mera-no-mi",
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": 602000000,
+      "status": "vivo",
+      "personalidade": "Disciplinado e idealista; luta por liberdade com frieza calculada.",
+      "aliados": [
+        "monkey-d-luffy",
+        "portgas-d-ace",
+        "monkey-d-dragon"
+      ],
+      "inimigos": [
+        "marshall-d-teach",
+        "donquixote-doflamingo"
+      ],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Sabo",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "shanks",
+      "nome": "Shanks",
+      "epiteto": "Ruivo",
+      "tripulacao": "Piratas do Ruivo",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao",
+        "armamento",
+        "rei"
+      ],
+      "recompensa": 4048900000,
+      "status": "vivo",
+      "personalidade": "Descontraído, carismático e implacável quando o equilíbrio é rompido.",
+      "aliados": [
+        "monkey-d-luffy",
+        "gol-d-roger"
+      ],
+      "inimigos": [
+        "marshall-d-teach"
+      ],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Shanks",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "buggy",
+      "nome": "Buggy",
+      "epiteto": "Palhaço Estrela",
+      "tripulacao": "Piratas do Buggy",
+      "fruta": {
+        "id": "bara-bara-no-mi",
+        "nome": "Bara Bara no Mi"
+      },
+      "frutaId": "bara-bara-no-mi",
+      "haki": [],
+      "recompensa": 3189000000,
+      "status": "vivo",
+      "personalidade": "Vaidoso, teatral e oportunista; transforma pânico em espetáculo.",
+      "aliados": [
+        "alvida"
+      ],
+      "inimigos": [
+        "monkey-d-luffy"
+      ],
+      "local": "orange-town",
+      "fonte": "https://onepiece.fandom.com/wiki/Buggy",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "alvida",
+      "nome": "Alvida",
+      "epiteto": "Maça de Ferro",
+      "tripulacao": "Piratas da Alvida",
+      "fruta": {
+        "id": "sube-sube-no-mi",
+        "nome": "Sube Sube no Mi"
+      },
+      "frutaId": "sube-sube-no-mi",
+      "haki": [],
+      "recompensa": 5000000,
+      "status": "vivo",
+      "personalidade": "Vaidade feroz, temperamento violento e lealdade volúvel.",
+      "aliados": [
+        "buggy"
+      ],
+      "inimigos": [
+        "monkey-d-luffy",
+        "koby"
+      ],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Alvida",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "incerto",
+      "verificar": true,
+      "camposVerificar": [
+        "local",
+        "recompensa"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "koby",
+      "nome": "Koby",
+      "epiteto": null,
+      "tripulacao": "Marinha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao"
+      ],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Tímido, honesto e obstinado; cresce pela disciplina.",
+      "aliados": [
+        "monkey-d-luffy",
+        "smoker"
+      ],
+      "inimigos": [
+        "alvida"
+      ],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Koby",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local",
+        "epiteto"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "smoker",
+      "nome": "Smoker",
+      "epiteto": "Caçador Branco",
+      "tripulacao": "Marinha",
+      "fruta": {
+        "id": "moku-moku-no-mi",
+        "nome": "Moku Moku no Mi"
+      },
+      "frutaId": "moku-moku-no-mi",
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Teimoso, justiceiro e avesso a política; persegue piratas sem trégua.",
+      "aliados": [
+        "tashigi",
+        "koby"
+      ],
+      "inimigos": [
+        "monkey-d-luffy"
+      ],
+      "local": "loguetown",
+      "fonte": "https://onepiece.fandom.com/wiki/Smoker",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "tashigi",
+      "nome": "Tashigi",
+      "epiteto": null,
+      "tripulacao": "Marinha",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Idealista, desastrada e honesta; obcecada por espadas famosas.",
+      "aliados": [
+        "smoker"
+      ],
+      "inimigos": [],
+      "local": "loguetown",
+      "fonte": "https://onepiece.fandom.com/wiki/Tashigi",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "epiteto"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "dracule-mihawk",
+      "nome": "Dracule Mihawk",
+      "epiteto": "Olho de Falcão",
+      "tripulacao": "Ex-Shichibukai",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Solitário, elegante e direto; respeita apenas quem sustenta a própria ambição.",
+      "aliados": [
+        "shanks"
+      ],
+      "inimigos": [],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Dracule_Mihawk",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "marshall-d-teach",
+      "nome": "Marshall D. Teach",
+      "epiteto": "Barba Negra",
+      "tripulacao": "Piratas do Barba Negra",
+      "fruta": {
+        "id": "yami-yami-no-mi",
+        "nome": "Yami Yami no Mi"
+      },
+      "frutaId": "yami-yami-no-mi",
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": 3996000000,
+      "status": "vivo",
+      "personalidade": "Oportunista, expansivo e cruel; acredita que todo sonho tem um preço.",
+      "aliados": [],
+      "inimigos": [
+        "monkey-d-luffy",
+        "portgas-d-ace",
+        "edward-newgate",
+        "shanks"
+      ],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Marshall_D._Teach",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "edward-newgate",
+      "nome": "Edward Newgate",
+      "epiteto": "Barba Branca",
+      "tripulacao": "Piratas do Barba Branca",
+      "fruta": {
+        "id": "gura-gura-no-mi",
+        "nome": "Gura Gura no Mi"
+      },
+      "frutaId": "gura-gura-no-mi",
+      "haki": [
+        "observacao",
+        "armamento",
+        "rei"
+      ],
+      "recompensa": 5046000000,
+      "status": "morto",
+      "personalidade": "Paternal, imponente e leal à família; não recua diante do mundo.",
+      "aliados": [
+        "portgas-d-ace"
+      ],
+      "inimigos": [
+        "marshall-d-teach"
+      ],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Edward_Newgate",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "trafalgar-law",
+      "nome": "Trafalgar Law",
+      "epiteto": "Cirurgião da Morte",
+      "tripulacao": "Piratas Heart",
+      "fruta": {
+        "id": "ope-ope-no-mi",
+        "nome": "Ope Ope no Mi"
+      },
+      "frutaId": "ope-ope-no-mi",
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": 3000000000,
+      "status": "vivo",
+      "personalidade": "Calculista, sarcástico e reservado; age por objetivos de longo prazo.",
+      "aliados": [
+        "monkey-d-luffy",
+        "nico-robin"
+      ],
+      "inimigos": [
+        "donquixote-doflamingo"
+      ],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Trafalgar_Law",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "nico-robin",
+      "nome": "Nico Robin",
+      "epiteto": "Filha do Diabo",
+      "tripulacao": "Piratas do Chapéu de Palha",
+      "fruta": {
+        "id": "hana-hana-no-mi",
+        "nome": "Hana Hana no Mi"
+      },
+      "frutaId": "hana-hana-no-mi",
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": 930000000,
+      "status": "vivo",
+      "personalidade": "Serena, observadora e morbidamente bem-humorada; desconfia antes de confiar.",
+      "aliados": [
+        "monkey-d-luffy",
+        "roronoa-zoro",
+        "nami",
+        "usopp",
+        "sanji"
+      ],
+      "inimigos": [],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Nico_Robin",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": true,
+      "camposVerificar": [
+        "local"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "donquixote-doflamingo",
+      "nome": "Donquixote Doflamingo",
+      "epiteto": "Joker",
+      "tripulacao": "Piratas Donquixote",
+      "fruta": {
+        "id": "ito-ito-no-mi",
+        "nome": "Ito Ito no Mi"
+      },
+      "frutaId": "ito-ito-no-mi",
+      "haki": [
+        "observacao",
+        "armamento",
+        "rei"
+      ],
+      "recompensa": 340000000,
+      "status": "vivo",
+      "personalidade": "Teatral, cruel e controlador; trata o mundo como um tabuleiro.",
+      "aliados": [],
+      "inimigos": [
+        "monkey-d-luffy",
+        "trafalgar-law"
+      ],
+      "local": "dressrosa",
+      "fonte": "https://onepiece.fandom.com/wiki/Donquixote_Doflamingo",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "monkey-d-dragon",
+      "nome": "Monkey D. Dragon",
+      "epiteto": null,
+      "tripulacao": "Exército Revolucionário",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao",
+        "armamento"
+      ],
+      "recompensa": null,
+      "status": "vivo",
+      "personalidade": "Reservado, estratégico e implacável; prefere mudar o mundo pelos bastidores.",
+      "aliados": [
+        "sabo",
+        "monkey-d-luffy"
+      ],
+      "inimigos": [],
+      "local": null,
+      "fonte": "https://onepiece.fandom.com/wiki/Monkey_D._Dragon",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "incerto",
+      "verificar": true,
+      "camposVerificar": [
+        "local",
+        "haki",
+        "epiteto"
+      ],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    },
+    {
+      "id": "gol-d-roger",
+      "nome": "Gol D. Roger",
+      "epiteto": "Rei dos Piratas",
+      "tripulacao": "Piratas do Roger",
+      "fruta": null,
+      "frutaId": null,
+      "haki": [
+        "observacao",
+        "armamento",
+        "rei"
+      ],
+      "recompensa": 5564800000,
+      "status": "morto",
+      "personalidade": "Alegre, destemido e livre; inspira aliados e inimigos com a mesma intensidade.",
+      "aliados": [
+        "shanks",
+        "edward-newgate"
+      ],
+      "inimigos": [],
+      "local": "loguetown",
+      "fonte": "https://onepiece.fandom.com/wiki/Gol_D._Roger",
+      "verificadoEm": "2026-11-24",
+      "statusCanonico": "confirmado",
+      "verificar": false,
+      "camposVerificar": [],
+      "credito": "One Piece Wiki (Fandom) — CC-BY-SA"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "onepiece",
+  "nome": "One Piece",
+  "subtitulo": "Crônicas dos Mares de Aurora",
+  "descricao": "Explore o mundo canônico de One Piece — ilhas, piratas, frutas e Haki reais — com um protagonista original e consequências persistentes. Um RPG narrativo em que a IA propõe e o código decide o que muda no mundo.",
+  "emoji": "🏴‍☠️",
+  "tema": {
+    "primaria": "#0B4F6C",
+    "secundaria": "#1B7F9E",
+    "destaque": "#D1493F",
+    "fundo": "#F7F2E7",
+    "superficie": "#FFFFFF",
+    "texto": "#1C2B33",
+    "textoSecundario": "#5B6B73",
+    "borda": "#E2D9C8",
+    "vida": "#C4443B",
+    "sucesso": "#2E7D5B",
+    "aviso": "#B7791F"
+  },
+  "atributos": [
+    {
+      "chave": "forca",
+      "nome": "Força",
+      "descricao": "Impacto em combates corpo a corpo e em tarefas pesadas."
+    },
+    {
+      "chave": "agilidade",
+      "nome": "Agilidade",
+      "descricao": "Reflexos, equilíbrio e esquiva em situações de perigo."
+    },
+    {
+      "chave": "resistencia",
+      "nome": "Resistência",
+      "descricao": "Fôlego para longas travessias e pontos de vida."
+    },
+    {
+      "chave": "percepcao",
+      "nome": "Percepção",
+      "descricao": "Notar detalhes, ler intenções e farejar emboscadas."
+    },
+    {
+      "chave": "carisma",
+      "nome": "Carisma",
+      "descricao": "Convencer, negociar e inspirar a tripulação."
+    }
+  ],
+  "estilosDeLuta": [
+    {
+      "id": "lamina-de-mare",
+      "nome": "Lâmina de Maré",
+      "descricao": "Esgrima fluida que acompanha o vaivém das ondas. Cortes precisos e passos econômicos.",
+      "atributoPrincipal": "agilidade",
+      "armaInicial": "Sabre de treino"
+    },
+    {
+      "id": "punho-da-ancora",
+      "nome": "Punho da Âncora",
+      "descricao": "Combate de impacto e agarramento. Um golpe bem colocado pode encerrar a briga.",
+      "atributoPrincipal": "forca",
+      "armaInicial": "Manoplas de ferro"
+    },
+    {
+      "id": "passo-da-nevoa",
+      "nome": "Passo da Névoa",
+      "descricao": "Movimento silencioso e golpes rápidos. Vence quem enxerga o inimigo primeiro.",
+      "atributoPrincipal": "percepcao",
+      "armaInicial": "Adaga curva"
+    },
+    {
+      "id": "voz-do-corsario",
+      "nome": "Voz do Corsário",
+      "descricao": "Blefe, provocação e presença. Transforma palavras em vantagem antes do primeiro golpe.",
+      "atributoPrincipal": "carisma",
+      "armaInicial": "Pistola de pederneira"
+    },
+    {
+      "id": "couraca-de-coral",
+      "nome": "Couraça de Coral",
+      "descricao": "Defesa paciente e contra-ataques. Aguenta o temporal e devolve a maré.",
+      "atributoPrincipal": "resistencia",
+      "armaInicial": "Escudo de madeira de coral"
+    }
+  ],
+  "criacao": {
+    "pontosAtributos": 10,
+    "atributoMin": 3,
+    "atributoMax": 8,
+    "vidaBase": 30,
+    "vidaPorResistencia": 5,
+    "inventarioInicial": [
+      "Cantil de água",
+      "Mapa rasgado das Ilhas Partidas",
+      "Corda de sisal"
+    ],
+    "moedaInicial": 120,
+    "nomeMoeda": "Belly"
+  },
+  "combate": {
+    "defesaBase": 10,
+    "danoBase": 4,
+    "vidaInimigoPadrao": 24,
+    "defesaInimigoPadrao": 11,
+    "ataqueInimigoPadrao": 2,
+    "danoInimigoPadrao": 4
+  },
+  "limites": {
+    "vidaMaxima": 200,
+    "variacaoVidaPorTurno": 20,
+    "itensPorTurno": 3,
+    "itensMaximos": 20,
+    "tamanhoMaximoItem": 48
+  },
+  "textos": {
+    "boasVindas": "O mar não perdoa quem navega sem história. A sua começa agora.",
+    "placeholderAcao": "Descreva o que seu personagem faz...",
+    "acaoLivreTitulo": "Ação livre",
+    "narrativaInicialTitulo": "Prólogo",
+    "missaoVazia": "Nenhuma missão anotada no seu diário de bordo.",
+    "escolhasTitulo": "O que você faz?",
+    "historicoTitulo": "Diário de bordo",
+    "dica": "Suas escolhas mudam a maré. Não existe caminho errado, apenas consequências."
+  },
+  "cenaInicial": {
+    "localId": "porto-brisa-cadente",
+    "narrativa": "O cheiro de sal e peixe defumado sobe do cais de Brisa Cadente. Seu barco atracou ao amanhecer, com o casco remendado e o mapa rasgado que comprou de um bêbado em Naufrágio. No fim do píer, a Capitã Mara observa o horizonte com um cachimbo apagado entre os dedos. Perto dela, o Velho Brás martela uma âncora torta enquanto três marinheiros da guarda local discutem sobre um sino que tocou sozinho na madrugada. Você tem uma mochila leve, uma dívida com o porto e nenhuma reputação. Ainda.",
+    "escolhas": [
+      "Falar com a Capitã Mara sobre uma vaga na tripulação.",
+      "Aproximar-se do Velho Brás e perguntar sobre o sabre em sua mochila.",
+      "Escutar a conversa dos marinheiros sobre o sino que tocou sozinho."
+    ]
+  },
+  "missoesIniciais": [
+    {
+      "id": "sino-sem-vigia",
+      "titulo": "O sino sem vigia",
+      "descricao": "Descobrir por que o sino do porto tocou na madrugada, quando nenhum vigia estava de plantão.",
+      "recompensa": "80 Belly",
+      "status": "pendente"
+    },
+    {
+      "id": "carga-do-corvo",
+      "titulo": "A carga do Corvo",
+      "descricao": "Uma caixa lacrada sumiu do Mercado Flutuante. Zara suspeita que a carga foi levada por alguém que conhece bem as marés.",
+      "recompensa": "120 Belly",
+      "status": "pendente"
+    },
+    {
+      "id": "cartas-da-capita",
+      "titulo": "Cartas para a capitã",
+      "descricao": "Entregar três cartas seladas a Mara sem abrir nenhuma delas. O remetente não assinou, mas o selo tem um corvo.",
+      "recompensa": "60 Belly",
+      "status": "pendente"
+    }
+  ]
+}

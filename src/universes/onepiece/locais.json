@@ -1,0 +1,39 @@
+{
+  "locais": [
+    {
+      "id": "porto-brisa-cadente",
+      "nome": "Porto de Brisa Cadente",
+      "tipo": "Porto",
+      "descricao": "Píeres de madeira clara, cordas penduradas e gaivotas que roubam peixe. O coração comercial das Ilhas Partidas.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "mercado-naufragio",
+      "nome": "Mercado Flutuante de Naufrágio",
+      "tipo": "Mercado",
+      "descricao": "Barcaças amarradas umas às outras formam ruas que sobem e descem com a maré. Tudo tem preço, inclusive silêncio.",
+      "perigo": "Médio"
+    },
+    {
+      "id": "vila-corvo-negro",
+      "nome": "Vila Corvo Negro",
+      "tipo": "Vila",
+      "descricao": "Casas de telhado escuro encostadas na encosta. Os moradores falam baixo e fecham as janelas ao anoitecer.",
+      "perigo": "Médio"
+    },
+    {
+      "id": "fortaleza-mare-de-sal",
+      "nome": "Forte Maré de Sal",
+      "tipo": "Forte",
+      "descricao": "Uma fortaleza da Guarda das Marés, construída sobre rochedos brancos. Canhões apontam para o horizonte, mas nunca dispararam.",
+      "perigo": "Alto"
+    },
+    {
+      "id": "bosque-ventos-ocos",
+      "nome": "Bosque dos Ventos Ocos",
+      "tipo": "Floresta",
+      "descricao": "Árvores retorcidas assobiam mesmo sem brisa. Dizem que quem entra ouvindo uma voz sai ouvindo outra.",
+      "perigo": "Alto"
+    }
+  ]
+}

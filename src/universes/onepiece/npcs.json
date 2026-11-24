@@ -1,0 +1,84 @@
+{
+  "npcs": [
+    {
+      "id": "capita-mara",
+      "nome": "Capitã Mara",
+      "apelido": "Vela Rubra",
+      "papel": "Capitã aposentada e dona do cais de Brisa Cadente",
+      "localId": "porto-brisa-cadente",
+      "descricao": "Uma mulher alta de casaco vermelho gasto e cabelo grisalho preso por um alfinete de osso. Fala pouco e observa tudo.",
+      "personalidade": "Direta, desconfiada e leal a quem cumpre a palavra.",
+      "segredo": "Guarda metade de um mapa que, dizem, leva a uma ilha que muda de lugar."
+    },
+    {
+      "id": "velho-bras",
+      "nome": "Velho Brás",
+      "apelido": "Mão de Bigorna",
+      "papel": "Ferreiro do porto",
+      "localId": "porto-brisa-cadente",
+      "descricao": "Baixinho, queimado de forja e sempre com uma história pela metade. Conserta mais do que ferramentas.",
+      "personalidade": "Tagarela, curioso e generoso com aprendizes.",
+      "segredo": "Reconheceu o brasão apagado no sabre que você carrega."
+    },
+    {
+      "id": "irma-lucia",
+      "nome": "Irmã Lúcia",
+      "apelido": "Mãos de Sal",
+      "papel": "Curandeira da Vila Corvo Negro",
+      "localId": "vila-corvo-negro",
+      "descricao": "Uma curandeira de mãos firmes e olhar cansado. Conhece cada planta do bosque e cada mentira do porto.",
+      "personalidade": "Paciente, irônica e difícil de impressionar.",
+      "segredo": "Trata marinheiros da guarda sem cobrar, em troca de notícias."
+    },
+    {
+      "id": "kael-nevoa",
+      "nome": "Kael",
+      "apelido": "Lâmina de Névoa",
+      "papel": "Corsário rival",
+      "localId": "mercado-naufragio",
+      "descricao": "Um espadachim magro de cachecol cinza que aparece onde menos se espera. Sorri antes de sacar a lâmina.",
+      "personalidade": "Elegante, provocador e perigosamente honesto.",
+      "segredo": "Foi contratado para vigiar a carga desaparecida, não para roubá-la."
+    },
+    {
+      "id": "tenente-sora",
+      "nome": "Tenente Sora",
+      "apelido": "Bússola Quebrada",
+      "papel": "Oficial da Guarda das Marés",
+      "localId": "fortaleza-mare-de-sal",
+      "descricao": "Farda impecável, botas gastas e uma bússola que ela insiste em carregar mesmo sem agulha.",
+      "personalidade": "Disciplinada, pragmática e secretamente supersticiosa.",
+      "segredo": "Suspeita que o sino do porto seja um aviso de algo que vem do fundo."
+    },
+    {
+      "id": "zara-pe-de-coral",
+      "nome": "Zara",
+      "apelido": "Pé de Coral",
+      "papel": "Comerciante do Mercado Flutuante",
+      "localId": "mercado-naufragio",
+      "descricao": "Sempre equilibrada em duas canoas ao mesmo tempo, com um sorriso de quem já calculou seu lucro.",
+      "personalidade": "Alegre, rápida nas palavras e mais rápida ainda nas contas.",
+      "segredo": "A carga que sumiu pertencia a ela, mas o manifesto está assinado com outro nome."
+    },
+    {
+      "id": "bento-bardo",
+      "nome": "Bento",
+      "apelido": "Bardo de Convés",
+      "papel": "Músico e informante",
+      "localId": "porto-brisa-cadente",
+      "descricao": "Um jovem de chapéu furado que troca canções por moedas e moedas por segredos.",
+      "personalidade": "Animado, dramático e incapaz de ficar calado.",
+      "segredo": "Ouvia o sino na noite anterior e anotou a melodia em uma partitura."
+    },
+    {
+      "id": "dengo",
+      "nome": "Dengo",
+      "apelido": "Panela de Ferro",
+      "papel": "Cozinheiro de taverna",
+      "localId": "vila-corvo-negro",
+      "descricao": "Um cozinheiro enorme que trata cada ensopado como uma batalha e cada cliente como um possível aliado.",
+      "personalidade": "Caloroso, supersticioso e ferozmente protetor da despensa.",
+      "segredo": "Esconde um caderno de receitas que pertenceu a um pirata lendário."
+    }
+  ]
+}

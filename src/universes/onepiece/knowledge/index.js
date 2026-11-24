@@ -1,0 +1,148 @@
+import charactersData from './characters.json';
+import islandsData from './islands.json';
+import fruitsData from './fruits.json';
+import hakiData from './haki.json';
+import timelineData from './timeline.json';
+
+/**
+ * Base de conhecimento canônica de One Piece.
+ *
+ * Os JSONs são gerados por scripts/importWiki.js (infobox da One Piece Wiki)
+ * e complementados manualmente em fontes/onepiece.json. A campanha guarda a
+ * versão usada ao iniciar para que uma atualização da base não mude o passado.
+ */
+
+export const versaoBase = charactersData.versaoBase || '1.0.0';
+
+export const personagens = Array.isArray(charactersData.personagens)
+  ? charactersData.personagens
+  : [];
+export const ilhas = Array.isArray(islandsData.ilhas)
+  ? islandsData.ilhas
+  : [];
+export const frutas = Array.isArray(fruitsData.frutas) ? fruitsData.frutas : [];
+export const tiposDeHaki = Array.isArray(hakiData.tipos) ? hakiData.tipos : [];
+export const niveisDeHaki = Array.isArray(hakiData.niveis)
+  ? hakiData.niveis
+  : [];
+export const pontosDaTimeline = Array.isArray(timelineData.pontos)
+  ? timelineData.pontos
+  : [];
+
+const mapaPersonagens = new Map(personagens.map(item => [item.id, item]));
+const mapaIlhas = new Map(ilhas.map(item => [item.id, item]));
+const mapaFrutas = new Map(frutas.map(item => [item.id, item]));
+const mapaTimeline = new Map(pontosDaTimeline.map(item => [item.id, item]));
+
+export function getNPC(id) {
+  return mapaPersonagens.get(id) || null;
+}
+
+export function getIsland(id) {
+  return mapaIlhas.get(id) || null;
+}
+
+export function getFruta(id) {
+  return mapaFrutas.get(id) || null;
+}
+
+export function getPontoDaTimeline(id) {
+  return mapaTimeline.get(id) || null;
+}
+
+export function getPersonagens() {
+  return personagens;
+}
+
+export function getIlhas() {
+  return ilhas;
+}
+
+export function getFrutas() {
+  return frutas;
+}
+
+export function getTimeline() {
+  return pontosDaTimeline;
+}
+
+export function getTiposDeHaki() {
+  return tiposDeHaki;
+}
+
+export function getNivelDeHaki(nivel) {
+  const numero = Number(nivel);
+  return (
+    niveisDeHaki.find(item => item.nivel === numero) ||
+    niveisDeHaki[0] ||
+    null
+  );
+}
+
+export function getTipoDeHaki(id) {
+  return tiposDeHaki.find(item => item.id === id) || null;
+}
+
+export function idPersonagemExiste(id) {
+  return mapaPersonagens.has(id);
+}
+
+export function idIlhaExiste(id) {
+  return mapaIlhas.has(id);
+}
+
+export function idFrutaExiste(id) {
+  return mapaFrutas.has(id);
+}
+
+/**
+ * NPCs presentes em uma ilha/local segundo o estado da campanha.
+ * O estado do mundo manda: local e vivo podem ter mudado desde a base.
+ * Retorna a ficha canônica + o estado atual (memórias, hostilidade etc.).
+ */
+export function getNPCsNoLocal(localId, mundo) {
+  if (!localId) {
+    return [];
+  }
+
+  return personagens
+    .filter(personagem => {
+      const estado = mundo?.personagens?.[personagem.id];
+      const vivo = estado ? estado.vivo !== false : personagem.status !== 'morto';
+      const local = estado ? estado.local : personagem.local;
+      return vivo && local === localId;
+    })
+    .map(personagem => ({
+      ...personagem,
+      estado: mundo?.personagens?.[personagem.id] || null,
+    }));
+}
+
+export function getNomeFruta(id) {
+  return getFruta(id)?.nome || null;
+}
+
+export function getNomeIlha(id) {
+  return getIsland(id)?.nome || null;
+}
+
+// Aliases usados pelo promptBuilder e pelos validadores do jogo.
+export const listarIlhas = getIlhas;
+export const getHaki = getTipoDeHaki;
+
+export {
+  criarEstadoInicial,
+  clonarMundo,
+  normalizarMundo,
+  PONTO_PADRAO,
+} from './worldState';
+
+export default {
+  versaoBase,
+  personagens,
+  ilhas,
+  frutas,
+  tiposDeHaki,
+  niveisDeHaki,
+  pontosDaTimeline,
+};

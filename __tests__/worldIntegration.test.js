@@ -1,0 +1,142 @@
+import { gerarTurno } from '../src/ai/aiClient';
+import { montarPrompt } from '../src/ai/promptBuilder';
+import {
+  criarCampanha,
+  criarPersonagem,
+} from '../src/engine/estado';
+import { validarMundo } from '../src/engine/worldRules';
+import {
+  criarEstadoInicial,
+  normalizarMundo,
+} from '../src/universes/onepiece/knowledge';
+import { getUniverso } from '../src/universes';
+
+const universo = getUniverso('onepiece');
+
+function sessao() {
+  const personagem = criarPersonagem(
+    {
+      nome: 'Rina Maré-Baixa',
+      estiloLutaId: 'passo-da-nevoa',
+      atributos: {
+        forca: 4,
+        agilidade: 6,
+        resistencia: 4,
+        percepcao: 6,
+        carisma: 5,
+      },
+    },
+    universo,
+  );
+  const campanha = criarCampanha({ universo, personagem });
+  const mundo = normalizarMundo(
+    criarEstadoInicial(undefined, Date.now()),
+  );
+  mundo.jogador.localAtual = campanha.localAtual;
+
+  return { personagem, campanha, mundo };
+}
+
+describe('integração do mundo com prompt e IA simulada', () => {
+  test('campanha nova começa na ilha canônica da timeline', () => {
+    const personagem = criarPersonagem(
+      {
+        nome: 'Rina Maré-Baixa',
+        estiloLutaId: 'passo-da-nevoa',
+        atributos: {
+          forca: 4,
+          agilidade: 6,
+          resistencia: 4,
+          percepcao: 6,
+          carisma: 5,
+        },
+      },
+      universo,
+    );
+    const campanha = criarCampanha({ universo, personagem });
+    const mundo = normalizarMundo(
+      criarEstadoInicial('romance-dawn', Date.now()),
+    );
+
+    const prompt = montarPrompt({
+      universo,
+      personagem,
+      memoria: campanha.memoria,
+      acao: 'Observar o porto.',
+      localAtual: campanha.localAtual,
+      missoes: campanha.missoes,
+      mundo,
+    });
+
+    expect(mundo.jogador.localAtual).toBe('foosha-village');
+    expect(prompt).toContain('Foosha Village');
+    expect(prompt).toContain('Monkey D. Luffy');
+    expect(prompt).not.toContain('Capitã Mara');
+  });
+
+  test('o prompt inclui estado canônico e os NPCs originais do local', () => {
+    const { personagem, campanha, mundo } = sessao();
+
+    const prompt = montarPrompt({
+      universo,
+      personagem,
+      memoria: campanha.memoria,
+      acao: 'Conversar com a Capitã Mara.',
+      localAtual: campanha.localAtual,
+      missoes: campanha.missoes,
+      mundo,
+    });
+
+    expect(prompt).toContain('ESTADO DO MUNDO');
+    expect(prompt).toContain('Capitã Mara');
+    expect(prompt).toContain('Mera Mera no Mi');
+    expect(prompt).toContain('Porto de Brisa Cadente');
+    expect(prompt).toContain('"mundo"');
+  });
+
+  test('a resposta simulada traz mundo e passa pela validação', async () => {
+    const { personagem, campanha, mundo } = sessao();
+    const acao = 'Conversar com a Capitã Mara sobre o sino.';
+
+    const prompt = montarPrompt({
+      universo,
+      personagem,
+      memoria: campanha.memoria,
+      acao,
+      localAtual: campanha.localAtual,
+      missoes: campanha.missoes,
+      mundo,
+    });
+
+    const resposta = await gerarTurno({
+      prompt,
+      universoId: 'onepiece',
+      limites: universo.config.limites,
+      contexto: {
+        universo,
+        personagem,
+        memoria: campanha.memoria,
+        acao,
+        localAtual: campanha.localAtual,
+        mundo,
+      },
+    });
+
+    expect(resposta.mundo).toBeTruthy();
+
+    const resultado = validarMundo(mundo, resposta.mundo, {
+      acao,
+      locais: universo.locais,
+      locaisValidos: universo.locais.map(local => local.id),
+      npcs: universo.npcs,
+    });
+
+    expect(resultado.grave).not.toBe(true);
+    expect(
+      Array.isArray(resultado.violacoesGraves)
+        ? resultado.violacoesGraves
+        : [],
+    ).toHaveLength(0);
+    expect(resultado.mundo.jogador.localAtual).toBe(campanha.localAtual);
+  });
+});

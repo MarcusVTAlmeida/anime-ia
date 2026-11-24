@@ -1,0 +1,73 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  carregarCampanha,
+  carregarPersonagem,
+  listarPersonagens,
+  removerPersonagem,
+  salvarCampanha,
+  salvarPersonagem,
+} from '../src/services/gameStorage';
+
+function personagem(id) {
+  return {
+    id,
+    universoId: 'onepiece',
+    nome: `Personagem ${id}`,
+    vida: 50,
+    vidaMaxima: 50,
+    atualizadoEm: '2026-01-01T00:00:00.000Z',
+  };
+}
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+
+describe('gameStorage', () => {
+  test('salva e carrega personagem', async () => {
+    await salvarPersonagem(personagem('per-1'));
+
+    const carregado = await carregarPersonagem('per-1');
+    expect(carregado.nome).toBe('Personagem per-1');
+  });
+
+  test('lista personagens por universo', async () => {
+    await salvarPersonagem(personagem('per-1'));
+    await salvarPersonagem(personagem('per-2'));
+    await salvarPersonagem({
+      ...personagem('per-3'),
+      universoId: 'outro',
+    });
+
+    const lista = await listarPersonagens('onepiece');
+    expect(lista.map(item => item.id).sort()).toEqual(['per-1', 'per-2']);
+  });
+
+  test('salva e carrega campanha por personagem', async () => {
+    await salvarCampanha({
+      id: 'cam-1',
+      universoId: 'onepiece',
+      personagemId: 'per-1',
+      narrativaAtual: 'Cena inicial.',
+    });
+
+    const campanha = await carregarCampanha('per-1');
+    expect(campanha.narrativaAtual).toBe('Cena inicial.');
+  });
+
+  test('remove personagem, campanha e índice', async () => {
+    await salvarPersonagem(personagem('per-1'));
+    await salvarCampanha({
+      id: 'cam-1',
+      universoId: 'onepiece',
+      personagemId: 'per-1',
+    });
+
+    const removido = await removerPersonagem('per-1');
+
+    expect(removido).toBe(true);
+    expect(await carregarPersonagem('per-1')).toBeNull();
+    expect(await carregarCampanha('per-1')).toBeNull();
+    expect(await listarPersonagens('onepiece')).toEqual([]);
+  });
+});
