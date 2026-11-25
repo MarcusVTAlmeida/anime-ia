@@ -36,6 +36,9 @@ const MENSAGENS_ERRO = {
   'auth/email-already-in-use': 'Este e-mail já possui uma conta.',
   'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
   'auth/network-request-failed': 'Sem conexão com o Firebase. Tente novamente.',
+  'auth/unavailable':
+    'Serviço de autenticação indisponível. Verifique sua conexão e tente novamente.',
+  'auth/timeout': 'O Firebase demorou para responder. Tente novamente.',
   'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco e tente de novo.',
   'auth/operation-not-allowed':
     'Login por e-mail/senha não está habilitado no Firebase Console.',
@@ -160,35 +163,51 @@ export function observarSessao(callback) {
     return () => {};
   }
 
-  const auth = obterAuth();
-  const instancia = auth();
+  try {
+    const auth = obterAuth();
+    const instancia = auth();
 
-  if (typeof instancia.onAuthStateChanged !== 'function') {
-    callback?.(instancia.currentUser || null);
+    if (typeof instancia.onAuthStateChanged !== 'function') {
+      callback?.(instancia.currentUser || null);
+      return () => {};
+    }
+
+    return instancia.onAuthStateChanged(usuario => {
+      configurarUsuarioFirebase(usuario);
+      callback?.(usuario);
+      if (usuario) {
+        sincronizarConta();
+      }
+    });
+  } catch (erro) {
+    // Falha de Firebase/rede na abertura: mantém o modo local funcionando.
+    console.warn(
+      '[Firebase] Autenticação indisponível; seguindo em modo local.',
+    );
+    configurarUsuarioFirebase(null);
+    callback?.(null);
     return () => {};
   }
-
-  return instancia.onAuthStateChanged(usuario => {
-    configurarUsuarioFirebase(usuario);
-    callback?.(usuario);
-    if (usuario) {
-      sincronizarConta();
-    }
-  });
 }
 
 export function inicializarAuth(callback) {
   if (unsubscribeAuth) {
     return () => {};
   }
-  unsubscribeAuth = observarSessao(callback);
 
-  if (authDisponivel() && AppState?.addEventListener) {
-    appStateSubscription = AppState.addEventListener('change', estado => {
-      if (estado === 'active') {
-        sincronizarConta();
-      }
-    });
+  try {
+    unsubscribeAuth = observarSessao(callback);
+
+    if (authDisponivel() && AppState?.addEventListener) {
+      appStateSubscription = AppState.addEventListener('change', estado => {
+        if (estado === 'active') {
+          sincronizarConta();
+        }
+      });
+    }
+  } catch (erro) {
+    console.warn('[Firebase] Inicialização do login falhou; modo local ativo.');
+    callback?.(null);
   }
 
   return () => {

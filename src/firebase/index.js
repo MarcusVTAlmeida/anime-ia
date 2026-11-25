@@ -8,15 +8,22 @@
  * O app continua usando o adaptador injetável de `src/services/firebase.js`,
  * então o restante do código não importa `@react-native-firebase/*` diretamente.
  * Sem esses arquivos nativos, o app permanece em modo local/mock.
+ *
+ * Plano Spark: apenas Authentication e Firestore (sem Cloud Functions).
  */
 
 import { getAuth } from '@react-native-firebase/auth';
 import { getFirestore } from '@react-native-firebase/firestore';
-import { getFunctions } from '@react-native-firebase/functions';
 import { configurarFirebase } from '../services/firebase';
 
-configurarFirebase({
-  auth: () => getAuth(),
-  firestore: () => getFirestore(),
-  functions: () => getFunctions(),
-});
+try {
+  configurarFirebase({
+    auth: () => getAuth(),
+    firestore: () => getFirestore(),
+  });
+} catch (erro) {
+  // Sem configuração nativa o app continua no modo local/mock.
+  console.warn(
+    '[Firebase] Inicialização indisponível; seguindo em modo local.',
+  );
+}

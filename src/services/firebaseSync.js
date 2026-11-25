@@ -32,9 +32,14 @@ function uid() {
 }
 
 function banco() {
-  const firestore = obterFirestore();
-  const usuarioId = uid();
-  return firestore && usuarioId ? firestore() : null;
+  try {
+    const firestore = obterFirestore();
+    const usuarioId = uid();
+    return firestore && usuarioId ? firestore() : null;
+  } catch (erro) {
+    // Firebase indisponível/offline: segue com o cache local.
+    return null;
+  }
 }
 
 async function lerJSON(chave, padrao = null) {
@@ -244,28 +249,42 @@ export async function registrarExclusaoAventura(personagemId) {
   }
 }
 
+/**
+ * O save ativo é apagado quando o personagem morre. Só permanece este
+ * registro mínimo, suficiente para exibir o epílogo na próxima abertura.
+ */
+function epilogoMinimo(epilogo) {
+  return {
+    universoId: epilogo.universoId,
+    texto: typeof epilogo.texto === 'string' ? epilogo.texto : '',
+    criadoEm: epilogo.criadoEm || new Date().toISOString(),
+  };
+}
+
 export async function salvarEpilogoPendente(epilogo) {
   if (!epilogo?.universoId) {
     return null;
   }
 
-  await limparEpilogoRemovido(epilogo.universoId);
-  await removerPendenciasDoEpilogo(epilogo.universoId, ['deleteEpilogue']);
-  await gravarJSON(CHAVES.epilogo(epilogo.universoId), epilogo);
+  const dados = epilogoMinimo(epilogo);
+
+  await limparEpilogoRemovido(dados.universoId);
+  await removerPendenciasDoEpilogo(dados.universoId, ['deleteEpilogue']);
+  await gravarJSON(CHAVES.epilogo(dados.universoId), dados);
 
   if (banco()) {
     try {
-      await referencia('epilogues', epilogo.universoId).set(epilogo);
+      await referencia('epilogues', dados.universoId).set(dados);
     } catch (erro) {
       await enfileirar({
         tipo: 'setEpilogue',
-        epilogoId: epilogo.universoId,
-        dados: epilogo,
+        epilogoId: dados.universoId,
+        dados,
       });
     }
   }
 
-  return epilogo;
+  return dados;
 }
 
 export async function carregarEpilogoPendente(universoId) {

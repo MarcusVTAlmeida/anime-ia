@@ -112,7 +112,6 @@ afterEach(() => {
   redefinirFirebase();
   configurarIA({
     modo: 'mock',
-    funcaoNome: 'gerarTurnoIA',
     baseUrl: '',
     modelo: '',
     apiKey: '',
@@ -134,7 +133,6 @@ describe('Firebase Auth com mock', () => {
     configurarFirebase({
       auth: fake.auth,
       firestore: criarFirestoreFake().firestore,
-      functions: () => ({}),
     });
     configurarUsuarioFirebase({ uid: 'u1', email: 'a@b.com' });
 
@@ -326,30 +324,18 @@ describe('sincronização Firestore com mock', () => {
   });
 });
 
-describe('IA via Cloud Function com mock', () => {
-  test('chama gerarTurnoIA e valida o conteúdo retornado', async () => {
-    const callable = jest.fn(async () => ({
-      data: {
-        content: JSON.stringify({
-          narrativa: 'Uma cena vinda da Function.',
-          escolhas: ['Continuar.'],
-          mudancas: { vida: 0, itens: [] },
-        }),
-      },
-    }));
-    const functions = () => ({
-      httpsCallable: jest.fn(() => callable),
-    });
+describe('IA em modo mock (Spark, sem Cloud Functions)', () => {
+  test('devolve resposta simulada e não chama fetch nem Functions', async () => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock;
+    configurarIA({ modo: 'mock' });
 
-    configurarFirebase({ functions });
-    configurarIA({ modo: 'funcao', funcaoNome: 'gerarTurnoIA' });
+    const resposta = await gerarTurno({ prompt: 'Prompt de teste.' });
 
-    const resposta = await gerarTurno({ prompt: 'Prompt de teste da Function.' });
-
-    expect(resposta.narrativa).toBe('Uma cena vinda da Function.');
-    expect(callable).toHaveBeenCalledWith({
-      prompt: 'Prompt de teste da Function.',
-    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(typeof resposta.narrativa).toBe('string');
+    expect(resposta.narrativa.length).toBeGreaterThan(0);
+    expect(Array.isArray(resposta.escolhas)).toBe(true);
   });
 });
 

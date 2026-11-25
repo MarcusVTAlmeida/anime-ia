@@ -2,29 +2,14 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Plano Spark: cada usuário acessa apenas a própria árvore users/{uid}.
+    // Não há Cloud Functions; todas as leituras/escritas são do próprio app.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
-
-      match /characters/{characterId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-      }
-
-      match /campaigns/{characterId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-      }
-
-      match /worlds/{characterId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-      }
-
-      match /epilogues/{universoId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-      }
-
-      // Rate limit da IA é escrito apenas pela Cloud Function (Admin SDK).
-      match /meta/{documento} {
-        allow read, write: if false;
-      }
     }
 
     // Nenhum acesso público ou fora de users/{uid}.

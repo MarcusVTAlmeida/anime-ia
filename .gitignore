@@ -70,6 +70,7 @@ yarn-error.log
 src/ai/config.local.js
 
 # Firebase: credenciais/configuração local e secrets
+google-services.json
 android/app/google-services.json
 ios/AnimeIA/GoogleService-Info.plist
 functions/.env

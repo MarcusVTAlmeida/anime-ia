@@ -1,18 +1,15 @@
 import configuracaoPadrao from './config.json';
 import { obterRespostaSimulada } from '../mocks';
-import {
-  funcoesDisponiveis,
-  obterFunctions,
-} from '../services/firebase';
 
 /**
  * ÚNICO ponto de chamada de IA do app.
  *
  * - Em modo "mock" (padrão), retorna uma resposta simulada local.
- * - Em modo "funcao", chama a Cloud Function autenticada `gerarTurnoIA`.
  * - O modo "remoto" direto é legado/testes e só funciona com apiKey em
  *   configurarIA em tempo de execução; o app não embute chave.
  * - Independentemente da origem, a resposta passa por validarRespostaIA.
+ *
+ * O projeto roda no plano Spark e não usa Cloud Functions.
  */
 
 const TIMEOUT_PADRAO_MS = 30000;
@@ -379,7 +376,7 @@ function criarErroRemoto(codigo, mensagem, extras = {}) {
 
 function mensagemHttp(status) {
   if (status === 401) {
-    return 'A chave do provedor no servidor foi recusada. Verifique o secret da Cloud Function.';
+    return 'A chave do provedor de IA foi recusada. Verifique a configuração.';
   }
   if (status === 402) {
     return 'A conta da IA está sem créditos. Verifique seu plano ou faturamento.';
@@ -391,86 +388,6 @@ function mensagemHttp(status) {
     return 'O serviço de IA está indisponível no momento. Tente novamente mais tarde.';
   }
   return `Não foi possível falar com a IA (HTTP ${status}).`;
-}
-
-function mensagemFuncao(erro) {
-  const codigo = String(erro?.code || '');
-
-  if (codigo.includes('unauthenticated')) {
-    return 'Entre na sua conta para usar a IA.';
-  }
-  if (codigo.includes('resource-exhausted')) {
-    return 'Muitas chamadas à IA. Aguarde alguns instantes e tente novamente.';
-  }
-  if (codigo.includes('failed-precondition')) {
-    return 'A IA ainda não está configurada no servidor.';
-  }
-  if (codigo.includes('invalid-argument')) {
-    return 'O pedido enviado para a IA é inválido.';
-  }
-  if (codigo.includes('unavailable')) {
-    return 'O serviço de IA está indisponível no momento.';
-  }
-  return 'Não foi possível falar com a IA. Tente novamente.';
-}
-
-async function chamarFuncaoUmaVez(payload, config) {
-  if (!funcoesDisponiveis()) {
-    throw criarErroRemoto(
-      'funcao',
-      'Firebase Functions ainda não está configurado.',
-    );
-  }
-
-  try {
-    const functions = obterFunctions();
-    const callable = functions().httpsCallable(
-      config.funcaoNome || 'gerarTurnoIA',
-    );
-    const resposta = await callable({ prompt: payload.prompt });
-    const conteudo =
-      resposta?.data?.content ??
-      resposta?.data?.conteudo ??
-      resposta?.data?.resposta ??
-      resposta?.data;
-
-    return validarRespostaIA(conteudo, {
-      limiteVida: payload.limites?.variacaoVidaPorTurno,
-      limiteItens: payload.limites?.itensPorTurno,
-    });
-  } catch (erro) {
-    if (erro?.remoto) {
-      throw erro;
-    }
-    throw criarErroRemoto('funcao', mensagemFuncao(erro), {
-      causa: erro,
-    });
-  }
-}
-
-async function chamarFuncao(payload, config) {
-  let ultimoErro = null;
-
-  for (
-    let tentativa = 1;
-    tentativa <= MAX_TENTATIVAS_REMOTAS;
-    tentativa += 1
-  ) {
-    try {
-      return await chamarFuncaoUmaVez(payload, config);
-    } catch (erro) {
-      ultimoErro = erro;
-      if (tentativa < MAX_TENTATIVAS_REMOTAS) {
-        await esperar(300);
-      }
-    }
-  }
-
-  throw criarErroRemoto(
-    'funcao',
-    ultimoErro?.message || 'Não foi possível falar com a IA.',
-    { causa: ultimoErro },
-  );
 }
 
 function montarCorpoRemoto(payload, config) {
@@ -620,23 +537,6 @@ async function chamarRemoto(payload, config) {
 
 export async function gerarTurno(payload = {}) {
   const config = obterConfigIA();
-
-  if (config.modo === 'funcao') {
-    if (!funcoesDisponiveis()) {
-      avisarFallbackRemoto('Cloud Function de IA não configurada.');
-      return validarRespostaIA(respostaSimulada(payload), {
-        limiteVida: payload.limites?.variacaoVidaPorTurno,
-        limiteItens: payload.limites?.itensPorTurno,
-      });
-    }
-
-    if (!payload.prompt) {
-      throw new ErroIA('O prompt do turno está vazio.');
-    }
-
-    return chamarFuncao(payload, config);
-  }
-
   const remotoSolicitado = config.modo === 'remoto';
   const baseUrl = String(config.baseUrl || config.url || '').trim();
   const modelo = String(config.modelo || '').trim();

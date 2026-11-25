@@ -19,7 +19,6 @@ import { validarMundo } from '../engine/worldRules';
 import { sugerirEventoProcedural } from '../engine/procedural';
 import { normalizarEventos } from '../engine/eventLog';
 import { salvarEpilogoPendente } from '../services/firebaseSync';
-import { funcoesDisponiveis } from '../services/firebase';
 import {
   carregarCampanha,
   carregarPersonagem,
@@ -141,10 +140,6 @@ function campanhaComEpilogo(campanha, texto, causa) {
 
 function iaRemotaDisponivel() {
   const config = obterConfigIA();
-
-  if (config.modo === 'funcao') {
-    return funcoesDisponiveis();
-  }
 
   return Boolean(
     config.modo === 'remoto' &&
