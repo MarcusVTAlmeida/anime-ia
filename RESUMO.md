@@ -5,8 +5,8 @@ Este arquivo resume o estado do projeto para outra IA continuar o trabalho sem p
 ## Estado atual
 
 - App React Native CLI (sem Expo), JavaScript.
-- Modo de IA atual: `mock` (`src/ai/config.json`).
-- Sem Firebase, sem backend e sem dependências novas.
+- Modo de IA atual: `funcao` (`src/ai/config.json`), com fallback seguro para mock.
+- Firebase ativo no Android (`@react-native-firebase` 27 + `android/app/google-services.json`); iOS pendente do `GoogleService-Info.plist`.
 - Base canônica em `src/universes/onepiece/knowledge/`.
 - Mundo persistente por personagem/campanha via AsyncStorage.
 - A IA propõe mudanças; `src/engine/worldRules.js` é o único ponto que efetiva alterações.

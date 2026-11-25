@@ -1,49 +1,44 @@
-# Firebase — integração preparada
+# Firebase — integração Android ativa
 
-O app continua funcionando em modo local/mock por padrão. A integração Firebase está desativada até que os arquivos nativos, dependências e serviços sejam configurados.
+O app inicia sempre com o Firebase injetado (Android configurado). Se as credenciais
+nativas não existirem, o login mostra o aviso e o app continua no modo local/mock.
 
 ## Estado atual do projeto
 
-- React Native CLI **0.88.1**
-- npm (`package-lock.json`)
-- Android `applicationId` exato: **`com.animeia`**
-- Android `namespace`: **`com.animeia`**
-- iOS bundle identifier atual: `org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)`
-- Não existe `android/app/google-services.json`
-- Não existe `ios/AnimeIA/GoogleService-Info.plist`
-- Não há dependências `@react-native-firebase/*` instaladas
-- O app começa em `modo: "mock"` em `src/ai/config.json`
+- React Native CLI **0.88.1** (New Architecture ativa), npm (`package-lock.json`).
+- Android `applicationId` e `namespace`: **`com.animeia`**.
+- `android/app/google-services.json` **presente** (ignorado pelo Git), projeto **`anime-ia-875a7`**, pacote `com.animeia`.
+- Plugin `com.google.gms.google-services` **4.5.0** aplicado no Gradle.
+- `@react-native-firebase/*` **27.1.1** instalado (app, auth, firestore, functions). Essa versão usa somente a API **modular**; o bootstrap em `src/firebase/index.js` já adapta para o formato que o app espera.
+- iOS: `GoogleService-Info.plist` **ausente** e bundle identifier ainda `org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)`. O iOS só deve ser buildado depois de criar o app no Console e adicionar o plist.
+- IA em `modo: "funcao"` (`src/ai/config.json`); sem Function/secret ela cai em mock/narrativa segura.
 
-## O que já está no repositório
+## O que está no repositório
 
-- `src/services/firebase.js`: adaptador injetável para auth, Firestore e Functions.
-- `src/services/authService.js`: login/criação de conta por e-mail e senha via Firebase injetado.
+- `src/firebase/index.js`: bootstrap importado em `index.js`; injeta auth, Firestore e Functions.
+- `src/services/firebase.js`: adaptador injetável; o resto do app não importa Firebase diretamente.
+- `src/services/authService.js`: login/criação de conta por e-mail e senha.
 - `src/services/firebaseSync.js`: espelho local→Firestore, fila offline, tombstones e epílogo pendente.
 - `firestore.rules`: acesso somente ao próprio `users/{uid}`; nega o restante.
-- `firebase.json`: aponta para as rules e para `functions/`.
+- `firebase.json` + `.firebaserc`: apontam para as rules, `functions/` e o projeto `anime-ia-875a7`.
 - `functions/index.js`: Cloud Function `gerarTurnoIA`, autenticada, com validação de payload, rate limit básico e chave via secret.
-- `src/firebase/firebase.local.example.js`: bootstrap de exemplo para injetar Firebase no app.
 
 ## Firebase Console — o que falta configurar
 
-1. Crie ou selecione um projeto no Firebase Console.
-2. Adicione um app Android com applicationId **`com.animeia`**.
-3. Baixe o `google-services.json` e coloque em:
-   - `android/app/google-services.json`
-4. Adicione um app iOS com o bundle identifier configurado no Xcode.
-5. Baixe o `GoogleService-Info.plist` e adicione ao projeto iOS em:
-   - `ios/AnimeIA/GoogleService-Info.plist`
-6. Em **Authentication**, habilite o provedor **E-mail/senha**.
-7. Crie o banco **Firestore**.
-8. Implante as rules deste repositório.
-9. Ative o Cloud Functions e faça o deploy de `gerarTurnoIA`.
-10. Cadastre o secret `IA_API_KEY` com a chave do provedor de IA. Ela nunca deve ir para o app.
+1. Projeto `anime-ia-875a7` ✅
+2. App Android com applicationId **`com.animeia`** ✅
+3. `google-services.json` em `android/app/` ✅
+4. Em **Authentication**, habilite o provedor **E-mail/senha**.
+5. Crie o banco **Firestore** (produção) na região desejada.
+6. Implante as rules: `firebase deploy --only firestore:rules`.
+7. Adicione um app **iOS** com o bundle identifier do Xcode e baixe o `GoogleService-Info.plist`.
+8. Ative o Cloud Functions e faça o deploy de `gerarTurnoIA`.
+9. Cadastre o secret `IA_API_KEY` com a chave do provedor de IA. Ela nunca deve ir para o app.
 
-Não criei `.firebaserc`, project ID, `google-services.json`, plist, secrets ou chaves fictícias.
+O `google-services.json` e o `GoogleService-Info.plist` não são versionados (`.gitignore`).
+Nenhuma chave de IA é criada, versionada ou embutida no app.
 
-## Dependências nativas
-
-Instale (compatível com React Native CLI; não use Expo):
+## Dependências nativas (já instaladas)
 
 ```bash
 npm install @react-native-firebase/app @react-native-firebase/auth @react-native-firebase/firestore @react-native-firebase/functions
@@ -51,38 +46,37 @@ npm install @react-native-firebase/app @react-native-firebase/auth @react-native
 
 Android:
 
-- adicione o plugin `com.google.gms.google-services` ao Gradle;
-- mantenha `google-services.json` em `android/app/`;
-- o `.gitignore` já protege esse arquivo.
+- classpath `com.google.gms:google-services:4.5.0` em `android/build.gradle`;
+- plugin aplicado em `android/app/build.gradle`;
+- `google-services.json` em `android/app/`;
+- `minSdkVersion` 24 (o RNFB 27 exige 23+);
+- rode `npx react-native run-android` para o Gradle processar o JSON. Se o `applicationId` não bater com o pacote do JSON, o build falha com `No matching client found for package name`.
 
-iOS:
+iOS (quando for configurar):
 
 ```bash
 cd ios
 bundle exec pod install
 ```
 
-- adicione `GoogleService-Info.plist` ao target no Xcode.
-
-Consulte a documentação da versão instalada de `@react-native-firebase` para os ajustes nativos exatos. Eles não foram ativados agora para não quebrar o build sem configuração.
+- crie o app iOS no Console com o mesmo bundle identifier do Xcode (recomendado trocar para `com.animeia`);
+- arraste `GoogleService-Info.plist` para o target **AnimeIA** no Xcode;
+- o RNFB 27 exige iOS 15+; sem o plist o app iOS encerra na inicialização.
 
 ## Ativar o Firebase no app
 
-1. Copie o bootstrap:
-
-```bash
-cp src/firebase/firebase.local.example.js src/firebase/firebase.local.js
-```
-
-2. No topo de `index.js`, importe:
+Nada a fazer: `index.js` já importa `./src/firebase` e o bootstrap roda uma vez.
 
 ```js
-import './src/firebase/firebase.local';
+// index.js
+import './src/firebase';
 ```
 
-3. Rode novamente o app.
+Para usar outra região nas Functions, ajuste `src/firebase/index.js`:
 
-O arquivo `src/firebase/firebase.local.js` está no `.gitignore`.
+```js
+functions: () => getFunctions(undefined, 'southamerica-east1'),
+```
 
 ## Ativar a Cloud Function de IA
 
@@ -90,10 +84,9 @@ No diretório do projeto:
 
 ```bash
 firebase login
-firebase use --add
 ```
 
-O `firebase use --add` cria o `.firebaserc` com o project ID escolhido. Não versione IDs/secrets sem revisar a política do projeto.
+O `.firebaserc` já aponta para `anime-ia-875a7`, então `firebase use --add` não é necessário.
 
 Instale as dependências da Function (pasta separada do app):
 
@@ -129,7 +122,7 @@ Deploy:
 firebase deploy --only firestore:rules,functions
 ```
 
-Depois, no app:
+Depois, confirme em `src/ai/config.json`:
 
 ```json
 {
@@ -139,11 +132,9 @@ Depois, no app:
 }
 ```
 
-em `src/ai/config.json`.
-
 ## Modo local/mock
 
-Sem Firebase configurado:
+Sem Firebase configurado (ou sem login):
 
 - o login mostra o aviso e o botão **Continuar no modo local**;
 - os saves continuam no AsyncStorage;

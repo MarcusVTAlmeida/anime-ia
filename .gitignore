@@ -72,7 +72,6 @@ src/ai/config.local.js
 # Firebase: credenciais/configuração local e secrets
 android/app/google-services.json
 ios/AnimeIA/GoogleService-Info.plist
-src/firebase/firebase.local.js
 functions/.env
 functions/.env.*
 .firebase/
