@@ -32,17 +32,26 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # Pacotes exigidos por android/build.gradle e pelo RN 0.88:
-      # compileSdk/buildTools 37, NDK 27.1.12297006 e CMake 3.30.5.
+      # Instala apenas as ferramentas exigidas por android/build.gradle:
+      #   compileSdk 37            -> platforms;android-37.0
+      #   buildToolsVersion 37.0.0 -> build-tools;37.0.0
+      #   ndkVersion 27.1.12297006 -> ndk;27.1.12297006
+      #     (obrigatório: a new architecture compila libappmodules.so via CMake)
+      #   CMake 3.22.1             -> versão padrão do AGP 9.2.1 usada no build do app
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platform-tools
-            platforms;android-37.0
-            build-tools;37.0.0
-            ndk;27.1.12297006
-            cmake;3.30.5
+          # Não instala nada aqui; os pacotes são instalados no passo seguinte.
+          packages: ''
+
+      - name: Instalar pacotes do Android SDK
+        run: |
+          # Cada pacote entre aspas vira um argumento separado do sdkmanager.
+          sdkmanager --install \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
+            "ndk;27.1.12297006" \
+            "cmake;3.22.1"
 
       - name: Configurar cache do Gradle
         uses: gradle/actions/setup-gradle@v4
