@@ -1,0 +1,75 @@
+name: Android Debug APK
+
+# Execução manual: aba "Actions" > "Android Debug APK" > "Run workflow"
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    name: Compilar APK debug
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependências JS
+        run: npm ci
+
+      - name: Configurar JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Pacotes exigidos por android/build.gradle e pelo RN 0.88:
+      # compileSdk/buildTools 37, NDK 27.1.12297006 e CMake 3.30.5.
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-37.0
+            build-tools;37.0.0
+            ndk;27.1.12297006
+            cmake;3.30.5
+
+      - name: Configurar cache do Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # O plugin com.google.gms.google-services exige android/app/google-services.json.
+      # O arquivo é ignorado pelo git, então é recriado em tempo de execução a partir
+      # de um secret do repositório. Nada é gravado no código-fonte.
+      - name: Restaurar google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "${GOOGLE_SERVICES_JSON}" ]; then
+            echo "::error::Secret GOOGLE_SERVICES_JSON ausente. Cadastre o conteúdo do android/app/google-services.json em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          printf '%s' "${GOOGLE_SERVICES_JSON}" > android/app/google-services.json
+
+      - name: Gerar APK debug
+        working-directory: android
+        env:
+          GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m'
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Publicar APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-ia-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
