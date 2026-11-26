@@ -10,8 +10,8 @@
  * (opencode, não opencode-go) e por isso não entra nesta lista.
  */
 const MODELOS_GRATUITOS = Object.freeze([
-  { id: 'hy4-flash-free', nome: 'Hy4 Flash Free' },
   { id: 'hungerg-free', nome: 'HungerG Free' },
+  { id: 'hy4-flash-free', nome: 'Hy4 Flash Free' },
   { id: 'beam-free', nome: 'Beam Free' },
   { id: 'iceman-contributor-free', nome: 'Iceman Contributor Free' },
 ]);

@@ -66,6 +66,9 @@ yarn-error.log
 # testing
 /coverage
 
+# Editor local history
+.history/
+
 # Chave local de IA (não versionar)
 src/ai/config.local.js
 

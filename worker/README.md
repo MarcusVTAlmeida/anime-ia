@@ -13,7 +13,8 @@ de chamar o OpenCode Go.
 - Limita o corpo a 128 KB e o prompt a 32.000 caracteres (ajustável com
   `MAX_PROMPT_CHARS`).
 - Chama `${OPENCODE_BASE_URL}/chat/completions`.
-- Usa `OPENCODE_MODEL` como modelo.
+- Tenta primeiro todos os modelos pagos do Go, na ordem de custo-benefício.
+- Se nenhum pago responder, tenta os gratuitos do melhor para o pior.
 - Devolve o JSON recebido do provedor.
 - Responde CORS básico para o app.
 
@@ -62,17 +63,55 @@ wrangler secret put OPENCODE_API_KEY --name anime-ia-ai-proxy
   validar o ID token via `accounts:lookup`.
 - `OPENCODE_API_KEY`: chave do provedor OpenCode Go.
 
-Opcionalmente, configure o modelo e a URL base:
+Opcionalmente, configure a URL base e o limite de prompt:
 
 ```bash
-wrangler secret put OPENCODE_MODEL --name anime-ia-ai-proxy
 wrangler secret put OPENCODE_BASE_URL --name anime-ia-ai-proxy
 wrangler secret put MAX_PROMPT_CHARS --name anime-ia-ai-proxy
 ```
 
-Valores padrão:
+A ordem é fixa no código. O Worker percorre a lista dentro de um orçamento
+total de 28 segundos, com 6 segundos reservados para os gratuitos.
 
-- `OPENCODE_MODEL`: `hy4-flash-free`
+### Ordem dos pagos
+
+1. `deepseek-v4.1-flash`
+2. `mimo-v2.6-flash`
+3. `glm-5.3-flash`
+4. `qwen3.8-flash`
+5. `gpt-6-luna`
+6. `claude-haiku-5-5`
+7. `minimax-m3.1-flash`
+8. `hy3`
+9. `minimax-m3`
+10. `glm-5.3`
+11. `qwen3.7-plus`
+12. `hy4`
+13. `gpt-5.6-luna`
+14. `mimo-v2.6-pro`
+15. `deepseek-v4-pro`
+16. `kimi-k2.7-code`
+17. `hy4-preview`
+18. `qwen3.8-max`
+19. `gemini-4-argon`
+20. `qwen4-max`
+21. `grok-4.7`
+22. `step-5-preview`
+23. `kimi-k3.1-pro`
+24. `kimi-k3`
+25. `longcat-2.5`
+26. `muse-spark-1.3-contributor`
+27. `muse-spark-1.2-contributor`
+
+### Ordem dos gratuitos
+
+1. `hungerg-free`
+2. `hy4-flash-free`
+3. `beam-free`
+4. `iceman-contributor-free`
+
+Outros valores:
+
 - `OPENCODE_BASE_URL`: `https://opencode.ai/inference/go/openai/v1`
 - `MAX_PROMPT_CHARS`: `32000`
 

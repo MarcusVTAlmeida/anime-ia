@@ -8,8 +8,8 @@ const {
 describe('fallback de modelos gratuitos', () => {
   test('lista todos os modelos gratuitos do OpenCode Go', () => {
     expect(idsGratuitos()).toEqual([
-      'hy4-flash-free',
       'hungerg-free',
+      'hy4-flash-free',
       'beam-free',
       'iceman-contributor-free',
     ]);
@@ -35,7 +35,7 @@ describe('fallback de modelos gratuitos', () => {
     const chamadas = [];
     const resultado = await executarComFallback(async modelo => {
       chamadas.push(modelo);
-      if (modelo === 'hy4-flash-free') {
+      if (modelo === 'hungerg-free') {
         const erro = new Error('limite');
         erro.status = 429;
         throw erro;
@@ -43,10 +43,10 @@ describe('fallback de modelos gratuitos', () => {
       return { content: 'resposta do fallback', modelo };
     });
 
-    expect(chamadas).toEqual(['hy4-flash-free', 'hungerg-free']);
+    expect(chamadas).toEqual(['hungerg-free', 'hy4-flash-free']);
     expect(resultado).toEqual({
       content: 'resposta do fallback',
-      modelo: 'hungerg-free',
+      modelo: 'hy4-flash-free',
     });
   });
 

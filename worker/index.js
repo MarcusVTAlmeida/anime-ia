@@ -18,9 +18,50 @@ const CORS_HEADERS = {
 const MAX_BODY_BYTES = 128 * 1024;
 const DEFAULT_MAX_PROMPT_CHARS = 32000;
 const MAX_MENSAGENS = 12;
-const TIMEOUT_MS = 45000;
+const TIMEOUT_POR_MODELO_MS = 6000;
+const TEMPO_TOTAL_MODELOS_MS = 28000;
+const TEMPO_RESERVADO_GRATUITOS_MS = 6000;
 const DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
-const DEFAULT_MODEL = 'hy4-flash-free';
+
+// Ordem dos pagos por custo-benefício para prompts longos e respostas curtas.
+// Os modelos com restrição regional/treinamento ficam no fim da fila paga.
+const MODELOS_PAGOS = [
+  'deepseek-v4.1-flash',
+  'mimo-v2.6-flash',
+  'glm-5.3-flash',
+  'qwen3.8-flash',
+  'gpt-6-luna',
+  'claude-haiku-5-5',
+  'minimax-m3.1-flash',
+  'hy3',
+  'minimax-m3',
+  'glm-5.3',
+  'qwen3.7-plus',
+  'hy4',
+  'gpt-5.6-luna',
+  'mimo-v2.6-pro',
+  'deepseek-v4-pro',
+  'kimi-k2.7-code',
+  'hy4-preview',
+  'qwen3.8-max',
+  'gemini-4-argon',
+  'qwen4-max',
+  'grok-4.7',
+  'step-5-preview',
+  'kimi-k3.1-pro',
+  'kimi-k3',
+  'longcat-2.5',
+  'muse-spark-1.3-contributor',
+  'muse-spark-1.2-contributor',
+];
+
+// Ordem dos gratuitos do melhor para o pior.
+const MODELOS_GRATUITOS = [
+  'hungerg-free',
+  'hy4-flash-free',
+  'beam-free',
+  'iceman-contributor-free',
+];
 
 function json(dados, status = 200) {
   return new Response(JSON.stringify(dados), {
@@ -117,7 +158,13 @@ async function validarIdToken(idToken, env) {
   return String(usuario.localId);
 }
 
-async function chamarProvedor(mensagens, env, uid) {
+async function chamarProvedor(
+  mensagens,
+  env,
+  uid,
+  modelo,
+  timeoutMs = TIMEOUT_POR_MODELO_MS,
+) {
   if (!env.OPENCODE_API_KEY) {
     throw new Error('OPENCODE_API_KEY ausente no Worker.');
   }
@@ -126,9 +173,8 @@ async function chamarProvedor(mensagens, env, uid) {
     /\/+$/,
     '',
   );
-  const modelo = String(env.OPENCODE_MODEL || DEFAULT_MODEL).trim();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), Math.max(1000, timeoutMs));
 
   try {
     const resposta = await fetch(`${baseUrl}/chat/completions`, {
@@ -162,10 +208,55 @@ async function chamarProvedor(mensagens, env, uid) {
     return {
       ok: true,
       dados: await resposta.json(),
+      modelo,
     };
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function chamarProvedorComFallback(mensagens, env, uid) {
+  const falhas = [];
+  const inicio = Date.now();
+  const grupos = [
+    { modelos: MODELOS_PAGOS, reserva: TEMPO_RESERVADO_GRATUITOS_MS },
+    { modelos: MODELOS_GRATUITOS, reserva: 0 },
+  ];
+
+  for (const grupo of grupos) {
+    for (const modelo of grupo.modelos) {
+      const restante =
+        TEMPO_TOTAL_MODELOS_MS - (Date.now() - inicio) - grupo.reserva;
+
+      if (restante < 1000) {
+        falhas.push({ modelo, status: 0, motivo: 'tempo total esgotado' });
+        break;
+      }
+
+      try {
+        const resultado = await chamarProvedor(
+          mensagens,
+          env,
+          uid,
+          modelo,
+          Math.min(TIMEOUT_POR_MODELO_MS, restante),
+        );
+
+        if (resultado.ok) {
+          return resultado;
+        }
+
+        falhas.push({ modelo, status: resultado.status || 0 });
+      } catch (falha) {
+        falhas.push({
+          modelo,
+          status: falha?.name === 'AbortError' ? 504 : 0,
+        });
+      }
+    }
+  }
+
+  return { ok: false, falhas };
 }
 
 export default {
@@ -229,15 +320,18 @@ export default {
 
     let resultado;
     try {
-      resultado = await chamarProvedor(mensagens, env, uid);
-    } catch (falha) {
-      if (falha?.name === 'AbortError') {
-        return erro('A IA demorou demais para responder.', 504);
-      }
+      resultado = await chamarProvedorComFallback(mensagens, env, uid);
+    } catch {
       return erro('Não foi possível falar com o provedor de IA.', 502);
     }
 
     if (!resultado.ok) {
+      if (
+        Array.isArray(resultado.falhas) &&
+        resultado.falhas.every(falha => falha.status === 504)
+      ) {
+        return erro('A IA demorou demais para responder.', 504);
+      }
       return erro('O provedor de IA recusou a chamada.', 502);
     }
 
