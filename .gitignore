@@ -84,6 +84,7 @@ worker/.wrangler/
 
 # Base completa da wiki (fora do bundle; gere com scripts/importWiki.js)
 knowledge-db/
+import-personagens.log
 
 # Yarn
 .yarn/*

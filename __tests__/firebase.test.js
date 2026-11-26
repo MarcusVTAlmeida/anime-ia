@@ -188,7 +188,18 @@ describe('sincronização Firestore com mock', () => {
       ],
       resumoDaHistoria: 'Resumo persistido.',
       objetivoAtual: 'Encontrar o tesouro.',
+      objetivoCentral: 'Descobrir a verdade do One Piece nesta campanha.',
       proximoPasso: 'Falar com Luffy.',
+      pistas: ['Uma marca de sal no cais.'],
+      segredos: [
+        {
+          id: 'one-piece-campanha',
+          titulo: 'O arquivo vivo',
+          conteudo: 'Uma interpretação original.',
+          revelado: false,
+          origem: 'campanha',
+        },
+      ],
       historicoAcoes: ['Partir de Foosha.'],
     });
 
@@ -197,7 +208,9 @@ describe('sincronização Firestore com mock', () => {
     ).toMatchObject({
       resumoDaHistoria: 'Resumo persistido.',
       objetivoAtual: 'Encontrar o tesouro.',
+      objetivoCentral: 'Descobrir a verdade do One Piece nesta campanha.',
       proximoPasso: 'Falar com Luffy.',
+      pistas: ['Uma marca de sal no cais.'],
       historicoAcoes: ['Partir de Foosha.'],
     });
   });

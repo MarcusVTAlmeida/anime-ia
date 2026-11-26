@@ -16,6 +16,7 @@ import {
   aplicarMudancas,
   atualizarCampanha,
   criarCampanha,
+  validarCampanha,
 } from '../engine/estado';
 import { validarMundo } from '../engine/worldRules';
 import { sugerirEventoProcedural } from '../engine/procedural';
@@ -45,6 +46,24 @@ const NARRATIVA_SEGURA =
 
 function diarioDoMundo(mundo) {
   return normalizarEventos(mundo?.eventos).slice(-MAX_DIARIO);
+}
+
+function npcsProceduraisDoMundo(mundo) {
+  return Object.entries(mundo?.personagens || {})
+    .filter(
+      ([, estado]) =>
+        estado?.procedural === true || estado?.origem === 'procedural',
+    )
+    .map(([id, estado]) => ({
+      id,
+      nome: estado.nome || id,
+      papel: estado.papel || 'personagem procedural',
+      essencia: estado.essencia || '',
+      procedural: true,
+      origem: 'procedural',
+      local: estado.local,
+      estado,
+    }));
 }
 
 function eventoPropostoPelaResposta(mundoAtual, resposta) {
@@ -167,6 +186,80 @@ function construirEpilogoLocal({ universo, personagem, mundo, causa }) {
   ].join('\n\n');
 }
 
+function prepararCampanhaPersistida(campanha, universo, personagem) {
+  const validada = validarCampanha(campanha, universo);
+
+  if (!validada.valido || !validada.campanha) {
+    return campanha;
+  }
+
+  const normalizada = { ...validada.campanha };
+
+  if (!normalizada.inicio) {
+    const localId = normalizada.localAtual;
+    const local =
+      universo.knowledge?.getIsland?.(localId) ||
+      (universo.locais || []).find(item => item.id === localId) ||
+      null;
+    const seed =
+      normalizada.seed || `compat-${normalizada.id || personagem.id}`;
+
+    normalizada.seed = seed;
+    normalizada.inicio = {
+      seed,
+      geradoEm: normalizada.criadoEm || '',
+      situacao: 'outro',
+      situacaoTitulo: 'Campanha existente',
+      contexto:
+        'Campanha iniciada antes do gerador de inícios variáveis; a abertura original foi preservada.',
+      pontoDaTimeline: null,
+      localId,
+      localNome: local?.nome || localId || '',
+      localOriginal: true,
+      vinculo: 'viajante',
+      vinculoTitulo: 'Vínculo já estabelecido',
+      motivoVinculo: '',
+      tripulacao: null,
+      tripulacaoCanonica: false,
+      npcs: [],
+      relacoes: [],
+      problemaInicial: '',
+      objetivoImediato: normalizada.objetivoAtual || '',
+      primeiroPasso: normalizada.proximoPasso || '',
+      divergencias: [
+        'Campanha migrada sem rerrolar o início; a abertura original foi preservada.',
+      ],
+      abertura: normalizada.narrativaAtual || '',
+      escolhas: normalizada.escolhasAtuais || [],
+      personagemId: personagem.id,
+    };
+  } else if (!normalizada.seed || !normalizada.inicio.seed) {
+    normalizada.seed =
+      normalizada.inicio.seed ||
+      normalizada.seed ||
+      `compat-${normalizada.id || personagem.id}`;
+    normalizada.inicio.seed = normalizada.seed;
+  }
+
+  if (!normalizada.objetivoCentral) {
+    normalizada.objetivoCentral = universo.config.objetivoCentral || '';
+  }
+
+  if (
+    !normalizada.segredos?.length &&
+    universo.knowledge?.criarSegredosIniciais
+  ) {
+    normalizada.segredos = universo.knowledge.criarSegredosIniciais({
+      personagemId: personagem.id,
+      seed: `${personagem.id}|${normalizada.criadoEm || ''}|${
+        universo.config.id
+      }`,
+    });
+  }
+
+  return normalizada;
+}
+
 function campanhaComEpilogo(campanha, texto, causa) {
   return {
     ...campanha,
@@ -266,7 +359,21 @@ export function GameProvider({ universoId, personagemId, children }) {
           return;
         }
 
-        let campanhaSalva = campanhaCarregada;
+        let campanhaSalva = campanhaCarregada
+          ? prepararCampanhaPersistida(
+              campanhaCarregada,
+              universo,
+              personagemSalvo,
+            )
+          : null;
+
+        if (
+          campanhaSalva &&
+          JSON.stringify(campanhaSalva) !== JSON.stringify(campanhaCarregada)
+        ) {
+          await salvarCampanha(campanhaSalva);
+        }
+
         if (!campanhaSalva) {
           campanhaSalva = criarCampanha({
             universo,
@@ -278,10 +385,23 @@ export function GameProvider({ universoId, personagemId, children }) {
         let mundoSalvo = mundoCarregado;
 
         if (!mundoSalvo && universo.knowledge?.criarEstadoInicial) {
+          const inicio = campanhaSalva.inicio || {};
+          const agoraInicio =
+            Date.parse(campanhaSalva.criadoEm || '') || Date.now();
+
           mundoSalvo = universo.knowledge.criarEstadoInicial(
-            undefined,
-            Date.now(),
+            inicio.pontoDaTimeline || undefined,
+            agoraInicio,
+            {
+              seed: inicio.seed || campanhaSalva.seed,
+              nivelDivergencia: inicio.nivelDivergencia,
+            },
           );
+
+          if (mundoSalvo && inicio.localId) {
+            mundoSalvo.jogador.localAtual = inicio.localId;
+          }
+
           if (mundoSalvo) {
             await salvarMundo(universoId, personagemId, mundoSalvo);
           }
@@ -382,6 +502,7 @@ export function GameProvider({ universoId, personagemId, children }) {
               acao,
               localAtual: campanha.localAtual,
               mundo: mundoAtual,
+              inicio: campanha.inicio,
               sugestaoProcedural,
             },
           });
@@ -390,7 +511,12 @@ export function GameProvider({ universoId, personagemId, children }) {
           acao,
           locaisValidos: (universo.locais || []).map(local => local.id),
           locais: universo.locais || [],
-          npcs: universo.npcs || [],
+          npcs: [
+            ...(universo.npcs || []),
+            ...npcsProceduraisDoMundo(mundoAtual),
+          ],
+          pistas: campanha.pistas || [],
+          segredos: campanha.segredos || [],
           sugestaoProcedural,
         };
 
@@ -486,6 +612,19 @@ export function GameProvider({ universoId, personagemId, children }) {
           historicoAcoes,
           totalTurnos: novaMemoria.totalTurnos,
         });
+        const pistas = [
+          ...(Array.isArray(campanha.pistas) ? campanha.pistas : []),
+          ...(resultadoMundo.alteracoes?.pistas || []),
+        ];
+        const segredoRevelado =
+          resultadoMundo.alteracoes?.segredoRevelado || null;
+        const segredos = (
+          Array.isArray(campanha.segredos) ? campanha.segredos : []
+        ).map(segredo =>
+          segredo.id === segredoRevelado
+            ? { ...segredo, revelado: true }
+            : segredo,
+        );
         const objetivoAtual =
           resultadoMundo.alteracoes?.objetivoAtual ||
           campanha.objetivoAtual ||
@@ -498,7 +637,8 @@ export function GameProvider({ universoId, personagemId, children }) {
         const localDoMundo = mundoFinal?.jogador?.localAtual;
         const localValidoNoUniverso =
           localDoMundo &&
-          (universo.locais || []).some(local => local.id === localDoMundo);
+          ((universo.locais || []).some(local => local.id === localDoMundo) ||
+            Boolean(universo.knowledge?.getIsland?.(localDoMundo)));
 
         const campanhaAtualizada = atualizarCampanha(
           campanha,
@@ -510,6 +650,8 @@ export function GameProvider({ universoId, personagemId, children }) {
             resumoDaHistoria,
             objetivoAtual,
             proximoPasso,
+            pistas,
+            segredos,
             historicoAcoes,
             ...(localValidoNoUniverso ? { localAtual: localDoMundo } : {}),
           },
@@ -583,6 +725,7 @@ export function GameProvider({ universoId, personagemId, children }) {
                 acao: 'epilogo',
                 localAtual: mundoFinal?.jogador?.localAtual,
                 mundo: mundoFinal,
+                inicio: campanha.inicio,
               },
             });
             textoEpilogo = respostaEpilogo.aviso

@@ -162,6 +162,19 @@ describe('prompt builder', () => {
     const campanha = criarCampanha({ universo, personagem: p });
     const mundo = criarEstadoInicial('romance-dawn', Date.now());
     mundo.jogador.localAtual = 'foosha-village';
+    mundo.personagens['marinheiro-generico'] = {
+      vivo: true,
+      local: 'foosha-village',
+      procedural: true,
+      origem: 'procedural',
+      nome: 'Marinheiro genérico',
+      papel: 'marinheiro',
+      essencia: 'Curioso e desconfiado; fala baixo e observa antes de agir.',
+      hostil: false,
+      hostilMotivo: null,
+      aliado: false,
+      memorias: [],
+    };
 
     const prompt = montarPrompt({
       universo,
@@ -184,6 +197,7 @@ describe('prompt builder', () => {
         resumoDaHistoria: 'Resumo persistido da aventura.',
         objetivoAtual: 'Encontrar o tesouro do porto.',
         proximoPasso: 'Perguntar a Luffy sobre o mar.',
+        pistas: ['Uma marca de sal no cais.'],
         historicoAcoes: ['Chegou ao porto.', 'Falou com um marinheiro.'],
       },
     });
@@ -193,11 +207,51 @@ describe('prompt builder', () => {
     expect(prompt).toContain('Encontrar o tesouro do porto.');
     expect(prompt).toContain('Perguntar a Luffy sobre o mar.');
     expect(prompt).toContain('Chegou ao porto.');
+    expect(prompt).toContain('INÍCIO OBRIGATÓRIO DESTA CAMPANHA');
+    expect(prompt).toContain(campanha.inicio.situacaoTitulo);
+    expect(prompt).toContain(campanha.inicio.problemaInicial);
+    expect(prompt).toContain(campanha.inicio.divergencias[0]);
+    expect(prompt).toContain('PISTAS DESCOBERTAS');
+    expect(prompt).toContain('Uma marca de sal no cais.');
+    expect(prompt).toContain('SEGREDOS INTERNOS DA CAMPANHA');
+    expect(prompt).toContain('OBJETIVO CENTRAL DA CAMPANHA');
+    expect(prompt).toContain('NPCS DISPONÍVEIS NESTE LOCAL');
+    expect(prompt).toContain('Marinheiro genérico');
+    expect(prompt).toContain('PROCEDURAL DA CAMPANHA');
     expect(prompt).toContain('Essência: Alegre, ingênuo e leal');
+    expect(prompt).toContain('Relações: Aliados:');
+    expect(prompt).toContain('Habilidades:');
+    expect(prompt).toContain('Confiabilidade: verificado');
+    expect(prompt).toContain('História canônica');
+    expect(prompt).toContain('não registrados na base');
+    expect(prompt).toContain('não detalhadas na base');
     expect(prompt).toContain(
       'Nunca repita cenas, locais ou eventos já ocorridos no diário',
     );
     expect(prompt).toContain('A divergência procedural muda os EVENTOS');
+  });
+
+  test('marca dados incertos sem apresentá-los como fato confirmado', () => {
+    const p = personagem();
+    const campanha = criarCampanha({ universo, personagem: p });
+    const mundo = criarEstadoInicial('romance-dawn', Date.now());
+    mundo.jogador.localAtual = 'foosha-village';
+    mundo.personagens['portgas-d-ace'].local = 'foosha-village';
+
+    const prompt = montarPrompt({
+      universo,
+      personagem: p,
+      memoria: campanha.memoria,
+      acao: 'Conversar com Ace.',
+      localAtual: 'foosha-village',
+      missoes: campanha.missoes,
+      mundo,
+      campanha,
+    });
+
+    expect(prompt).toContain('Portgas D. Ace');
+    expect(prompt).toContain('INCERTO — não trate como fato confirmado');
+    expect(prompt).toContain('verificar');
   });
 
   test('exige um universo configurado', () => {
@@ -247,6 +301,41 @@ describe('validação e resposta simulada da IA', () => {
     });
 
     expect(resposta.escolhas).toEqual(['Primeira', 'Segunda', 'Terceira']);
+  });
+
+  test('normaliza pistas e segredo revelado propostos pela IA', () => {
+    const resposta = validarRespostaIA({
+      narrativa: 'Uma pista aparece no cais.',
+      escolhas: ['Examinar.'],
+      mudancas: { vida: 0, itens: [] },
+      mundo: {
+        pistas: ['Uma marca de sal.', 'Uma marca de sal.', 'Um fio vermelho.'],
+        segredoRevelado: 'one-piece-campanha',
+        npcs: [
+          {
+            id: 'marinheiro-generico',
+            nome: 'Marinheiro genérico',
+            procedural: true,
+            papel: 'marinheiro',
+            essencia: 'Curioso e desconfiado.',
+          },
+        ],
+      },
+    });
+
+    expect(resposta.mundo.pistas).toEqual([
+      'Uma marca de sal.',
+      'Um fio vermelho.',
+    ]);
+    expect(resposta.mundo.segredoRevelado).toBe('one-piece-campanha');
+    expect(resposta.mundo.npcs[0]).toMatchObject({
+      id: 'marinheiro-generico',
+      nome: 'Marinheiro genérico',
+      procedural: true,
+      origem: 'procedural',
+      papel: 'marinheiro',
+      essencia: 'Curioso e desconfiado.',
+    });
   });
 
   test('gera turno simulado completo pelo ponto único de IA', async () => {

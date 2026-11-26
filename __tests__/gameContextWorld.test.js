@@ -221,6 +221,51 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     expect(campanhaSalva.resumoDaHistoria.length).toBeGreaterThan(0);
     expect(campanhaSalva.resumoDaHistoria.length).toBeLessThanOrEqual(800);
     expect(campanhaSalva.objetivoAtual).toBeTruthy();
+    expect(campanhaSalva.objetivoCentral).toBeTruthy();
+    expect(campanhaSalva.segredos).toHaveLength(1);
+    expect(campanhaSalva.segredos[0]).toMatchObject({
+      id: 'one-piece-campanha',
+      revelado: false,
+    });
+    expect(Array.isArray(campanhaSalva.pistas)).toBe(true);
+  });
+
+  test('reabrir a campanha mantém o início salvo sem resortear', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+
+    await renderizarSessao(personagem.id);
+
+    expect(ultimoContexto.campanha.inicio).toEqual(campanha.inicio);
+    expect(ultimoContexto.campanha.seed).toBe(campanha.seed);
+    expect(ultimoContexto.campanha.narrativaAtual).toBe(
+      campanha.narrativaAtual,
+    );
+  });
+
+  test('save antigo recebe objetivo central e segredo persistente ao reabrir', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    delete campanha.objetivoCentral;
+    delete campanha.segredos;
+    delete campanha.pistas;
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+
+    await renderizarSessao(personagem.id);
+
+    expect(ultimoContexto.campanha.objetivoCentral).toBeTruthy();
+    expect(ultimoContexto.campanha.segredos[0]).toMatchObject({
+      id: 'one-piece-campanha',
+      revelado: false,
+    });
+    expect(ultimoContexto.campanha.pistas).toEqual([]);
+
+    const salva = await carregarCampanha(personagem.id);
+    expect(salva.segredos[0].id).toBe('one-piece-campanha');
+    expect(salva.objetivoCentral).toBeTruthy();
   });
 
   test('falha remota após retry cai no mock com aviso e preserva o mundo', async () => {

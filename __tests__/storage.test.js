@@ -70,7 +70,18 @@ describe('gameStorage', () => {
       ],
       resumoDaHistoria: 'O jogador partiu de Foosha e seguiu para o mar.',
       objetivoAtual: 'Encontrar o próximo destino.',
+      objetivoCentral: 'Descobrir a verdade do One Piece nesta campanha.',
       proximoPasso: 'Falar com a capitã.',
+      pistas: ['Uma marca de sal no cais.'],
+      segredos: [
+        {
+          id: 'one-piece-campanha',
+          titulo: 'O arquivo vivo',
+          conteudo: 'Uma interpretação original.',
+          revelado: false,
+          origem: 'campanha',
+        },
+      ],
       historicoAcoes: ['Partir de Foosha.', 'Conversar com a capitã.'],
     });
 
@@ -78,8 +89,16 @@ describe('gameStorage', () => {
 
     expect(campanha.resumoDaHistoria).toContain('partiu de Foosha');
     expect(campanha.objetivoAtual).toBe('Encontrar o próximo destino.');
+    expect(campanha.objetivoCentral).toBe(
+      'Descobrir a verdade do One Piece nesta campanha.',
+    );
     expect(campanha.proximoPasso).toBe('Falar com a capitã.');
     expect(campanha.historicoAcoes).toHaveLength(2);
+    expect(campanha.pistas).toEqual(['Uma marca de sal no cais.']);
+    expect(campanha.segredos[0]).toMatchObject({
+      id: 'one-piece-campanha',
+      revelado: false,
+    });
     expect(campanha.diario[0]).toMatchObject({
       tipo: 'viagem',
       local: 'foosha-village',

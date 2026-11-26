@@ -3,6 +3,7 @@ import {
   ilhas,
   frutas,
   getNPCsNoLocal,
+  criarSegredosIniciais,
 } from '../src/universes/onepiece/knowledge';
 import { criarEstadoInicial } from '../src/universes/onepiece/knowledge/worldState';
 import locaisData from '../src/universes/onepiece/locais.json';
@@ -35,6 +36,22 @@ describe('base de conhecimento de One Piece', () => {
     const luffy = personagens.find(item => item.id === 'monkey-d-luffy');
     expect(luffy.essencia).toMatch(/Rei dos Piratas/);
     expect(luffy.essencia).toMatch(/nunca trai um amigo/i);
+  });
+
+  test('cria um segredo original e persistente para a campanha', () => {
+    const segredos = criarSegredosIniciais({
+      personagemId: 'per-teste',
+      seed: 'seed-teste',
+    });
+
+    expect(segredos).toHaveLength(1);
+    expect(segredos[0]).toMatchObject({
+      id: 'one-piece-campanha',
+      revelado: false,
+      origem: 'campanha',
+    });
+    expect(segredos[0].conteudo).toMatch(/original/i);
+    expect(segredos[0].conteudo).toMatch(/oficial/i);
   });
 
   test('não possui referências quebradas entre personagens, ilhas e frutas', () => {

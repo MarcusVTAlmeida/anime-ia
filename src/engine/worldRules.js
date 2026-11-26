@@ -31,6 +31,11 @@ export const MAX_CARACTERES_MEMORIA = 240;
 export const MAX_CARACTERES_RESUMO = 600;
 export const MAX_CARACTERES_EVENTO = 400;
 export const MAX_CARACTERES_OBJETIVO = 300;
+export const MAX_CARACTERES_PISTA = 240;
+export const MAX_PISTAS_POR_TURNO = 3;
+export const MAX_CARACTERES_NOME_PROCEDURAL = 80;
+export const MAX_CARACTERES_PAPEL_PROCEDURAL = 80;
+export const MAX_CARACTERES_ESSENCIA_PROCEDURAL = 300;
 export const MAX_EVENTOS = 100;
 export const MAX_NPC_POR_TURNO = 8;
 export const LIMITE_RECOMPENSA_POR_TURNO = 30000000;
@@ -100,6 +105,9 @@ function resolverPersonagem(valor, contexto = {}) {
     status: extra.status || 'vivo',
     local: extra.local || extra.localId || null,
     original: true,
+    procedural: extra.procedural === true || extra.origem === 'procedural',
+    papel: extra.papel || null,
+    essencia: extra.essencia || '',
   };
 }
 
@@ -318,6 +326,56 @@ function garantirPersonagem(novo, personagem) {
   return novo.personagens[personagem.id];
 }
 
+function garantirProcedural(novo, personagem, entrada = {}) {
+  const id = personagem.id;
+  const nome = texto(
+    entrada.nome || personagem.nome || id,
+    MAX_CARACTERES_NOME_PROCEDURAL,
+  );
+  const papel = texto(
+    entrada.papel || personagem.papel,
+    MAX_CARACTERES_PAPEL_PROCEDURAL,
+  );
+  const essencia = texto(
+    entrada.essencia || personagem.essencia,
+    MAX_CARACTERES_ESSENCIA_PROCEDURAL,
+  );
+
+  if (!novo.personagens[id]) {
+    novo.personagens[id] = {
+      vivo: true,
+      local: novo.jogador.localAtual || null,
+      hostil: false,
+      hostilMotivo: null,
+      aliado: false,
+      memorias: [],
+      procedural: true,
+      origem: 'procedural',
+      nome: nome || id,
+      papel: papel || 'personagem procedural',
+      essencia,
+    };
+  } else {
+    const estado = novo.personagens[id];
+    estado.procedural = true;
+    estado.origem = 'procedural';
+    if (nome) {
+      estado.nome = nome;
+    }
+    if (papel) {
+      estado.papel = papel;
+    }
+    if (essencia) {
+      estado.essencia = essencia;
+    }
+    if (!estado.local) {
+      estado.local = novo.jogador.localAtual || null;
+    }
+  }
+
+  return novo.personagens[id];
+}
+
 export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
   const avisos = [];
   const violacoesGraves = [];
@@ -329,6 +387,11 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
   const agora = contexto?.agora
     ? new Date(contexto.agora).toISOString()
     : new Date().toISOString();
+
+  if (Array.isArray(contexto?.npcs)) {
+    contexto = { ...contexto, npcs: [...contexto.npcs] };
+  }
+
   const personagensDoEvento = new Set();
   let houveMudancaDeVida = false;
   const alteracoes = {
@@ -339,6 +402,8 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     recompensa: 0,
     objetivoAtual: null,
     proximoPasso: null,
+    pistas: [],
+    segredoRevelado: null,
     evento: null,
   };
 
@@ -572,6 +637,54 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     }
   });
 
+  if (Object.prototype.hasOwnProperty.call(mudancasMundo, 'pistas')) {
+    if (Array.isArray(mudancasMundo.pistas)) {
+      const existentes = new Set(
+        (Array.isArray(contexto?.pistas) ? contexto.pistas : [])
+          .map(pista => texto(pista, MAX_CARACTERES_PISTA).toLowerCase())
+          .filter(Boolean),
+      );
+
+      mudancasMundo.pistas
+        .slice(0, MAX_PISTAS_POR_TURNO)
+        .forEach(pista => {
+          const limpa = texto(pista, MAX_CARACTERES_PISTA);
+          const chave = limpa.toLowerCase();
+
+          if (!limpa || existentes.has(chave)) {
+            if (limpa) {
+              avisos.push('Uma pista repetida foi ignorada.');
+            }
+            return;
+          }
+
+          existentes.add(chave);
+          alteracoes.pistas.push(limpa);
+        });
+    } else {
+      avisos.push('A lista de pistas recebida era inválida.');
+    }
+  }
+
+  if (
+    mudancasMundo.segredoRevelado !== undefined &&
+    mudancasMundo.segredoRevelado !== null
+  ) {
+    const id = texto(mudancasMundo.segredoRevelado, 80);
+    const segredo = (Array.isArray(contexto?.segredos)
+      ? contexto.segredos
+      : []
+    ).find(item => item?.id === id);
+
+    if (!segredo) {
+      avisos.push('O segredo informado não existe nesta campanha.');
+    } else if (segredo.revelado) {
+      avisos.push('O segredo informado já foi revelado.');
+    } else if (id) {
+      alteracoes.segredoRevelado = id;
+    }
+  }
+
   if (Array.isArray(mudancasMundo.npcs)) {
     const processados = new Set();
 
@@ -581,7 +694,46 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
         return;
       }
 
-      const personagem = resolverPersonagem(entrada.id, contexto);
+      const querProcedural =
+        entrada.procedural === true || entrada.origem === 'procedural';
+      let personagem = resolverPersonagem(entrada.id, contexto);
+
+      if (!personagem && entrada.nome) {
+        personagem = resolverPersonagem(entrada.nome, contexto);
+      }
+
+      if (!personagem && querProcedural) {
+        const nome = texto(
+          entrada.nome || entrada.id,
+          MAX_CARACTERES_NOME_PROCEDURAL,
+        );
+        const id = slug(entrada.id || nome);
+
+        if (!id || !nome) {
+          avisos.push('Um personagem procedural sem nome/id válido foi ignorado.');
+          return;
+        }
+
+        personagem = {
+          id,
+          nome,
+          status: 'vivo',
+          local: novo.jogador.localAtual || null,
+          original: true,
+          procedural: true,
+        };
+
+        if (Array.isArray(contexto.npcs)) {
+          contexto.npcs.push({
+            id,
+            nome,
+            procedural: true,
+            origem: 'procedural',
+            local: novo.jogador.localAtual || null,
+          });
+        }
+      }
+
       if (!personagem) {
         const id =
           typeof entrada.id === 'string' ? entrada.id.slice(0, 80) : '???';
@@ -598,7 +750,21 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
       }
       processados.add(personagem.id);
 
-      const estado = garantirPersonagem(novo, personagem);
+      const estadoExistente = novo.personagens[personagem.id];
+      const localDoNpc = estadoExistente
+        ? estadoExistente.local
+        : personagem.local;
+
+      if (localDoNpc && localDoNpc !== novo.jogador.localAtual) {
+        avisos.push(
+          `O NPC ${personagem.nome} não está na cena atual e foi ignorado.`,
+        );
+        return;
+      }
+
+      const estado = personagem.procedural
+        ? garantirProcedural(novo, personagem, entrada)
+        : garantirPersonagem(novo, personagem);
       const alterou = { id: personagem.id };
 
       if (typeof entrada.vivo === 'boolean' && entrada.vivo !== estado.vivo) {

@@ -10,7 +10,8 @@ de chamar o OpenCode Go.
 - Valida `Authorization: Bearer <idToken do Firebase>` em
   `accounts:lookup` usando `FIREBASE_API_KEY`.
 - Rejeita token ausente/inválido com `401`.
-- Limita o corpo a 64 KB e o prompt a 24.000 caracteres.
+- Limita o corpo a 128 KB e o prompt a 32.000 caracteres (ajustável com
+  `MAX_PROMPT_CHARS`).
 - Chama `${OPENCODE_BASE_URL}/chat/completions`.
 - Usa `OPENCODE_MODEL` como modelo.
 - Devolve o JSON recebido do provedor.
@@ -66,12 +67,14 @@ Opcionalmente, configure o modelo e a URL base:
 ```bash
 wrangler secret put OPENCODE_MODEL --name anime-ia-ai-proxy
 wrangler secret put OPENCODE_BASE_URL --name anime-ia-ai-proxy
+wrangler secret put MAX_PROMPT_CHARS --name anime-ia-ai-proxy
 ```
 
 Valores padrão:
 
 - `OPENCODE_MODEL`: `hy4-flash-free`
 - `OPENCODE_BASE_URL`: `https://opencode.ai/inference/go/openai/v1`
+- `MAX_PROMPT_CHARS`: `32000`
 
 ## Teste rápido
 

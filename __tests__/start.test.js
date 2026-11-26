@@ -1,0 +1,162 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  criarInicioCampanha,
+  getNPC,
+} from '../src/universes/onepiece/knowledge';
+import { getUniverso } from '../src/universes';
+import { criarCampanha, criarPersonagem } from '../src/engine/estado';
+import { carregarCampanha, salvarCampanha } from '../src/services/gameStorage';
+import { obterRespostaSimulada } from '../src/mocks';
+
+const universo = getUniverso('onepiece');
+const AGORA = Date.UTC(2026, 10, 26, 12, 0, 0);
+
+function personagem() {
+  return criarPersonagem(
+    {
+      nome: 'Rina Maré-Baixa',
+      estiloLutaId: 'passo-da-nevoa',
+      atributos: {
+        forca: 4,
+        agilidade: 6,
+        resistencia: 4,
+        percepcao: 6,
+        carisma: 5,
+      },
+    },
+    universo,
+  );
+}
+
+function inicios(quantidade = 40) {
+  const p = personagem();
+  return Array.from({ length: quantidade }, (_, indice) =>
+    criarInicioCampanha({
+      universo,
+      personagem: p,
+      seed: `seed-teste-${indice}`,
+      agora: AGORA,
+    }),
+  );
+}
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+
+describe('início procedural de campanha', () => {
+  test('a mesma seed reproduz exatamente o mesmo início', () => {
+    const p = personagem();
+    const primeiro = criarInicioCampanha({
+      universo,
+      personagem: p,
+      seed: 'seed-reproduzivel',
+      agora: AGORA,
+    });
+    const segundo = criarInicioCampanha({
+      universo,
+      personagem: p,
+      seed: 'seed-reproduzivel',
+      agora: AGORA,
+    });
+
+    expect(segundo).toEqual(primeiro);
+  });
+
+  test('seeds diferentes variam situação, vínculo e local', () => {
+    const lista = inicios(40);
+    const situacoes = new Set(lista.map(inicio => inicio.situacao));
+    const vinculos = new Set(lista.map(inicio => inicio.vinculo));
+    const locais = new Set(lista.map(inicio => inicio.localId));
+    const combinacoes = new Set(
+      lista.map(
+        inicio => `${inicio.situacao}|${inicio.vinculo}|${inicio.localId}`,
+      ),
+    );
+
+    expect(situacoes.size).toBeGreaterThanOrEqual(3);
+    expect(vinculos.size).toBeGreaterThanOrEqual(3);
+    expect(locais.size).toBeGreaterThanOrEqual(4);
+    expect(combinacoes.size).toBeGreaterThanOrEqual(8);
+  });
+
+  test('não força personagens canônicos e permite início sem NPC importante', () => {
+    const lista = inicios(40);
+    const comLuffy = lista.filter(inicio =>
+      inicio.npcs.some(npc => npc.id === 'monkey-d-luffy'),
+    );
+    const comMara = lista.filter(inicio =>
+      inicio.npcs.some(npc => npc.id === 'capita-mara'),
+    );
+
+    expect(lista.some(inicio => inicio.npcs.length === 0)).toBe(true);
+    expect(comLuffy.length).toBeLessThan(lista.length);
+    expect(comMara.length).toBeLessThan(lista.length);
+  });
+
+  test('preserva a essência dos personagens canônicos usados', () => {
+    const lista = inicios(40);
+    const canonicos = lista.flatMap(inicio =>
+      inicio.npcs.filter(npc => npc.origem === 'canonico'),
+    );
+
+    expect(canonicos.length).toBeGreaterThan(0);
+
+    for (const npc of canonicos) {
+      const base = getNPC(npc.id);
+      expect(base).toBeTruthy();
+      expect(npc.essencia).toBe(base.essencia);
+    }
+  });
+
+  test('persiste seed, divergências e início sem resortear ao reabrir', async () => {
+    const p = personagem();
+    const inicio = criarInicioCampanha({
+      universo,
+      personagem: p,
+      seed: 'seed-persistida',
+      agora: AGORA,
+    });
+    const campanha = criarCampanha({
+      universo,
+      personagem: p,
+      inicio,
+    });
+
+    expect(campanha.seed).toBe(inicio.seed);
+    expect(campanha.inicio.seed).toBe(inicio.seed);
+    expect(campanha.inicio.divergencias.length).toBeGreaterThan(0);
+
+    await salvarCampanha(campanha);
+    const salva = await carregarCampanha(p.id);
+
+    expect(salva.seed).toBe(campanha.seed);
+    expect(salva.inicio).toEqual(campanha.inicio);
+    expect(salva.narrativaAtual).toBe(campanha.narrativaAtual);
+  });
+
+  test('o mock usa o início salvo para variar a abertura', () => {
+    const p = personagem();
+    const lista = inicios(10);
+    const mundo = {
+      jogador: { localAtual: 'foosha-village' },
+      personagens: {},
+      frutas: {},
+      eventos: [],
+    };
+    const narrativas = lista.map(inicio =>
+      obterRespostaSimulada({
+        universo,
+        universoId: 'onepiece',
+        personagem: p,
+        memoria: { totalTurnos: 0, turnos: [], resumo: '' },
+        acao: 'Observar o horizonte.',
+        localAtual: inicio.localId,
+        mundo,
+        inicio,
+      }).narrativa,
+    );
+
+    expect(new Set(narrativas).size).toBeGreaterThan(1);
+  });
+});

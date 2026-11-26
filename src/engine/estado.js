@@ -5,6 +5,7 @@ import {
   calcularPontosDisponiveis,
 } from './regras';
 import { normalizarEventos } from './eventLog';
+import { gerarSeed } from './procedural';
 
 /**
  * Estado do personagem e da campanha.
@@ -19,6 +20,10 @@ export const MAX_HISTORICO_ACOES = 50;
 export const MAX_RESUMO_HISTORIA = 800;
 export const MAX_DIARIO = 50;
 export const MAX_OBJETIVO = 300;
+export const MAX_PISTAS = 30;
+export const MAX_CARACTERES_PISTA = 240;
+export const MAX_SEGREDOS = 10;
+export const MAX_CARACTERES_SEGREDO = 800;
 
 export class ErroValidacao extends Error {
   constructor(mensagem, detalhes = []) {
@@ -474,7 +479,189 @@ function normalizarDiario(diario) {
   return normalizarEventos(diario).slice(-MAX_DIARIO);
 }
 
-export function criarCampanha({ universo, personagem, agora = Date.now() }) {
+function normalizarPistas(pistas) {
+  if (!Array.isArray(pistas)) {
+    return [];
+  }
+
+  const vistos = new Set();
+
+  return pistas
+    .map(pista => limparTexto(pista, MAX_CARACTERES_PISTA))
+    .filter(pista => {
+      const chave = pista.toLowerCase();
+      if (!pista || vistos.has(chave)) {
+        return false;
+      }
+      vistos.add(chave);
+      return true;
+    })
+    .slice(-MAX_PISTAS);
+}
+
+function normalizarSegredos(segredos) {
+  if (!Array.isArray(segredos)) {
+    return [];
+  }
+
+  const vistos = new Set();
+
+  return segredos
+    .map(segredo => {
+      if (!segredo || typeof segredo !== 'object') {
+        return null;
+      }
+
+      const id = limparTexto(segredo.id, 80);
+      const titulo = limparTexto(segredo.titulo, 160);
+      const conteudo = limparTexto(
+        segredo.conteudo,
+        MAX_CARACTERES_SEGREDO,
+      );
+
+      if (!id || !titulo || !conteudo || vistos.has(id)) {
+        return null;
+      }
+
+      vistos.add(id);
+      return {
+        id,
+        titulo,
+        conteudo,
+        revelado: Boolean(segredo.revelado),
+        origem: limparTexto(segredo.origem, 40) || 'campanha',
+      };
+    })
+    .filter(Boolean)
+    .slice(0, MAX_SEGREDOS);
+}
+
+function normalizarListaTextos(valores, maximo = 10, maxChars = 400) {
+  if (!Array.isArray(valores)) {
+    return [];
+  }
+
+  return valores
+    .map(valor => limparTexto(valor, maxChars))
+    .filter(Boolean)
+    .slice(0, maximo);
+}
+
+function normalizarNpcsInicio(npcs) {
+  if (!Array.isArray(npcs)) {
+    return [];
+  }
+
+  const vistos = new Set();
+
+  return npcs
+    .map(npc => {
+      if (!npc || typeof npc !== 'object') {
+        return null;
+      }
+      const id = limparTexto(npc.id, 80);
+      const nome = limparTexto(npc.nome, 120);
+      if (!id || !nome || vistos.has(id)) {
+        return null;
+      }
+      vistos.add(id);
+      return {
+        id,
+        nome,
+        papel: limparTexto(npc.papel, 120) || null,
+        tripulacao: limparTexto(npc.tripulacao, 120) || null,
+        essencia: limparTexto(npc.essencia, 400),
+        origem: limparTexto(npc.origem, 40) || 'campanha',
+        relacao: limparTexto(npc.relacao, 400),
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 8);
+}
+
+function normalizarInicio(inicio) {
+  if (!inicio || typeof inicio !== 'object' || Array.isArray(inicio)) {
+    return null;
+  }
+
+  return {
+    seed: limparTexto(inicio.seed, 120),
+    geradoEm: limparTexto(inicio.geradoEm, 40),
+    situacao: limparTexto(inicio.situacao, 40),
+    situacaoTitulo: limparTexto(inicio.situacaoTitulo, 120),
+    contexto: limparTexto(inicio.contexto, 800),
+    pontoDaTimeline: limparTexto(inicio.pontoDaTimeline, 80) || null,
+    localId: limparTexto(inicio.localId, 80) || null,
+    localNome: limparTexto(inicio.localNome, 120),
+    localOriginal: Boolean(inicio.localOriginal),
+    vinculo: limparTexto(inicio.vinculo, 60),
+    vinculoTitulo: limparTexto(inicio.vinculoTitulo, 120),
+    motivoVinculo: limparTexto(inicio.motivoVinculo, 400),
+    tripulacao: limparTexto(inicio.tripulacao, 120) || null,
+    tripulacaoCanonica: Boolean(inicio.tripulacaoCanonica),
+    npcs: normalizarNpcsInicio(inicio.npcs),
+    relacoes: normalizarNpcsInicio(inicio.relacoes),
+    problemaInicial: limparTexto(inicio.problemaInicial, 400),
+    objetivoImediato: limparTexto(inicio.objetivoImediato, 300),
+    primeiroPasso: limparTexto(inicio.primeiroPasso, 300),
+    divergencias: normalizarListaTextos(inicio.divergencias, 10, 400),
+    abertura: limparTexto(inicio.abertura, 4000),
+    escolhas: Array.isArray(inicio.escolhas)
+      ? inicio.escolhas
+          .slice(0, 4)
+          .map(escolha => limparTexto(escolha, 160))
+          .filter(Boolean)
+      : [],
+    personagemId: limparTexto(inicio.personagemId, 80) || null,
+  };
+}
+
+function criarInicioPadrao({
+  cena,
+  localId,
+  personagem,
+  agora,
+  regras,
+}) {
+  const seed = gerarSeed(agora);
+  const abertura = limparTexto(
+    cena.narrativa || regras.config.textos?.boasVindas || '',
+    4000,
+  );
+
+  return {
+    seed,
+    geradoEm: new Date(agora).toISOString(),
+    situacao: 'outro',
+    situacaoTitulo: 'Abertura padrão',
+    contexto: 'Abertura definida pela configuração do universo.',
+    pontoDaTimeline: null,
+    localId,
+    localNome: localId || '',
+    localOriginal: true,
+    vinculo: 'viajante',
+    vinculoTitulo: 'Viajante independente',
+    motivoVinculo: '',
+    tripulacao: null,
+    tripulacaoCanonica: false,
+    npcs: [],
+    relacoes: [],
+    problemaInicial: '',
+    objetivoImediato: '',
+    primeiroPasso: '',
+    divergencias: [],
+    abertura,
+    escolhas: Array.isArray(cena.escolhas) ? cena.escolhas : [],
+    personagemId: personagem?.id || null,
+  };
+}
+
+export function criarCampanha({
+  universo,
+  personagem,
+  agora = Date.now(),
+  inicio: inicioForcado = null,
+}) {
   const regras = obterRegrasUniverso(universo);
   const agoraIso = new Date(agora).toISOString();
   const cena = regras.cena;
@@ -493,29 +680,87 @@ export function criarCampanha({ universo, personagem, agora = Date.now() }) {
       status: missao.status === 'concluida' ? 'concluida' : 'pendente',
     }))
     .filter(missao => missao.id && missao.titulo);
+  const inicio = inicioForcado
+    ? { ...inicioForcado }
+    : universo?.knowledge?.criarInicioCampanha
+      ? universo.knowledge.criarInicioCampanha({
+          universo,
+          personagem,
+          agora,
+        })
+      : criarInicioPadrao({
+          cena,
+          localId: localIdValido,
+          personagem,
+          agora,
+          regras,
+        });
+  const inicioNormalizado = normalizarInicio(inicio);
+  if (inicioNormalizado && !inicioNormalizado.seed) {
+    inicioNormalizado.seed = gerarSeed(agora);
+  }
+  const localDoInicio = inicioNormalizado?.localId;
+  const localValido =
+    localDoInicio &&
+    (regras.locais.some(local => local.id === localDoInicio) ||
+      Boolean(universo?.knowledge?.getIsland?.(localDoInicio)))
+      ? localDoInicio
+      : localIdValido;
+  const segredos = universo?.knowledge?.criarSegredosIniciais
+    ? universo.knowledge.criarSegredosIniciais({
+        personagemId: personagem.id,
+        seed:
+          inicioNormalizado?.seed ||
+          `${personagem.id}|${agoraIso}|${regras.config.id}`,
+      })
+    : [];
+  const objetivoPadrao =
+    inicioNormalizado?.objetivoImediato ||
+    missoes.find(missao => missao.status !== 'concluida')?.titulo ||
+    '';
+  const missoesIniciais = inicioNormalizado?.objetivoImediato
+    ? [
+        {
+          id: 'objetivo-inicial',
+          titulo: limparTexto(inicioNormalizado.objetivoImediato, 120),
+          descricao: limparTexto(inicioNormalizado.problemaInicial, 500),
+          recompensa: '',
+          status: 'pendente',
+        },
+      ]
+    : missoes;
+  const escolhasDoInicio = inicioNormalizado?.escolhas?.length
+    ? inicioNormalizado.escolhas
+    : Array.isArray(cena.escolhas)
+      ? cena.escolhas
+      : [];
 
   const campanha = {
     id: gerarId('cam'),
     universoId: regras.config.id,
     personagemId: personagem.id,
-    localAtual: localIdValido,
+    seed: inicioNormalizado?.seed || inicio?.seed || '',
+    inicio: inicioNormalizado,
+    localAtual: localValido,
     narrativaAtual: limparTexto(
-      cena.narrativa || regras.config.textos?.boasVindas,
+      inicioNormalizado?.abertura ||
+        cena.narrativa ||
+        regras.config.textos?.boasVindas,
       4000,
     ),
-    escolhasAtuais: Array.isArray(cena.escolhas)
-      ? cena.escolhas
-          .slice(0, 4)
-          .map(escolha => limparTexto(escolha, 160))
-          .filter(Boolean)
-      : [],
-    missoes,
+    escolhasAtuais: escolhasDoInicio
+      .slice(0, 4)
+      .map(escolha => limparTexto(escolha, 160))
+      .filter(Boolean),
+    missoes: missoesIniciais,
     memoria: criarMemoria(),
     diario: [],
     resumoDaHistoria: '',
-    objetivoAtual:
-      missoes.find(missao => missao.status !== 'concluida')?.titulo || '',
-    proximoPasso: '',
+    objetivoAtual: objetivoPadrao,
+    objetivoCentral: limparTexto(regras.config.objetivoCentral, MAX_OBJETIVO),
+    proximoPasso: inicioNormalizado?.primeiroPasso || '',
+    pistas: [],
+    segredos,
     historicoAcoes: [],
     criadoEm: agoraIso,
     atualizadoEm: agoraIso,
@@ -556,7 +801,13 @@ export function validarCampanha(campanha, universo) {
     erros.push('Campanha sem personagem vinculado.');
   }
 
-  const locaisValidos = new Set(regras.locais.map(local => local.id));
+  const locaisConhecimento =
+    universo?.knowledge?.getIlhas?.() ||
+    universo?.knowledge?.ilhas ||
+    [];
+  const locaisValidos = new Set(
+    [...regras.locais, ...locaisConhecimento].map(local => local.id),
+  );
   const localAtual = locaisValidos.has(campanha.localAtual)
     ? campanha.localAtual
     : null;
@@ -591,6 +842,11 @@ export function validarCampanha(campanha, universo) {
     campanha: {
       ...campanha,
       universoId: campanha.universoId || regras.config.id,
+      seed: limparTexto(
+        campanha.seed || campanha.inicio?.seed,
+        120,
+      ),
+      inicio: normalizarInicio(campanha.inicio),
       localAtual,
       narrativaAtual: limparTexto(campanha.narrativaAtual, 4000),
       escolhasAtuais: escolhas,
@@ -602,7 +858,13 @@ export function validarCampanha(campanha, universo) {
         MAX_RESUMO_HISTORIA,
       ),
       objetivoAtual: limparTexto(campanha.objetivoAtual, MAX_OBJETIVO),
+      objetivoCentral: limparTexto(
+        campanha.objetivoCentral,
+        MAX_OBJETIVO,
+      ),
       proximoPasso: limparTexto(campanha.proximoPasso, MAX_OBJETIVO),
+      pistas: normalizarPistas(campanha.pistas),
+      segredos: normalizarSegredos(campanha.segredos),
       historicoAcoes: normalizarHistoricoAcoes(campanha.historicoAcoes),
       criadoEm: campanha.criadoEm || new Date().toISOString(),
       atualizadoEm: campanha.atualizadoEm || new Date().toISOString(),
@@ -653,9 +915,9 @@ export function atualizarCampanha(
   }
 
   if (Object.prototype.hasOwnProperty.call(alteracoes, 'localAtual')) {
-    const localValido = regras.locais.some(
-      local => local.id === alteracoes.localAtual,
-    );
+    const localValido =
+      regras.locais.some(local => local.id === alteracoes.localAtual) ||
+      Boolean(universo?.knowledge?.getIsland?.(alteracoes.localAtual));
     if (localValido) {
       nova.localAtual = alteracoes.localAtual;
     } else {
@@ -706,6 +968,33 @@ export function atualizarCampanha(
       nova.proximoPasso = limparTexto(alteracoes.proximoPasso, MAX_OBJETIVO);
     } else {
       avisos.push('O próximo passo recebido era inválido.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'objetivoCentral')) {
+    if (typeof alteracoes.objetivoCentral === 'string') {
+      nova.objetivoCentral = limparTexto(
+        alteracoes.objetivoCentral,
+        MAX_OBJETIVO,
+      );
+    } else {
+      avisos.push('O objetivo central recebido era inválido.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'pistas')) {
+    if (Array.isArray(alteracoes.pistas)) {
+      nova.pistas = normalizarPistas(alteracoes.pistas);
+    } else {
+      avisos.push('As pistas recebidas eram inválidas.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'segredos')) {
+    if (Array.isArray(alteracoes.segredos)) {
+      nova.segredos = normalizarSegredos(alteracoes.segredos);
+    } else {
+      avisos.push('Os segredos recebidos eram inválidos.');
     }
   }
 

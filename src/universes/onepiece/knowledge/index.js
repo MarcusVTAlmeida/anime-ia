@@ -105,7 +105,7 @@ export function getNPCsNoLocal(localId, mundo) {
     return [];
   }
 
-  return personagens
+  const canonicos = personagens
     .filter(personagem => {
       const estado = mundo?.personagens?.[personagem.id];
       const vivo = estado ? estado.vivo !== false : personagem.status !== 'morto';
@@ -116,6 +116,29 @@ export function getNPCsNoLocal(localId, mundo) {
       ...personagem,
       estado: mundo?.personagens?.[personagem.id] || null,
     }));
+
+  const procedurais = Object.entries(mundo?.personagens || {})
+    .filter(([, estado]) => {
+      return (
+        estado &&
+        (estado.procedural === true || estado.origem === 'procedural') &&
+        estado.vivo !== false &&
+        estado.local === localId
+      );
+    })
+    .map(([id, estado]) => ({
+      id,
+      nome: estado.nome || id,
+      papel: estado.papel || 'personagem procedural',
+      essencia: estado.essencia || '',
+      procedural: true,
+      origem: 'procedural',
+      local: estado.local,
+      status: 'vivo',
+      estado,
+    }));
+
+  return [...canonicos, ...procedurais];
 }
 
 export function getNomeFruta(id) {
@@ -132,10 +155,13 @@ export const getHaki = getTipoDeHaki;
 
 export {
   criarEstadoInicial,
+  criarSegredosIniciais,
   clonarMundo,
   normalizarMundo,
   PONTO_PADRAO,
 } from './worldState';
+
+export { criarInicioCampanha } from './start';
 
 export default {
   versaoBase,

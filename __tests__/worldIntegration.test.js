@@ -13,6 +13,33 @@ import { getUniverso } from '../src/universes';
 
 const universo = getUniverso('onepiece');
 
+function inicioFixo(localId, localNome) {
+  return {
+    seed: `seed-teste-${localId}`,
+    geradoEm: '2026-11-26T12:00:00.000Z',
+    situacao: 'ilha',
+    situacaoTitulo: 'Numa ilha',
+    contexto: 'Romance Dawn — início fixo de teste.',
+    pontoDaTimeline: 'romance-dawn',
+    localId,
+    localNome,
+    localOriginal: localId === 'porto-brisa-cadente',
+    vinculo: 'viajante',
+    vinculoTitulo: 'Viajante independente',
+    motivoVinculo: '',
+    tripulacao: null,
+    tripulacaoCanonica: false,
+    npcs: [],
+    relacoes: [],
+    problemaInicial: 'Um problema de teste.',
+    objetivoImediato: 'Seguir em frente.',
+    primeiroPasso: '',
+    divergencias: ['Início fixo de teste.'],
+    abertura: 'Abertura de teste.',
+    escolhas: ['Observar.'],
+  };
+}
+
 function sessao() {
   const personagem = criarPersonagem(
     {
@@ -28,7 +55,11 @@ function sessao() {
     },
     universo,
   );
-  const campanha = criarCampanha({ universo, personagem });
+  const campanha = criarCampanha({
+    universo,
+    personagem,
+    inicio: inicioFixo('porto-brisa-cadente', 'Porto de Brisa Cadente'),
+  });
   const mundo = normalizarMundo(
     criarEstadoInicial(undefined, Date.now()),
   );
@@ -53,7 +84,11 @@ describe('integração do mundo com prompt e IA simulada', () => {
       },
       universo,
     );
-    const campanha = criarCampanha({ universo, personagem });
+    const campanha = criarCampanha({
+      universo,
+      personagem,
+      inicio: inicioFixo('foosha-village', 'Foosha Village'),
+    });
     const mundo = normalizarMundo(
       criarEstadoInicial('romance-dawn', Date.now()),
     );

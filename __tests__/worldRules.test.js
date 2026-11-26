@@ -1,6 +1,8 @@
 import {
   criarEstadoInicial,
   getNPC,
+  getNPCsNoLocal,
+  normalizarMundo,
 } from '../src/universes/onepiece/knowledge';
 import { validarMundo } from '../src/engine/worldRules';
 import { getUniverso } from '../src/universes';
@@ -235,6 +237,62 @@ describe('validarMundo — regras do cânone', () => {
     expect(descrever(resultado)).toMatch(/proximoPasso/i);
   });
 
+  test('valida pistas e revelação de segredo da campanha', () => {
+    const mundo = mundoInicial();
+    const segredos = [
+      {
+        id: 'one-piece-campanha',
+        titulo: 'O arquivo vivo',
+        conteudo: 'Uma interpretação original.',
+        revelado: false,
+        origem: 'campanha',
+      },
+    ];
+
+    const resultado = validarMundo(
+      mundo,
+      {
+        pistas: ['Uma marca de sal no cais.', 'Uma marca de sal no cais.'],
+        segredoRevelado: 'one-piece-campanha',
+      },
+      { agora: AGORA, acao: 'Examinar o cais.', pistas: [], segredos },
+    );
+
+    expect(resultado.alteracoes.pistas).toEqual([
+      'Uma marca de sal no cais.',
+    ]);
+    expect(resultado.alteracoes.segredoRevelado).toBe('one-piece-campanha');
+  });
+
+  test('ignora segredo desconhecido ou já revelado', () => {
+    const mundo = mundoInicial();
+    const segredos = [
+      {
+        id: 'one-piece-campanha',
+        titulo: 'O arquivo vivo',
+        conteudo: 'Uma interpretação original.',
+        revelado: true,
+        origem: 'campanha',
+      },
+    ];
+
+    const desconhecido = validarMundo(
+      mundo,
+      { segredoRevelado: 'segredo-inexistente' },
+      { agora: AGORA, acao: 'Observar.', pistas: [], segredos },
+    );
+    const jaRevelado = validarMundo(
+      mundo,
+      { segredoRevelado: 'one-piece-campanha' },
+      { agora: AGORA, acao: 'Observar.', pistas: [], segredos },
+    );
+
+    expect(desconhecido.alteracoes.segredoRevelado).toBeNull();
+    expect(descrever(desconhecido)).toMatch(/não existe nesta campanha/i);
+    expect(jaRevelado.alteracoes.segredoRevelado).toBeNull();
+    expect(descrever(jaRevelado)).toMatch(/já foi revelado/i);
+  });
+
   test('limita variação de recompensa por turno', () => {
     const mundo = mundoInicial();
     const resultado = validarMundo(
@@ -293,6 +351,88 @@ describe('validarMundo — regras do cânone', () => {
 
     expect(temViolacaoGrave(viagem)).toBe(false);
     expect(viagem.mundo.jogador.localAtual).toBe('mercado-naufragio');
+  });
+
+  test('cria NPC procedural apenas no estado da campanha e o lista no local', () => {
+    const mundo = mundoInicial();
+
+    const resultado = validarMundo(
+      mundo,
+      {
+        npcs: [
+          {
+            id: 'marinheiro-generico',
+            nome: 'Marinheiro genérico',
+            procedural: true,
+            papel: 'marinheiro',
+            essencia:
+              'Curioso e desconfiado; fala baixo e observa antes de agir. Nunca entrega um companheiro.',
+            memoria: 'O jogador perguntou sobre o cais.',
+          },
+        ],
+      },
+      { agora: AGORA, acao: 'Conversar com o marinheiro.', pistas: [] },
+    );
+
+    expect(temViolacaoGrave(resultado)).toBe(false);
+    expect(resultado.mundo.personagens['marinheiro-generico']).toMatchObject({
+      procedural: true,
+      origem: 'procedural',
+      nome: 'Marinheiro genérico',
+      papel: 'marinheiro',
+      local: 'foosha-village',
+      vivo: true,
+    });
+    expect(
+      resultado.mundo.personagens['marinheiro-generico'].memorias,
+    ).toContain('O jogador perguntou sobre o cais.');
+
+    const segundo = validarMundo(
+      resultado.mundo,
+      {
+        npcs: [
+          {
+            id: 'marinheiro-generico',
+            memoria: 'O jogador voltou a falar com ele.',
+          },
+        ],
+      },
+      {
+        agora: AGORA,
+        acao: 'Voltar a falar com o marinheiro.',
+        pistas: [],
+        npcs: [
+          {
+            id: 'marinheiro-generico',
+            nome: 'Marinheiro genérico',
+            papel: 'marinheiro',
+            essencia:
+              'Curioso e desconfiado; fala baixo e observa antes de agir. Nunca entrega um companheiro.',
+            procedural: true,
+            local: 'foosha-village',
+          },
+        ],
+      },
+    );
+
+    expect(segundo.mundo.personagens['marinheiro-generico']).toMatchObject({
+      nome: 'Marinheiro genérico',
+      papel: 'marinheiro',
+    });
+    expect(
+      segundo.mundo.personagens['marinheiro-generico'].essencia,
+    ).toContain('Nunca entrega um companheiro');
+
+    const normalizado = normalizarMundo(resultado.mundo);
+    const npcs = getNPCsNoLocal('foosha-village', normalizado).map(
+      npc => npc.id,
+    );
+
+    expect(npcs).toContain('marinheiro-generico');
+    expect(normalizado.personagens['marinheiro-generico']).toMatchObject({
+      procedural: true,
+      nome: 'Marinheiro genérico',
+    });
   });
 
   test('ação do jogador registra divergência com causa e ordem', () => {

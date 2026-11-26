@@ -107,9 +107,11 @@ describe('motor de regras e estado', () => {
 
     expect(campanha.personagemId).toBe(personagem.id);
     expect(campanha.narrativaAtual.length).toBeGreaterThan(50);
-    expect(campanha.missoes).toHaveLength(3);
+    expect(campanha.missoes.length).toBeGreaterThanOrEqual(1);
     expect(campanha.memoria.totalTurnos).toBe(0);
-    expect(campanha.localAtual).toBe('porto-brisa-cadente');
+    expect(campanha.localAtual).toBeTruthy();
+    expect(campanha.seed).toBeTruthy();
+    expect(campanha.inicio?.seed).toBe(campanha.seed);
   });
 
   test('atualiza campanha e ignora local inexistente', () => {

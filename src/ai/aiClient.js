@@ -49,6 +49,9 @@ const MAX_ITEM = 48;
 const MAX_MEMORIA_NPC = 240;
 const MAX_EVENTO = 300;
 const MAX_NPCS_RESPOSTA = 8;
+const MAX_NOME_PROCEDURAL = 80;
+const MAX_PAPEL_PROCEDURAL = 80;
+const MAX_ESSENCIA_PROCEDURAL = 300;
 
 let configuracaoRuntime = {};
 
@@ -146,17 +149,24 @@ export function normalizarMundoResposta(bruto) {
         if (!item || typeof item !== 'object') {
           return null;
         }
-        const id = textoLimpo(item.id, 80);
-        if (!id || vistos.has(id)) {
+
+        const procedurais =
+          item.procedural === true || item.origem === 'procedural';
+        const nome = textoLimpo(item.nome, MAX_NOME_PROCEDURAL);
+        const id =
+          textoLimpo(item.id, 80) || (procedurais ? nome : '');
+        const chave = id.toLowerCase();
+
+        if (!id || vistos.has(chave)) {
           return null;
         }
-        vistos.add(id);
+        vistos.add(chave);
 
         const npc = { id };
-        ['hostil', 'aliado', 'vivo'].forEach(chave => {
-          const valor = numeroBooleano(item[chave]);
+        ['hostil', 'aliado', 'vivo'].forEach(chaveNpc => {
+          const valor = numeroBooleano(item[chaveNpc]);
           if (valor !== undefined) {
-            npc[chave] = valor;
+            npc[chaveNpc] = valor;
           }
         });
         if (typeof item.memoria === 'string') {
@@ -169,6 +179,24 @@ export function normalizarMundoResposta(bruto) {
           const motivo = textoLimpo(item.hostilMotivo, MAX_MEMORIA_NPC);
           if (motivo) {
             npc.hostilMotivo = motivo;
+          }
+        }
+        if (procedurais) {
+          npc.procedural = true;
+          npc.origem = 'procedural';
+          if (nome) {
+            npc.nome = nome;
+          }
+          const papel = textoLimpo(item.papel, MAX_PAPEL_PROCEDURAL);
+          if (papel) {
+            npc.papel = papel;
+          }
+          const essencia = textoLimpo(
+            item.essencia,
+            MAX_ESSENCIA_PROCEDURAL,
+          );
+          if (essencia) {
+            npc.essencia = essencia;
           }
         }
         return npc;
@@ -217,6 +245,28 @@ export function normalizarMundoResposta(bruto) {
           : null;
     }
   });
+
+  if (Array.isArray(bruto.pistas)) {
+    const vistos = new Set();
+    mundo.pistas = bruto.pistas
+      .map(pista => textoLimpo(pista, 240))
+      .filter(pista => {
+        const chave = pista.toLowerCase();
+        if (!pista || vistos.has(chave)) {
+          return false;
+        }
+        vistos.add(chave);
+        return true;
+      })
+      .slice(0, 3);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(bruto, 'segredoRevelado')) {
+    mundo.segredoRevelado =
+      typeof bruto.segredoRevelado === 'string'
+        ? textoLimpo(bruto.segredoRevelado, 80) || null
+        : null;
+  }
 
   if (Object.prototype.hasOwnProperty.call(bruto, 'evento')) {
     const eventoBruto = bruto.evento;
@@ -348,6 +398,7 @@ function respostaSimulada(payload) {
     acao: contexto.acao || payload.acao,
     localAtual: contexto.localAtual,
     mundo: contexto.mundo,
+    inicio: contexto.inicio,
     sugestaoProcedural: contexto.sugestaoProcedural,
   });
 

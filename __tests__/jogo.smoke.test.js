@@ -61,5 +61,5 @@ test('abre a sessão de jogo com a campanha salva', async () => {
     .filter(valor => typeof valor === 'string' || typeof valor === 'number');
 
   expect(textos.join(' ')).toContain('Tomas Vento-Oco');
-  expect(textos.join(' ')).toContain('Foosha Village');
+  expect(textos.join(' ')).toContain(campanha.inicio.localNome);
 });

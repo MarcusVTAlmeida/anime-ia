@@ -82,9 +82,34 @@ function formatarAtitude(estado) {
   return 'neutro';
 }
 
-function formatarNpc(npc) {
+function nomeDoPersonagem(universo, id) {
+  if (!id) {
+    return '';
+  }
+
+  const canonico = universo?.knowledge?.getNPC?.(id);
+  const original = (universo?.npcs || []).find(npc => npc.id === id);
+  return canonico?.nome || original?.nome || id;
+}
+
+function formatarRelacoes(universo, ids) {
+  return [...new Set(Array.isArray(ids) ? ids : [])]
+    .map(id => nomeDoPersonagem(universo, id))
+    .filter(Boolean)
+    .slice(0, 6)
+    .join(', ');
+}
+
+function formatarNpc(npc, universo) {
   const estado = npc.estado || {};
-  const fruta = npc.fruta?.nome || npc.fruta || null;
+  const knowledge = universo?.knowledge;
+  const fruta =
+    (npc.frutaId && knowledge?.getFruta
+      ? knowledge.getFruta(npc.frutaId)
+      : null) ||
+    npc.fruta ||
+    null;
+  const frutaNome = typeof fruta === 'string' ? fruta : fruta?.nome || null;
   const haki = Array.isArray(npc.haki) && npc.haki.length
     ? npc.haki.join(', ')
     : 'nenhum registrado';
@@ -101,34 +126,91 @@ function formatarNpc(npc) {
     Array.isArray(npc.camposVerificar) ? npc.camposVerificar : [],
   );
   const marcaIncerto = chave => (camposIncerto.has(chave) ? ' (INCERTO)' : '');
+  const aliados = formatarRelacoes(universo, npc.aliados);
+  const inimigos = formatarRelacoes(universo, npc.inimigos);
+  const origem = npc.procedural
+    ? 'PROCEDURAL DA CAMPANHA'
+    : npc.original
+      ? 'ORIGINAL DA CAMPANHA'
+      : 'CÂNONE';
+  const confiabilidade = npc.procedural
+    ? 'personagem procedural; não é cânone'
+    : npc.original
+      ? 'conteúdo original; não é cânone'
+      : npc.verificar
+        ? `INCERTO — não trate como fato confirmado${
+            camposIncerto.size
+              ? ` (campos: ${[...camposIncerto].join(', ')})`
+              : ''
+          }`
+        : 'verificado';
+  const fonte = npc.procedural
+    ? 'criação procedural desta campanha'
+    : npc.original
+      ? 'criação desta campanha'
+      : `base local importada da wiki${
+          npc.revisaoWiki ? `, revisão ${npc.revisaoWiki}` : ''
+        }${npc.verificadoEm ? `, verificado em ${npc.verificadoEm}` : ''}`;
+  const objetivos =
+    npc.objetivos ||
+    npc.objetivo ||
+    'não registrados na base; não afirme um objetivo canônico específico';
+  const limitacoes =
+    npc.limitacoes ||
+    'não detalhadas na base; não invente limitações canônicas';
+  const localDoNpc = estado.local ?? npc.local;
+  const habilidades = [
+    frutaNome
+      ? `Fruta: ${frutaNome}${
+          fruta?.tipo && !fruta?.verificar ? ` (${fruta.tipo})` : ''
+        }${
+          fruta?.verificar
+            ? ' (registro incerto; não revele detalhes posteriores à timeline)'
+            : ''
+        }${fruta?.poder ? ` — ${fruta.poder}` : ''}`
+      : 'Fruta: nenhuma registrada',
+    `Haki (referência da base): ${haki}${marcaIncerto('haki')}`,
+  ].join(' | ');
 
   const linhas = [
-    `- ${npc.nome}${alcunha ? ` ("${alcunha}")` : ''} [id: ${npc.id}]`,
+    `- ${npc.nome}${alcunha ? ` ("${alcunha}")` : ''} [id: ${
+      npc.id
+    }] | Origem: ${origem}`,
     `  Papel: ${npc.papel || 'não registrado'}${
       npc.descricao ? ` | Aparência/resumo: ${npc.descricao}` : ''
     }`,
     `  Tripulação: ${npc.tripulacao || 'desconhecida'} | Status: ${
       estado.vivo === false ? 'morto' : 'vivo'
     } | Atitude: ${formatarAtitude(estado)}`,
-    `  Fruta: ${fruta || 'nenhuma registrada'}${marcaIncerto(
-      'fruta',
-    )} | Haki: ${haki}${marcaIncerto('haki')}`,
-    `  Personalidade: ${npc.personalidade || 'não registrada (não afirme em detalhes)'}${marcaIncerto(
-      'personalidade',
-    )}`,
+    `  Confiabilidade: ${confiabilidade} | Fonte: ${fonte}`,
+    `  Personalidade: ${
+      npc.personalidade || 'não registrada (não afirme em detalhes)'
+    }${marcaIncerto('personalidade')}`,
     `  Essência: ${
       npc.essencia || 'não registrada (siga apenas a personalidade acima)'
-    }${npc.verificar ? ' (VERIFICAR)' : ''}`,
-    `  Local: ${npc.local || 'desconhecido'}${marcaIncerto('local')}${
-      npc.verificar
-        ? ` | Dados incertos: ${(npc.camposVerificar || []).join(', ')}`
-        : ''
-    }`,
+    }${marcaIncerto('essencia')}`,
+    `  Objetivos: ${objetivos}`,
+    `  Relações: Aliados: ${
+      aliados || 'nenhum registrado'
+    } | Inimigos: ${inimigos || 'nenhum registrado'}`,
+    `  Habilidades: ${habilidades}`,
+    `  Limitações: ${limitacoes}`,
+    `  Local: ${localDoNpc || 'desconhecido'}${marcaIncerto('local')}`,
   ];
 
-  if (npc.original) {
+  if (!npc.procedural && !npc.original && npc.historia?.biografia) {
     linhas.push(
-      '  Origem: conteúdo original desta campanha; não apresente como fato do cânone.',
+      `  História canônica (trecho da base; pode conter informação posterior ao ponto atual): ${npc.historia.biografia}`,
+    );
+  }
+
+  if (npc.procedural) {
+    linhas.push(
+      '  Origem narrativa: personagem procedural desta campanha; não apresente como fato do cânone.',
+    );
+  } else if (npc.original) {
+    linhas.push(
+      '  Origem narrativa: conteúdo original desta campanha; não apresente como fato do cânone.',
     );
   }
 
@@ -262,6 +344,77 @@ function formatarHistoricoAcoes(historico) {
     : 'Nenhuma ação anterior registrada.';
 }
 
+function formatarPistas(pistas) {
+  const lista = (Array.isArray(pistas) ? pistas : [])
+    .map(pista => (typeof pista === 'string' ? pista.trim() : ''))
+    .filter(Boolean)
+    .slice(-15);
+
+  return lista.length
+    ? lista.map((pista, indice) => `- ${indice + 1}. ${pista}`).join('\n')
+    : 'Nenhuma pista descoberta ainda.';
+}
+
+function formatarSegredos(segredos) {
+  const lista = (Array.isArray(segredos) ? segredos : [])
+    .filter(segredo => segredo && segredo.id && segredo.conteudo)
+    .slice(0, 6);
+
+  if (!lista.length) {
+    return 'Nenhum segredo interno registrado nesta campanha.';
+  }
+
+  return lista
+    .map(
+      segredo =>
+        `- [${segredo.id}] ${segredo.revelado ? 'REVELADO' : 'NÃO REVELADO'} — ${
+          segredo.titulo
+        }: ${segredo.conteudo}`,
+    )
+    .join('\n');
+}
+
+function formatarInicio(inicio) {
+  if (!inicio || typeof inicio !== 'object') {
+    return '';
+  }
+
+  const npcs = (Array.isArray(inicio.npcs) ? inicio.npcs : [])
+    .map(npc =>
+      `${npc.nome}${npc.relacao ? ` — ${npc.relacao}` : ''}`,
+    )
+    .filter(Boolean)
+    .join('; ') || 'nenhum NPC importante definido';
+  const relacoes = (Array.isArray(inicio.relacoes) ? inicio.relacoes : [])
+    .map(relacao => `${relacao.nome}: ${relacao.relacao}`)
+    .filter(Boolean)
+    .join(' | ');
+  const divergencias = (Array.isArray(inicio.divergencias)
+    ? inicio.divergencias
+    : []
+  )
+    .slice(0, 6)
+    .map(divergencia => `- ${divergencia}`)
+    .join('\n');
+  const abertura = String(inicio.abertura || '').trim().slice(0, 1200);
+
+  return `INÍCIO OBRIGATÓRIO DESTA CAMPANHA (não substitua, não reinicie, não mude local/vínculo/época sem causa):
+- Situação: ${inicio.situacaoTitulo || inicio.situacao || 'não definida'}
+- Contexto temporal: ${inicio.contexto || 'não definido'}
+- Local: ${inicio.localNome || inicio.localId || 'não definido'}
+- Vínculo do protagonista: ${inicio.vinculoTitulo || inicio.vinculo || 'não definido'}
+- Motivo do vínculo: ${inicio.motivoVinculo || 'não detalhado'}
+- Tripulação: ${inicio.tripulacao || 'nenhuma tripulação definida'}
+- NPCs confirmados: ${npcs}
+- Relações prévias: ${relacoes || 'nenhuma relação detalhada'}
+- Objetivo imediato: ${inicio.objetivoImediato || 'não definido'}
+- Problema inicial: ${inicio.problemaInicial || 'não definido'}
+- Primeiro passo: ${inicio.primeiroPasso || 'não definido'}
+- Divergências registradas:
+${divergencias || '- nenhuma divergência adicional'}
+- Abertura já registrada: ${abertura || 'não registrada'}`;
+}
+
 function formatarRelacoesConhecidas({ universo, mundo }) {
   const knowledge = universo?.knowledge;
   if (!knowledge || !mundo) {
@@ -290,7 +443,7 @@ function formatarRelacoesConhecidas({ universo, mundo }) {
 
     const canonico = knowledge.getNPC ? knowledge.getNPC(id) : null;
     const original = (universo.npcs || []).find(npc => npc.id === id);
-    const nome = canonico?.nome || original?.nome || id;
+    const nome = canonico?.nome || original?.nome || estado.nome || id;
     const relacao = estado.hostil
       ? `hostil${estado.hostilMotivo ? `: ${estado.hostilMotivo}` : ''}`
       : estado.aliado
@@ -376,6 +529,17 @@ function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
     });
 
   const relacoesConhecidas = formatarRelacoesConhecidas({ universo, mundo });
+  const detalhesDoLocal = [
+    local?.localizacao ? `Localização: ${local.localizacao}` : '',
+    local?.perigo ? `Perigo: ${local.perigo}` : '',
+    local?.verificar
+      ? 'Registro INCERTO: não afirme detalhes como fato'
+      : 'Registro verificado',
+    local?.revisaoWiki ? `revisão ${local.revisaoWiki}` : '',
+    local?.verificadoEm ? `verificado em ${local.verificadoEm}` : '',
+  ]
+    .filter(Boolean)
+    .join(' | ');
 
   const linhas = [
     `ESTADO DO MUNDO (canônico, base ${mundo.versaoBase || knowledge.versaoBase || '?'}):`,
@@ -390,19 +554,23 @@ function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
       !local && localUniverso
         ? ' [local original da campanha, não cânone]'
         : ''
-    }${local?.verificar ? ' — registro INCERTO: não afirme detalhes como fato' : ''}`,
+    }${detalhesDoLocal ? `\n  ${detalhesDoLocal}` : ''}`,
     `PODERES DO JOGADOR:
 - Fruta: ${fruta?.nome || 'nenhuma'}${
-      fruta?.verificar ? ' (registro incerto, evite detalhes)' : ''
+      fruta?.tipo && !fruta?.verificar ? ` (${fruta.tipo})` : ''
+    }${
+      fruta?.verificar
+        ? ' (registro incerto; não revele detalhes posteriores à timeline)'
+        : ''
     }${fruta?.poder ? ` — ${fruta.poder}` : ''}
 - Haki: ${formatarHaki(jogador.haki, knowledge)}
 - Recompensa: ${formatarNumero(jogador.recompensa)} Berries
 - Limites: uma única fruta; Haki sobe no máximo um nível por turno; recompensa varia no máximo 30.000.000 por turno.`,
     formatarBlocoProcedural(mundo, sugestaoProcedural),
-    `NPCS PRESENTES NESTA ILHA:\n${
+    `NPCS DISPONÍVEIS NESTE LOCAL (CANDIDATOS; escolha somente quem realmente aparece nesta cena):\n${
       npcs.length
-        ? npcs.map(formatarNpc).join('\n')
-        : 'Nenhum NPC canônico registrado neste local.'
+        ? npcs.map(npc => formatarNpc(npc, universo)).join('\n')
+        : 'Nenhum NPC disponível na base local neste local.'
     }`,
     `NPCS CONHECIDOS E RELAÇÕES:\n${
       relacoesConhecidas || 'Nenhuma relação ou memória registrada ainda.'
@@ -476,8 +644,12 @@ export function montarPrompt({
     : mundo?.eventos || [];
   const resumoDaHistoria =
     campanha?.resumoDaHistoria || contexto.resumo || '';
+  const inicio = campanha?.inicio || null;
   const objetivoAtual = campanha?.objetivoAtual || '';
+  const objetivoCentral = campanha?.objetivoCentral || '';
   const proximoPasso = campanha?.proximoPasso || '';
+  const pistas = campanha?.pistas || [];
+  const segredos = campanha?.segredos || [];
   const historicoAcoes = campanha?.historicoAcoes || [];
 
   const linhas = [
@@ -498,6 +670,21 @@ export function montarPrompt({
           .join('\n')}`
       : '',
     'REGRA DE ESSÊNCIA: A divergência procedural muda os EVENTOS, nunca a personalidade, os sonhos e os valores dos personagens. Eles reagem de acordo com sua essência.',
+    `REGRAS DE CANONICIDADE E CONFIANÇA:
+- A base local e o estado validado são a autoridade. Não invente fatos canônicos para preencher lacunas.
+- Campos marcados "verificar" ou "INCERTO" não são fatos confirmados: narre com cautela e não os apresente como verdade.
+- NPCs não são oniscientes. Eles só sabem o que está nas memórias, no contexto da cena e no que poderiam presenciar.
+- Conteúdo original ou procedural desta campanha não é cânone e deve ser identificado como criação da aventura.
+- Respeite o ponto da timeline: não revele transformações, mortes, títulos ou fatos posteriores ao momento atual da campanha.
+- A lista de NPCs disponíveis são candidatos; não faça todos aparecerem. Escolha 1-3 relevantes ou crie um procedural.
+- Não force um personagem canônico a aparecer sem motivo narrativo.
+- Para um personagem que não está na base local, crie um procedural com procedural: true, id curto, nome, papel e essência. Ele pertence apenas à campanha, não ao cânone.`,
+    `REGRAS DE AVANÇO E MISTÉRIO:
+- Toda resposta deve produzir avanço perceptível: consequência, informação, decisão, encontro, conflito, pista ou mudança significativa.
+- Use pistas graduais e não revele segredos internos diretamente. Não contradiga pistas ou segredos já persistidos.
+- Respeite objetivos pessoais do jogador; não o obrigue a perseguir o objetivo canônico de outro personagem.
+- O INÍCIO OBRIGATÓRIO desta campanha já aconteceu. Não o substitua, não recomece a história e não troque local, vínculo, tripulação ou época sem causa narrativa.
+- Não encerre a campanha sem clímax, consequências e epílogo.`,
     `UNIVERSO: ${config.nome} — ${config.subtitulo || ''}\n${
       config.descricao || ''
     }`,
@@ -506,6 +693,7 @@ export function montarPrompt({
       : `LOCAL ATUAL: ${local?.nome || 'Local desconhecido'}${
           local ? ` — ${local.descricao}` : ''
         }`,
+    formatarInicio(inicio),
     `FICHA DO JOGADOR:\nNome: ${personagem.nome}\nEstilo: ${formatarEstilo(
       personagem,
       universo,
@@ -544,19 +732,26 @@ export function montarPrompt({
       diario,
     )}`,
     `ÚLTIMAS AÇÕES DO JOGADOR:\n${formatarHistoricoAcoes(historicoAcoes)}`,
-    `OBJETIVO ATUAL: ${
+    `OBJETIVO CENTRAL DA CAMPANHA: ${
+      objetivoCentral || 'Não definido; trate o destino final como mistério.'
+    }`,
+    `OBJETIVO ATUAL (pessoal/imediato): ${
       objetivoAtual || 'Seguir a aventura e descobrir o próximo passo.'
     }`,
     `PRÓXIMO PASSO: ${
       proximoPasso || 'Não definido ainda; proponha uma consequência concreta.'
     }`,
+    `PISTAS DESCOBERTAS NA CAMPANHA:\n${formatarPistas(pistas)}`,
+    `SEGREDOS INTERNOS DA CAMPANHA (não revele diretamente; use para gerar pistas):\n${formatarSegredos(
+      segredos,
+    )}`,
     `ÚLTIMOS TURNOS:\n${formatarTurnos(contexto.turnos)}`,
     `AÇÃO DO JOGADOR NESTE TURNO:\n${String(acao || '')
       .trim()
       .slice(0, 300)}`,
     `REGRAS DE RESPOSTA:
 - Responda APENAS um objeto JSON válido, sem markdown e sem texto fora do JSON.
-- Formato exato: {"narrativa": string, "escolhas": string[], "mudancas": {"vida": number, "itens": string[]}, "mundo": {"localAtual": string|null, "npcs": [{"id": string, "hostil": boolean, "hostilMotivo": string, "aliado": boolean, "vivo": boolean, "memoria": string}], "frutaComida": string|null, "haki": {"observacao": number|string, "armamento": number|string, "rei": number|string}, "recompensa": number|null, "objetivoAtual": string|null, "proximoPasso": string|null, "evento": string|null, "eventoTipo": string|null, "eventoCausaId": string|null, "eventoOrigem": string|null, "eventoPersonagens": string[], "eventoId": string|null}}
+- Formato exato: {"narrativa": string, "escolhas": string[], "mudancas": {"vida": number, "itens": string[]}, "mundo": {"localAtual": string|null, "npcs": [{"id": string, "nome": string|null, "procedural": boolean|null, "papel": string|null, "essencia": string|null, "hostil": boolean, "hostilMotivo": string, "aliado": boolean, "vivo": boolean, "memoria": string}], "frutaComida": string|null, "haki": {"observacao": number|string, "armamento": number|string, "rei": number|string}, "recompensa": number|null, "objetivoAtual": string|null, "proximoPasso": string|null, "pistas": string[], "segredoRevelado": string|null, "evento": string|null, "eventoTipo": string|null, "eventoCausaId": string|null, "eventoOrigem": string|null, "eventoPersonagens": string[], "eventoId": string|null}}
 - "narrativa": no máximo 1200 caracteres, em segunda pessoa.
 - "escolhas": de 1 a 3 opções curtas, distintas e coerentes com a cena. Não defina classe, fruta, haki ou poder do personagem nas escolhas.
 - "mudancas.vida": inteiro entre -${limiteVida} e ${limiteVida}. Use 0 quando não houver dano ou cura real.
@@ -564,12 +759,14 @@ export function montarPrompt({
 - Nunca altere atributos, inventário máximo ou vida máxima.
 - Não declare a morte do jogador na narrativa. Derrotas comuns devem gerar ferimento, captura, fuga ou perda; a morte só é confirmada pelo estado validado de vida.
 - "mundo.localAtual": use apenas um id de ilha existente no contexto; null se não houve viagem.
-- "mundo.npcs": inclua apenas NPCs presentes na cena e use o "id" exato do contexto. "memoria" resume em uma linha o que o NPC viu/fará; só é aceita se ele estiver presente.
+- "mundo.npcs": inclua apenas NPCs que realmente aparecem ou agem na cena. Para um NPC canônico, use o "id" exato da lista de candidatos. Para um figurante novo, use "procedural": true, "id" curto, "nome", "papel" e "essencia"; ele será salvo apenas no estado da campanha. "memoria" resume em uma linha o que o NPC viu/fará; só é aceita se ele estiver presente.
 - "mundo.frutaComida": apenas se o jogador realmente comeu uma fruta disponível e ainda não tinha fruta; caso contrário null.
 - "mundo.haki": no máximo um passo de evolução por tipo neste turno; use null/omita os tipos sem mudança.
 - "mundo.recompensa": valor absoluto novo, variando no máximo 30.000.000; null se não mudou.
 - "mundo.objetivoAtual": objetivo imediato e concreto do jogador após este turno; curto, ou null se não mudou.
 - "mundo.proximoPasso": uma pista ou ação concreta que abre o próximo passo; curto, ou null se não mudou.
+- "mundo.pistas": novas pistas concretas realmente descobertas neste turno, no máximo 3; [] se nenhuma. Não repita pistas já listadas.
+- "mundo.segredoRevelado": id exato de um segredo interno somente se o turno o revelar claramente; caso contrário null. Não revele segredos sem preparação dramática.
 - "mundo.evento": uma linha curta e factual com o fato relevante do turno. Obrigatório quando mudar hostil/aliado/vivo ou quando uma consequência importante ocorrer.
 - "mundo.eventoTipo": combate, social, investigacao, viagem, fruta, morte, ambiente, oportunidade, encontro, conflito, consequencia ou outro.
 - "mundo.eventoCausaId": id de um evento anterior ou da sugestão procedural usada; null quando a causa é a própria ação do jogador.

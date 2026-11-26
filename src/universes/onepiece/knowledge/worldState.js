@@ -193,6 +193,59 @@ export function clonarMundo(mundo) {
   };
 }
 
+const INTERPRETACOES_DO_ONE_PIECE = [
+  {
+    titulo: 'O arquivo vivo do Século Perdido',
+    conteudo:
+      'Nesta campanha, o One Piece é um arquivo vivo do Século Perdido: um conjunto de memórias que pode reescrever a história do mundo. Não é uma verdade oficial da obra; é a interpretação original e persistente desta aventura.',
+  },
+  {
+    titulo: 'A promessa de Joy Boy',
+    conteudo:
+      'Nesta campanha, o One Piece é a promessa deixada por Joy Boy de que ninguém precisa aceitar um destino imposto. O tesouro é um símbolo, e a descoberta revela o preço da liberdade. Interpretação original desta campanha, não o final oficial.',
+  },
+  {
+    titulo: 'O mapa das ilhas apagadas',
+    conteudo:
+      'Nesta campanha, o One Piece é um mapa de rotas impossíveis que conecta ilhas apagadas da história. Quem o encontra escolhe quais memórias do mundo serão lembradas. Interpretação original desta campanha, não o final oficial.',
+  },
+  {
+    titulo: 'A carta de Roger ao futuro',
+    conteudo:
+      'Nesta campanha, o One Piece é uma carta de Gol D. Roger endereçada a quem tiver coragem de recusar o destino imposto. O conteúdo real é uma escolha, não uma resposta pronta. Interpretação original desta campanha, não o final oficial.',
+  },
+  {
+    titulo: 'A tecnologia que liberta o mar',
+    conteudo:
+      'Nesta campanha, o One Piece é uma tecnologia antiga capaz de libertar ou aprisionar o mar. A escolha de como usá-la é o verdadeiro tesouro. Interpretação original desta campanha, não o final oficial.',
+  },
+  {
+    titulo: 'A aliança dos povos esquecidos',
+    conteudo:
+      'Nesta campanha, o One Piece é o nome de uma aliança secreta entre povos esquecidos, guardada para o dia em que o mundo pudesse ouvi-la. Interpretação original desta campanha, não o final oficial.',
+  },
+];
+
+/**
+ * Cria um mistério original para a campanha. Ele é gerado uma única vez, no
+ * início, e persiste na campanha; não é uma afirmação canônica sobre a obra.
+ */
+export function criarSegredosIniciais({ personagemId = '', seed = '' } = {}) {
+  const chave = `${seed}|${personagemId}|one-piece`;
+  const indice = hashString(chave) % INTERPRETACOES_DO_ONE_PIECE.length;
+  const escolhido = INTERPRETACOES_DO_ONE_PIECE[indice];
+
+  return [
+    {
+      id: 'one-piece-campanha',
+      titulo: escolhido.titulo,
+      conteudo: escolhido.conteudo,
+      revelado: false,
+      origem: 'campanha',
+    },
+  ];
+}
+
 export function normalizarMundo(mundo) {
   const novo = clonarMundo(mundo);
   if (!novo) {
@@ -203,7 +256,7 @@ export function normalizarMundo(mundo) {
   novo.pontoDaTimeline = novo.pontoDaTimeline || PONTO_PADRAO;
 
   Object.entries(novo.personagens).forEach(([id, estado]) => {
-    novo.personagens[id] = {
+    const normalizado = {
       vivo: estado.vivo !== false,
       local: typeof estado.local === 'string' ? estado.local : null,
       hostil: Boolean(estado.hostil),
@@ -219,6 +272,25 @@ export function normalizarMundo(mundo) {
             .slice(-20)
         : [],
     };
+
+    if (estado.procedural === true || estado.origem === 'procedural') {
+      normalizado.procedural = true;
+      normalizado.origem = 'procedural';
+      normalizado.nome =
+        typeof estado.nome === 'string' && estado.nome.trim()
+          ? estado.nome.trim().slice(0, 80)
+          : id;
+      normalizado.papel =
+        typeof estado.papel === 'string' && estado.papel.trim()
+          ? estado.papel.trim().slice(0, 80)
+          : 'personagem procedural';
+      normalizado.essencia =
+        typeof estado.essencia === 'string'
+          ? estado.essencia.trim().slice(0, 300)
+          : '';
+    }
+
+    novo.personagens[id] = normalizado;
   });
 
   novo.jogador.fruta =

@@ -122,6 +122,7 @@ export function obterRespostaSimulada({
   acao,
   localAtual,
   mundo,
+  inicio,
   sugestaoProcedural,
 } = {}) {
   const id = universoId || universo?.config?.id || 'generico';
@@ -139,7 +140,12 @@ export function obterRespostaSimulada({
         mundo,
       )
     : [];
-  const alvoCanonico = npcsCanonicos[0] || null;
+  const npcDoInicio = Array.isArray(inicio?.npcs) ? inicio.npcs[0] : null;
+  const alvoCanonico = npcDoInicio
+    ? { id: npcDoInicio.id, nome: npcDoInicio.nome }
+    : npcsCanonicos.length
+      ? escolher(npcsCanonicos, semente)
+      : null;
   const todosNpcs = universo?.npcs || [];
   const npcsLocais = todosNpcs.filter(
     npc => !localAtual || npc.localId === localAtual,
@@ -159,10 +165,15 @@ export function obterRespostaSimulada({
     detalhe: escolher(pacote.detalhes, semente),
   };
 
-  const narrativa = preencher(
+  const ganchoInicio = inicio?.situacaoTitulo
+    ? `O fio do início — ${inicio.situacaoTitulo.toLowerCase()} em ${
+        inicio.localNome || valores.local
+      } — continua puxando você. `
+    : '';
+  const narrativa = `${ganchoInicio}${preencher(
     escolher(pacote.narracoes[categoria] || pacote.narracoes.padrao, semente),
     valores,
-  );
+  )}`.trim();
 
   const npcsDoMundo =
     alvoCanonico && (categoria === 'combate' || categoria === 'social')

@@ -15,8 +15,8 @@ const CORS_HEADERS = {
   'Access-Control-Max-Age': '86400',
 };
 
-const MAX_BODY_BYTES = 64 * 1024;
-const MAX_PROMPT_CHARS = 24000;
+const MAX_BODY_BYTES = 128 * 1024;
+const DEFAULT_MAX_PROMPT_CHARS = 32000;
 const MAX_MENSAGENS = 12;
 const TIMEOUT_MS = 45000;
 const DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
@@ -36,7 +36,7 @@ function erro(mensagem, status = 400) {
   return json({ error: mensagem }, status);
 }
 
-function normalizarMensagens(dados) {
+function normalizarMensagens(dados, maxPromptChars) {
   const mensagensBrutas = Array.isArray(dados?.messages)
     ? dados.messages
     : Array.isArray(dados?.mensagens)
@@ -52,7 +52,9 @@ function normalizarMensagens(dados) {
           : 'user';
         const content =
           typeof item?.content === 'string' ? item.content.trim() : '';
-        return content ? { role, content: content.slice(0, MAX_PROMPT_CHARS) } : null;
+        return content
+          ? { role, content: content.slice(0, maxPromptChars) }
+          : null;
       })
       .filter(Boolean);
 
@@ -60,11 +62,13 @@ function normalizarMensagens(dados) {
       (soma, item) => soma + item.content.length,
       0,
     );
-    return mensagens.length && total <= MAX_PROMPT_CHARS ? mensagens : null;
+    return mensagens.length && total <= maxPromptChars ? mensagens : null;
   }
 
   if (typeof dados?.prompt === 'string' && dados.prompt.trim()) {
-    const prompt = dados.prompt.trim().slice(0, MAX_PROMPT_CHARS);
+    const prompt = dados.prompt
+      .trim()
+      .slice(0, Math.max(1000, maxPromptChars - 200));
     return [
       {
         role: 'system',
@@ -203,7 +207,11 @@ export default {
       return erro('JSON inválido.', 400);
     }
 
-    const mensagens = normalizarMensagens(dados);
+    const maxPromptChars = Math.max(
+      4000,
+      Number(env.MAX_PROMPT_CHARS) || DEFAULT_MAX_PROMPT_CHARS,
+    );
+    const mensagens = normalizarMensagens(dados, maxPromptChars);
     if (!mensagens) {
       return erro('Envie mensagens ou prompt válidos.', 400);
     }
