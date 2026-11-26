@@ -205,6 +205,36 @@ describe('validarMundo — regras do cânone', () => {
     expect(memorias[memorias.length - 1]).toBe('Nova memória.');
   });
 
+  test('valida objetivoAtual e proximoPasso propostos pela IA', () => {
+    const mundo = mundoInicial();
+    const resultado = validarMundo(
+      mundo,
+      {
+        objetivoAtual: '  Encontrar o sino sem vigia.  ',
+        proximoPasso: 'Falar com a Capitã Mara.',
+      },
+      { agora: AGORA, acao: 'Perguntar sobre o sino.' },
+    );
+
+    expect(resultado.alteracoes.objetivoAtual).toBe(
+      'Encontrar o sino sem vigia.',
+    );
+    expect(resultado.alteracoes.proximoPasso).toBe('Falar com a Capitã Mara.');
+  });
+
+  test('trunca objetivoAtual longo e ignora valor inválido', () => {
+    const mundo = mundoInicial();
+    const resultado = validarMundo(
+      mundo,
+      { objetivoAtual: 'a'.repeat(400), proximoPasso: 123 },
+      { agora: AGORA, acao: 'Observar o mar.' },
+    );
+
+    expect(resultado.alteracoes.objetivoAtual).toHaveLength(300);
+    expect(resultado.alteracoes.proximoPasso).toBeNull();
+    expect(descrever(resultado)).toMatch(/proximoPasso/i);
+  });
+
   test('limita variação de recompensa por turno', () => {
     const mundo = mundoInicial();
     const resultado = validarMundo(

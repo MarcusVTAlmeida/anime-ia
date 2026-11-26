@@ -4,6 +4,7 @@ import {
   limitar,
   calcularPontosDisponiveis,
 } from './regras';
+import { normalizarEventos } from './eventLog';
 
 /**
  * Estado do personagem e da campanha.
@@ -14,6 +15,10 @@ import {
  */
 
 const TURNOS_ARMAZENADOS = 10;
+export const MAX_HISTORICO_ACOES = 50;
+export const MAX_RESUMO_HISTORIA = 800;
+export const MAX_DIARIO = 50;
+export const MAX_OBJETIVO = 300;
 
 export class ErroValidacao extends Error {
   constructor(mensagem, detalhes = []) {
@@ -453,6 +458,22 @@ export function normalizarMemoria(memoria) {
   };
 }
 
+function normalizarHistoricoAcoes(historico) {
+  if (!Array.isArray(historico)) {
+    return [];
+  }
+
+  return historico
+    .map(item => (typeof item === 'string' ? item : item?.acao))
+    .map(item => limparTexto(item, 300))
+    .filter(Boolean)
+    .slice(-MAX_HISTORICO_ACOES);
+}
+
+function normalizarDiario(diario) {
+  return normalizarEventos(diario).slice(-MAX_DIARIO);
+}
+
 export function criarCampanha({ universo, personagem, agora = Date.now() }) {
   const regras = obterRegrasUniverso(universo);
   const agoraIso = new Date(agora).toISOString();
@@ -490,6 +511,12 @@ export function criarCampanha({ universo, personagem, agora = Date.now() }) {
       : [],
     missoes,
     memoria: criarMemoria(),
+    diario: [],
+    resumoDaHistoria: '',
+    objetivoAtual:
+      missoes.find(missao => missao.status !== 'concluida')?.titulo || '',
+    proximoPasso: '',
+    historicoAcoes: [],
     criadoEm: agoraIso,
     atualizadoEm: agoraIso,
   };
@@ -569,6 +596,14 @@ export function validarCampanha(campanha, universo) {
       escolhasAtuais: escolhas,
       missoes,
       memoria: normalizarMemoria(campanha.memoria),
+      diario: normalizarDiario(campanha.diario),
+      resumoDaHistoria: limparTexto(
+        campanha.resumoDaHistoria,
+        MAX_RESUMO_HISTORIA,
+      ),
+      objetivoAtual: limparTexto(campanha.objetivoAtual, MAX_OBJETIVO),
+      proximoPasso: limparTexto(campanha.proximoPasso, MAX_OBJETIVO),
+      historicoAcoes: normalizarHistoricoAcoes(campanha.historicoAcoes),
       criadoEm: campanha.criadoEm || new Date().toISOString(),
       atualizadoEm: campanha.atualizadoEm || new Date().toISOString(),
     },
@@ -638,6 +673,50 @@ export function atualizarCampanha(
 
   if (Object.prototype.hasOwnProperty.call(alteracoes, 'memoria')) {
     nova.memoria = normalizarMemoria(alteracoes.memoria);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'diario')) {
+    nova.diario = normalizarDiario(alteracoes.diario);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'resumoDaHistoria')) {
+    if (typeof alteracoes.resumoDaHistoria === 'string') {
+      nova.resumoDaHistoria = limparTexto(
+        alteracoes.resumoDaHistoria,
+        MAX_RESUMO_HISTORIA,
+      );
+    } else {
+      avisos.push('O resumo da história recebido era inválido.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'objetivoAtual')) {
+    if (typeof alteracoes.objetivoAtual === 'string') {
+      nova.objetivoAtual = limparTexto(
+        alteracoes.objetivoAtual,
+        MAX_OBJETIVO,
+      );
+    } else {
+      avisos.push('O objetivo atual recebido era inválido.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'proximoPasso')) {
+    if (typeof alteracoes.proximoPasso === 'string') {
+      nova.proximoPasso = limparTexto(alteracoes.proximoPasso, MAX_OBJETIVO);
+    } else {
+      avisos.push('O próximo passo recebido era inválido.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'historicoAcoes')) {
+    if (Array.isArray(alteracoes.historicoAcoes)) {
+      nova.historicoAcoes = normalizarHistoricoAcoes(
+        alteracoes.historicoAcoes,
+      );
+    } else {
+      avisos.push('O histórico de ações recebido era inválido.');
+    }
   }
 
   nova.atualizadoEm = new Date(agora).toISOString();

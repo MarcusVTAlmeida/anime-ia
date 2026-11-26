@@ -1,4 +1,5 @@
 {
-  "modo": "mock",
+  "modo": "remoto",
+  "proxyUrl": "https://anime-ia-proxy.marcusfera1857.workers.dev",
   "timeoutMs": 30000
 }

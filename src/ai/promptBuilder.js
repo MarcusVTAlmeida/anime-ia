@@ -1,6 +1,6 @@
 import { obterContextoMemoria } from './memory';
 import { sugerirEventoProcedural } from '../engine/procedural';
-import { normalizarEvento } from '../engine/eventLog';
+import { normalizarEvento, normalizarEventos } from '../engine/eventLog';
 
 /**
  * Monta o prompt enviado à IA. O construtor é genérico: todo o conteúdo
@@ -11,9 +11,12 @@ import { normalizarEvento } from '../engine/eventLog';
  * memórias, poderes do jogador e regras de consistência.
  */
 
-const LIMITE_NPCS_PROMPT = 5;
+const LIMITE_NPCS_PROMPT = 8;
 const LIMITE_MEMORIAS_PROMPT = 5;
 const LIMITE_MORTOS_PROMPT = 12;
+const LIMITE_DIARIO_PROMPT = 10;
+const LIMITE_ACOES_PROMPT = 10;
+const LIMITE_RELACOES_PROMPT = 8;
 
 function formatarAtributos(personagem, universo) {
   const definicoes = universo?.config?.atributos || [];
@@ -113,6 +116,9 @@ function formatarNpc(npc) {
     `  Personalidade: ${npc.personalidade || 'não registrada (não afirme em detalhes)'}${marcaIncerto(
       'personalidade',
     )}`,
+    `  Essência: ${
+      npc.essencia || 'não registrada (siga apenas a personalidade acima)'
+    }${npc.verificar ? ' (VERIFICAR)' : ''}`,
     `  Local: ${npc.local || 'desconhecido'}${marcaIncerto('local')}${
       npc.verificar
         ? ` | Dados incertos: ${(npc.camposVerificar || []).join(', ')}`
@@ -181,6 +187,10 @@ function formatarBlocoProcedural(mundo, sugestaoProcedural) {
     );
   }
 
+  linhas.push(
+    '- A divergência procedural muda apenas clima, oportunidades, encontros e conflitos. Ela nunca altera personalidade, sonhos, valores ou memória dos personagens.',
+  );
+
   if (sugestaoProcedural) {
     linhas.push(
       `SUGESTÃO PROCEDURAL DESTE TURNO (opcional): [${sugestaoProcedural.id}] ${sugestaoProcedural.tipo} — ${sugestaoProcedural.resumo}`,
@@ -220,6 +230,81 @@ function formatarBlocoProcedural(mundo, sugestaoProcedural) {
   );
 
   return linhas.join('\n');
+}
+
+function formatarDiario(diario) {
+  const eventos = normalizarEventos(
+    Array.isArray(diario) ? diario : [],
+  ).slice(-LIMITE_DIARIO_PROMPT);
+
+  if (!eventos.length) {
+    return 'Nenhum evento importante registrado ainda.';
+  }
+
+  return eventos
+    .map(
+      evento =>
+        `- #${evento.ordem} [${evento.tipo}] ${evento.resumo}${
+          evento.local ? ` (${evento.local})` : ''
+        }`,
+    )
+    .join('\n');
+}
+
+function formatarHistoricoAcoes(historico) {
+  const acoes = (Array.isArray(historico) ? historico : [])
+    .map(acao => (typeof acao === 'string' ? acao.trim() : ''))
+    .filter(Boolean)
+    .slice(-LIMITE_ACOES_PROMPT);
+
+  return acoes.length
+    ? acoes.map((acao, indice) => `- ${indice + 1}. ${acao}`).join('\n')
+    : 'Nenhuma ação anterior registrada.';
+}
+
+function formatarRelacoesConhecidas({ universo, mundo }) {
+  const knowledge = universo?.knowledge;
+  if (!knowledge || !mundo) {
+    return '';
+  }
+
+  const linhas = [];
+
+  Object.entries(mundo.personagens || {}).forEach(([id, estado]) => {
+    if (!estado || estado.vivo === false) {
+      return;
+    }
+
+    const memorias = Array.isArray(estado.memorias)
+      ? estado.memorias
+          .map(memoria =>
+            typeof memoria === 'string' ? memoria : memoria?.texto || '',
+          )
+          .filter(Boolean)
+          .slice(-2)
+      : [];
+
+    if (!memorias.length && !estado.hostil && !estado.aliado) {
+      return;
+    }
+
+    const canonico = knowledge.getNPC ? knowledge.getNPC(id) : null;
+    const original = (universo.npcs || []).find(npc => npc.id === id);
+    const nome = canonico?.nome || original?.nome || id;
+    const relacao = estado.hostil
+      ? `hostil${estado.hostilMotivo ? `: ${estado.hostilMotivo}` : ''}`
+      : estado.aliado
+        ? 'aliado'
+        : 'neutro';
+
+    linhas.push(
+      `- ${nome} [${id}] (${relacao}): ${
+        memorias.length ? memorias.join(' / ') : 'sem memória recente'
+      }`,
+    );
+  });
+
+  return linhas.slice(-LIMITE_RELACOES_PROMPT).join('\n');
 }
 
 function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
@@ -290,6 +375,8 @@ function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
       return ficha?.nome || id;
     });
 
+  const relacoesConhecidas = formatarRelacoesConhecidas({ universo, mundo });
+
   const linhas = [
     `ESTADO DO MUNDO (canônico, base ${mundo.versaoBase || knowledge.versaoBase || '?'}):`,
     ponto
@@ -317,6 +404,9 @@ function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
         ? npcs.map(formatarNpc).join('\n')
         : 'Nenhum NPC canônico registrado neste local.'
     }`,
+    `NPCS CONHECIDOS E RELAÇÕES:\n${
+      relacoesConhecidas || 'Nenhuma relação ou memória registrada ainda.'
+    }`,
     `REGRAS DE CONSISTÊNCIA DERIVADAS DO ESTADO:
 - Mortos (não aparecem vivos): ${mortos.length ? mortos.join(', ') : 'nenhum'}.
 - Frutas indisponíveis (não podem ser comidas): ${
@@ -339,6 +429,7 @@ export function montarPrompt({
   localAtual,
   missoes = [],
   mundo = null,
+  campanha = null,
   sugestaoProcedural = null,
 } = {}) {
   if (!universo || !universo.config) {
@@ -380,6 +471,14 @@ export function montarPrompt({
     mundo,
     sugestaoProcedural: sugestaoDoTurno,
   });
+  const diario = campanha?.diario?.length
+    ? campanha.diario
+    : mundo?.eventos || [];
+  const resumoDaHistoria =
+    campanha?.resumoDaHistoria || contexto.resumo || '';
+  const objetivoAtual = campanha?.objetivoAtual || '';
+  const proximoPasso = campanha?.proximoPasso || '';
+  const historicoAcoes = campanha?.historicoAcoes || [];
 
   const linhas = [
     promptUniverso.sistema ||
@@ -398,6 +497,7 @@ export function montarPrompt({
           .map(regra => `- ${regra}`)
           .join('\n')}`
       : '',
+    'REGRA DE ESSÊNCIA: A divergência procedural muda os EVENTOS, nunca a personalidade, os sonhos e os valores dos personagens. Eles reagem de acordo com sua essência.',
     `UNIVERSO: ${config.nome} — ${config.subtitulo || ''}\n${
       config.descricao || ''
     }`,
@@ -438,7 +538,17 @@ export function montarPrompt({
         : 'Nenhuma missão registrada.'
     }`,
     `RESUMO DA HISTÓRIA ATÉ AGORA (turno ${contexto.totalTurnos}):\n${
-      contexto.resumo || 'A história está começando.'
+      resumoDaHistoria || 'A história está começando.'
+    }`,
+    `DIÁRIO DA AVENTURA (eventos importantes já ocorridos):\n${formatarDiario(
+      diario,
+    )}`,
+    `ÚLTIMAS AÇÕES DO JOGADOR:\n${formatarHistoricoAcoes(historicoAcoes)}`,
+    `OBJETIVO ATUAL: ${
+      objetivoAtual || 'Seguir a aventura e descobrir o próximo passo.'
+    }`,
+    `PRÓXIMO PASSO: ${
+      proximoPasso || 'Não definido ainda; proponha uma consequência concreta.'
     }`,
     `ÚLTIMOS TURNOS:\n${formatarTurnos(contexto.turnos)}`,
     `AÇÃO DO JOGADOR NESTE TURNO:\n${String(acao || '')
@@ -446,7 +556,7 @@ export function montarPrompt({
       .slice(0, 300)}`,
     `REGRAS DE RESPOSTA:
 - Responda APENAS um objeto JSON válido, sem markdown e sem texto fora do JSON.
-- Formato exato: {"narrativa": string, "escolhas": string[], "mudancas": {"vida": number, "itens": string[]}, "mundo": {"localAtual": string|null, "npcs": [{"id": string, "hostil": boolean, "hostilMotivo": string, "aliado": boolean, "vivo": boolean, "memoria": string}], "frutaComida": string|null, "haki": {"observacao": number|string, "armamento": number|string, "rei": number|string}, "recompensa": number|null, "evento": string|null, "eventoTipo": string|null, "eventoCausaId": string|null, "eventoOrigem": string|null, "eventoPersonagens": string[], "eventoId": string|null}}
+- Formato exato: {"narrativa": string, "escolhas": string[], "mudancas": {"vida": number, "itens": string[]}, "mundo": {"localAtual": string|null, "npcs": [{"id": string, "hostil": boolean, "hostilMotivo": string, "aliado": boolean, "vivo": boolean, "memoria": string}], "frutaComida": string|null, "haki": {"observacao": number|string, "armamento": number|string, "rei": number|string}, "recompensa": number|null, "objetivoAtual": string|null, "proximoPasso": string|null, "evento": string|null, "eventoTipo": string|null, "eventoCausaId": string|null, "eventoOrigem": string|null, "eventoPersonagens": string[], "eventoId": string|null}}
 - "narrativa": no máximo 1200 caracteres, em segunda pessoa.
 - "escolhas": de 1 a 3 opções curtas, distintas e coerentes com a cena. Não defina classe, fruta, haki ou poder do personagem nas escolhas.
 - "mudancas.vida": inteiro entre -${limiteVida} e ${limiteVida}. Use 0 quando não houver dano ou cura real.
@@ -458,6 +568,8 @@ export function montarPrompt({
 - "mundo.frutaComida": apenas se o jogador realmente comeu uma fruta disponível e ainda não tinha fruta; caso contrário null.
 - "mundo.haki": no máximo um passo de evolução por tipo neste turno; use null/omita os tipos sem mudança.
 - "mundo.recompensa": valor absoluto novo, variando no máximo 30.000.000; null se não mudou.
+- "mundo.objetivoAtual": objetivo imediato e concreto do jogador após este turno; curto, ou null se não mudou.
+- "mundo.proximoPasso": uma pista ou ação concreta que abre o próximo passo; curto, ou null se não mudou.
 - "mundo.evento": uma linha curta e factual com o fato relevante do turno. Obrigatório quando mudar hostil/aliado/vivo ou quando uma consequência importante ocorrer.
 - "mundo.eventoTipo": combate, social, investigacao, viagem, fruta, morte, ambiente, oportunidade, encontro, conflito, consequencia ou outro.
 - "mundo.eventoCausaId": id de um evento anterior ou da sugestão procedural usada; null quando a causa é a própria ação do jogador.
@@ -466,7 +578,8 @@ export function montarPrompt({
 - "mundo.eventoId": opcional; o código gera um id estável se você omitir.
 - O cânone é ponto de partida, não roteiro obrigatório. Divergências devem nascer das escolhas do jogador, de eventos já registrados ou da sugestão procedural aceita.
 - Proponha consequências locais e graduais. Mortes importantes, posse de fruta, mudanças de facção e eventos globais exigem causa explícita e serão validados com rigor.
-- Não repita cenas ou eventos recentes. Não invente personagens, ilhas, frutas, poderes ou fatos canônicos para preencher lacunas.
+- Nunca repita cenas, locais ou eventos já ocorridos no diário. Cada resposta deve avançar a trama (nova informação, consequência, mudança de local, novo encontro ou conflito). Não reinicie a história nem retorne ao ponto de partida. As escolhas devem ser coerentes com o que o jogador já fez.
+- Não invente personagens, ilhas, frutas, poderes ou fatos canônicos para preencher lacunas.
 - Não apague nem contradiga memórias, eventos ou fatos já persistidos.`,
   ];
 
@@ -487,11 +600,11 @@ export function montarPromptEpilogo({
 } = {}) {
   const config = universo?.config || {};
   const promptUniverso = universo?.prompt || {};
-  const eventos = (mundo?.eventos || [])
-    .map(normalizarEvento)
-    .filter(Boolean)
-    .slice(-10);
-  const resumoMemoria = campanha?.memoria?.resumo || '';
+  const eventos = normalizarEventos(
+    campanha?.diario?.length ? campanha.diario : mundo?.eventos || [],
+  ).slice(-10);
+  const resumoMemoria =
+    campanha?.resumoDaHistoria || campanha?.memoria?.resumo || '';
   const turnosRecentes = (campanha?.memoria?.turnos || [])
     .slice(-5)
     .map(turno => `- ${turno.acao}`)

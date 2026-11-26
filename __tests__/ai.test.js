@@ -4,12 +4,32 @@ import {
   gerarTurno,
   validarRespostaIA,
 } from '../src/ai/aiClient';
-import { criarMemoria, registrarTurno } from '../src/ai/memory';
+import {
+  TURNOS_POR_RESUMO_HISTORIA,
+  atualizarResumoDaHistoria,
+  criarMemoria,
+  registrarTurno,
+} from '../src/ai/memory';
 import { montarPrompt } from '../src/ai/promptBuilder';
-import { criarPersonagem } from '../src/engine/estado';
+import { criarCampanha, criarPersonagem } from '../src/engine/estado';
+import {
+  configurarFirebase,
+  redefinirFirebase,
+} from '../src/services/firebase';
+import { criarEstadoInicial } from '../src/universes/onepiece/knowledge';
 import { getUniverso } from '../src/universes';
 
 const universo = getUniverso('onepiece');
+
+function configurarAuthFake(token = 'token-teste') {
+  configurarFirebase({
+    auth: () => ({
+      currentUser: {
+        getIdToken: jest.fn(async () => token),
+      },
+    }),
+  });
+}
 
 function personagem() {
   return criarPersonagem(
@@ -51,6 +71,63 @@ describe('memória narrativa', () => {
     expect(memoria.resumo).toContain('Turnos 1-10');
     expect(memoria.turnos.length).toBeLessThanOrEqual(10);
   });
+
+  test('mantém um resumo curto atualizado a cada N turnos', () => {
+    const diario = [
+      {
+        ordem: 1,
+        tipo: 'viagem',
+        resumo: 'O jogador partiu de Foosha.',
+        local: 'foosha-village',
+      },
+    ];
+    const acoes = ['Partir de Foosha.'];
+
+    const inicial = atualizarResumoDaHistoria({
+      resumoAtual: '',
+      diario,
+      historicoAcoes: acoes,
+      totalTurnos: 1,
+    });
+    expect(inicial).toContain('Partir de Foosha');
+    expect(inicial.length).toBeLessThanOrEqual(800);
+
+    const semAtualizar = atualizarResumoDaHistoria({
+      resumoAtual: inicial,
+      diario,
+      historicoAcoes: acoes,
+      totalTurnos: 2,
+    });
+    expect(semAtualizar).toBe(inicial);
+
+    const atualizado = atualizarResumoDaHistoria({
+      resumoAtual: inicial,
+      diario: [
+        ...diario,
+        {
+          ordem: 2,
+          tipo: 'encontro',
+          resumo: 'O jogador encontrou Luffy no cais.',
+          local: 'foosha-village',
+        },
+      ],
+      historicoAcoes: [...acoes, 'Conversar com Luffy.'],
+      totalTurnos: TURNOS_POR_RESUMO_HISTORIA,
+    });
+    expect(atualizado).toContain('encontrou Luffy');
+    expect(atualizado.length).toBeLessThanOrEqual(800);
+  });
+
+  test('trunca resumo grande para o limite do prompt', () => {
+    const resumo = atualizarResumoDaHistoria({
+      resumoAtual: 'x'.repeat(900),
+      diario: [],
+      historicoAcoes: [],
+      totalTurnos: 1,
+    });
+
+    expect(resumo.length).toBeLessThanOrEqual(800);
+  });
 });
 
 describe('prompt builder', () => {
@@ -78,6 +155,49 @@ describe('prompt builder', () => {
     expect(prompt).toContain('Examinar o sino do porto.');
     expect(prompt).toContain('Formato exato');
     expect(prompt).toContain('Capitã Mara');
+  });
+
+  test('inclui diário, resumo, objetivo, ações e essência dos NPCs', () => {
+    const p = personagem();
+    const campanha = criarCampanha({ universo, personagem: p });
+    const mundo = criarEstadoInicial('romance-dawn', Date.now());
+    mundo.jogador.localAtual = 'foosha-village';
+
+    const prompt = montarPrompt({
+      universo,
+      personagem: p,
+      memoria: campanha.memoria,
+      acao: 'Conversar com Luffy.',
+      localAtual: 'foosha-village',
+      missoes: campanha.missoes,
+      mundo,
+      campanha: {
+        ...campanha,
+        diario: [
+          {
+            ordem: 1,
+            tipo: 'viagem',
+            resumo: 'O jogador chegou ao porto de Foosha.',
+            local: 'foosha-village',
+          },
+        ],
+        resumoDaHistoria: 'Resumo persistido da aventura.',
+        objetivoAtual: 'Encontrar o tesouro do porto.',
+        proximoPasso: 'Perguntar a Luffy sobre o mar.',
+        historicoAcoes: ['Chegou ao porto.', 'Falou com um marinheiro.'],
+      },
+    });
+
+    expect(prompt).toContain('Resumo persistido da aventura.');
+    expect(prompt).toContain('O jogador chegou ao porto de Foosha.');
+    expect(prompt).toContain('Encontrar o tesouro do porto.');
+    expect(prompt).toContain('Perguntar a Luffy sobre o mar.');
+    expect(prompt).toContain('Chegou ao porto.');
+    expect(prompt).toContain('Essência: Alegre, ingênuo e leal');
+    expect(prompt).toContain(
+      'Nunca repita cenas, locais ou eventos já ocorridos no diário',
+    );
+    expect(prompt).toContain('A divergência procedural muda os EVENTOS');
   });
 
   test('exige um universo configurado', () => {
@@ -162,11 +282,10 @@ describe('modo remoto com fetch simulado', () => {
   afterEach(() => {
     configurarIA({
       modo: 'mock',
-      baseUrl: '',
-      modelo: '',
-      apiKey: '',
+      proxyUrl: '',
       timeoutMs: 30000,
     });
+    redefinirFirebase();
     if (fetchOriginal) {
       global.fetch = fetchOriginal;
     } else {
@@ -198,11 +317,11 @@ describe('modo remoto com fetch simulado', () => {
       });
 
     global.fetch = fetchMock;
+    configurarAuthFake('token-teste');
     configurarIA({
       modo: 'remoto',
-      baseUrl: 'https://api.exemplo/v1',
-      modelo: 'modelo-teste',
-      apiKey: 'chave-teste',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
     });
 
     const resultado = await gerarTurno({
@@ -214,55 +333,56 @@ describe('modo remoto com fetch simulado', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     const [url, opcoes] = fetchMock.mock.calls[1];
-    expect(url).toBe('https://api.exemplo/v1/chat/completions');
-    expect(opcoes.headers.Authorization).toBe('Bearer chave-teste');
-    expect(opcoes.headers['x-opencode-session']).toMatch(/^ses_/);
+    expect(url).toBe('https://proxy.exemplo/v1');
+    expect(opcoes.headers.Authorization).toBe('Bearer token-teste');
 
     const corpo = JSON.parse(opcoes.body);
-    expect(corpo.model).toBe('modelo-teste');
-    expect(corpo.temperature).toBe(0.7);
-    expect(corpo.response_format).toEqual({ type: 'json_object' });
     expect(corpo.messages[0].content).toMatch(/somente.*JSON/i);
+    expect(corpo.messages[1].content).toBe('prompt remoto');
   });
 
-  test('após duas falhas devolve erro remoto amigável', async () => {
+  test('após duas falhas cai no mock com aviso amigável', async () => {
     const fetchMock = jest.fn().mockResolvedValue({
       ok: false,
       status: 401,
     });
 
     global.fetch = fetchMock;
+    configurarAuthFake('token-expirado');
     configurarIA({
       modo: 'remoto',
-      baseUrl: 'https://api.exemplo/v1',
-      modelo: 'modelo-teste',
-      apiKey: 'chave-recusada',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
     });
 
-    let erro = null;
-    try {
-      await gerarTurno({ prompt: 'prompt remoto' });
-    } catch (falha) {
-      erro = falha;
-    }
+    const resultado = await gerarTurno({
+      universoId: 'onepiece',
+      prompt: 'prompt remoto',
+      limites: universo.config.limites,
+      contexto: {
+        universo,
+        personagem: personagem(),
+        memoria: criarMemoria(),
+        acao: 'Observar o porto.',
+        localAtual: 'porto-brisa-cadente',
+      },
+    });
 
-    expect(erro).toBeTruthy();
-    expect(erro.remoto).toBe(true);
-    expect(erro.status).toBe(401);
-    expect(erro.message).toMatch(/chave do provedor.*recusada/i);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(resultado.aviso).toMatch(/IA real indisponível/i);
+    expect(resultado.narrativa).toBeTruthy();
+    expect(resultado.mudancas).toEqual({ vida: 0, itens: [] });
+    expect(resultado.mundo).toEqual({});
   });
 
-  test('sem chave configurada cai no mock e não chama fetch', async () => {
+  test('sem proxy configurado cai no mock e não chama fetch', async () => {
     const fetchMock = jest.fn();
-    const consoleWarn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     global.fetch = fetchMock;
 
     configurarIA({
       modo: 'remoto',
-      baseUrl: 'https://api.exemplo/v1',
-      modelo: 'modelo-teste',
-      apiKey: '',
+      proxyUrl: '',
+      timeoutMs: 30000,
     });
 
     const resultado = await gerarTurno({
@@ -279,9 +399,7 @@ describe('modo remoto com fetch simulado', () => {
     });
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(consoleWarn).toHaveBeenCalledWith(
-      expect.stringMatching(/Chave de API ausente/),
-    );
+    expect(resultado.aviso).toMatch(/IA real ainda não configurada/i);
     expect(resultado.narrativa).toBeTruthy();
   });
 });

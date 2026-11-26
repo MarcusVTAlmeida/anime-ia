@@ -30,6 +30,7 @@ export const MAX_MEMORIAS_POR_NPC = 20;
 export const MAX_CARACTERES_MEMORIA = 240;
 export const MAX_CARACTERES_RESUMO = 600;
 export const MAX_CARACTERES_EVENTO = 400;
+export const MAX_CARACTERES_OBJETIVO = 300;
 export const MAX_EVENTOS = 100;
 export const MAX_NPC_POR_TURNO = 8;
 export const LIMITE_RECOMPENSA_POR_TURNO = 30000000;
@@ -336,6 +337,8 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     frutaComida: false,
     haki: hakiAlterado,
     recompensa: 0,
+    objetivoAtual: null,
+    proximoPasso: null,
     evento: null,
   };
 
@@ -547,6 +550,27 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
       avisos.push('A variação de recompensa era inválida e foi ignorada.');
     }
   }
+
+  ['objetivoAtual', 'proximoPasso'].forEach(chave => {
+    if (!Object.prototype.hasOwnProperty.call(mudancasMundo, chave)) {
+      return;
+    }
+
+    const valor = mudancasMundo[chave];
+    if (valor === null || valor === undefined) {
+      return;
+    }
+
+    if (typeof valor !== 'string') {
+      avisos.push(`O campo ${chave} recebido era inválido e foi ignorado.`);
+      return;
+    }
+
+    const limpo = texto(valor, MAX_CARACTERES_OBJETIVO);
+    if (limpo) {
+      alteracoes[chave] = limpo;
+    }
+  });
 
   if (Array.isArray(mudancasMundo.npcs)) {
     const processados = new Set();

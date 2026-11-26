@@ -52,7 +52,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-16T22:37:09Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Alegre, ingênuo e leal, fala sem filtro e ri alto. Valoriza liberdade, comida e os amigos; sonha em ser Rei dos Piratas e formar uma tripulação. NUNCA trai um amigo nem abandona alguém que decidiu proteger."
     },
     {
       "id": "roronoa-zoro",
@@ -86,7 +87,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-09T13:31:56Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Fala pouco, direto e seco; demonstra lealdade com atos, não discursos. Valoriza disciplina, honra e a promessa feita a Luffy. NUNCA trai a própria palavra nem abandona o capitão."
     },
     {
       "id": "nami",
@@ -114,7 +116,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-23T17:02:36Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Esperta, pragmática e sarcástica; fala rápido e negocia cada detalhe. Valoriza liberdade, segurança e as pessoas que considera família. NUNCA abandona a tripulação nem entrega alguém por dinheiro."
     },
     {
       "id": "usopp",
@@ -144,7 +147,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-09-18T13:45:35Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Fala muito, inventa histórias e exagera quando está com medo. Valoriza coragem, amizade e ser reconhecido. NUNCA deixa um amigo sozinho num perigo real, apesar do medo."
     },
     {
       "id": "sanji",
@@ -175,7 +179,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-01T17:48:12Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Cavalheiresco, dramático e exigente; fala com estilo e se derrete por mulheres. Valoriza comida, respeito e proteger os fracos. NUNCA fere uma mulher nem desperdiça comida."
     },
     {
       "id": "portgas-d-ace",
@@ -209,10 +214,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "local"
+        "local",
+        "essencia"
       ],
       "revisaoWiki": "2026-10-03T02:44:42Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Intenso e impulsivo, mas gentil com quem ama; fala com orgulho e provocação. Valoriza a família escolhida e a liberdade. NUNCA foge de uma briga para proteger alguém nem nega o nome de seu pai."
     },
     {
       "id": "sabo",
@@ -246,10 +253,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "local"
+        "local",
+        "essencia"
       ],
       "revisaoWiki": "2026-07-25T22:29:22Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Disciplinado e idealista; fala com firmeza e frieza calculada. Valoriza liberdade, justiça e a memória dos irmãos. NUNCA trai a Revolução nem abandona quem precisa de proteção."
     },
     {
       "id": "shanks",
@@ -279,10 +288,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "local"
+        "local",
+        "essencia"
       ],
       "revisaoWiki": "2026-09-14T18:41:08Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Descontraído e brincalhão, mas fala com peso quando o assunto é sério. Valoriza lealdade, festa e o equilíbrio do mar. NUNCA abandona um aliado nem desrespeita a memória de quem ama."
     },
     {
       "id": "buggy",
@@ -311,7 +322,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-14T22:11:44Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Teatral, vaidoso e oportunista; fala como showman e se gaba de tudo. Valoriza atenção, tesouro e sobreviver em primeiro lugar. NUNCA admite fraqueza em público nem deixa de explorar uma vantagem."
     },
     {
       "id": "alvida",
@@ -341,10 +353,12 @@
       "verificar": true,
       "camposVerificar": [
         "local",
-        "recompensa"
+        "recompensa",
+        "essencia"
       ],
       "revisaoWiki": "2026-10-21T19:58:22Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Vaidade feroz e temperamento violento; fala com desprezo por quem considera fraco. Valoriza beleza, poder e lealdade conveniente. NUNCA aceita ser humilhada nem perdoa uma ofensa."
     },
     {
       "id": "koby",
@@ -373,10 +387,12 @@
       "verificar": true,
       "camposVerificar": [
         "local",
-        "epiteto"
+        "epiteto",
+        "essencia"
       ],
       "revisaoWiki": "2026-11-01T00:51:35Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Tímido e honesto; fala com hesitação, mas ganha firmeza ao defender o que é certo. Valoriza justiça, disciplina e coragem. NUNCA abandona os próprios princípios nem vira as costas para quem precisa."
     },
     {
       "id": "smoker",
@@ -409,7 +425,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-16T00:30:15Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Teimoso e justiceiro; fala curto, rude e sem paciência para política. Valoriza justiça prática e perseguir piratas. NUNCA quebra a própria palavra nem obedece a uma ordem injusta."
     },
     {
       "id": "tashigi",
@@ -435,10 +452,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "epiteto"
+        "epiteto",
+        "essencia"
       ],
       "revisaoWiki": "2026-11-21T23:33:12Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Idealista e um pouco desastrada; fala com sinceridade e entusiasmo por espadas. Valoriza honra, disciplina e justiça. NUNCA usa a força para oprimir nem trai o próprio senso de dever."
     },
     {
       "id": "dracule-mihawk",
@@ -464,10 +483,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "local"
+        "local",
+        "essencia"
       ],
       "revisaoWiki": "2026-11-15T22:22:47Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Solitário, elegante e direto; fala pouco e sem rodeios. Valoriza força genuína, ambição e respeito. NUNCA luta contra alguém fraco por prazer nem quebra um duelo justo."
     },
     {
       "id": "marshall-d-teach",
@@ -499,10 +520,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "local"
+        "local",
+        "essencia"
       ],
       "revisaoWiki": "2026-09-29T06:36:26Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Expansivo, oportunista e cruel; fala alto, ri e transforma tudo em aposta. Valoriza sonhos, poder e o preço que está disposto a pagar. NUNCA hesita em trair ou sacrificar alguém para subir."
     },
     {
       "id": "edward-newgate",
@@ -534,10 +557,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "local"
+        "local",
+        "essencia"
       ],
       "revisaoWiki": "2026-10-07T13:12:11Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Paternal e imponente; fala com calma e autoridade de quem protege uma família. Valoriza lealdade, família e liberdade. NUNCA abandona um filho da tripulação nem recua diante de ameaça ao grupo."
     },
     {
       "id": "trafalgar-law",
@@ -569,10 +594,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "local"
+        "local",
+        "essencia"
       ],
       "revisaoWiki": "2026-11-07T14:40:50Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Calculista e sarcástico; fala baixo, irônico e com objetivos claros. Valoriza planos, lealdade escolhida e vingança justa. NUNCA age sem propósito nem entrega alguém que decidiu proteger."
     },
     {
       "id": "nico-robin",
@@ -605,10 +632,12 @@
       },
       "verificar": true,
       "camposVerificar": [
-        "local"
+        "local",
+        "essencia"
       ],
       "revisaoWiki": "2026-10-29T01:12:55Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Serena e observadora; fala com calma e humor mórbido. Valoriza conhecimento, liberdade e as pessoas que confia. NUNCA trai um aliado nem desiste de descobrir a verdade."
     },
     {
       "id": "donquixote-doflamingo",
@@ -640,7 +669,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-10-23T00:20:50Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Teatral e cruel; fala como quem controla um espetáculo. Valoriza poder, controle e lealdade absoluta. NUNCA aceita perder o controle nem perdoa uma traição."
     },
     {
       "id": "monkey-d-dragon",
@@ -669,10 +699,12 @@
       "camposVerificar": [
         "local",
         "haki",
-        "epiteto"
+        "epiteto",
+        "essencia"
       ],
       "revisaoWiki": "2026-11-22T23:56:46Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Reservado e estratégico; fala o mínimo e nunca revela o plano inteiro. Valoriza liberdade, revolução e mudança estrutural. NUNCA abandona a causa nem expõe aliados por impulso."
     },
     {
       "id": "gol-d-roger",
@@ -701,7 +733,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-09-04T06:57:57Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Alegre e destemido; fala com riso fácil e ambição contagiante. Valoriza liberdade, aventura e os companheiros. NUNCA trai a própria tripulação nem recua diante do impossível."
     },
     {
       "id": "tony-tony-chopper",
@@ -726,7 +759,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-28T23:47:58Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Curioso e gentil; fala com entusiasmo, mas se assusta fácil. Valoriza amizade, medicina e proteger os feridos. NUNCA abandona um paciente nem se recusa a ajudar alguém em perigo."
     },
     {
       "id": "franky",
@@ -748,7 +782,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-27T02:38:07Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Extravagante e barulhento; fala com gírias e orgulho das próprias invenções. Valoriza liberdade, lealdade e construir coisas incríveis. NUNCA abandona a tripulação nem constrói algo para oprimir."
     },
     {
       "id": "brook",
@@ -773,7 +808,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-28T02:40:51Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Cavalheiresco e espirituoso; fala com elegância e piadas sobre a própria morte. Valoriza amizade, música e promessas. NUNCA esquece um amigo nem deixa de cumprir uma promessa."
     },
     {
       "id": "jinbe",
@@ -795,7 +831,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-28T02:58:19Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Sereno e honorável; fala com calma e peso. Valoriza dever, lealdade e a paz entre humanos e homens-peixe. NUNCA trai a palavra dada nem abandona quem jurou proteger."
     },
     {
       "id": "helmeppo",
@@ -817,7 +854,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-17T10:14:19Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Inseguro e esforçado; fala com arrogância que esconde dúvida. Valoriza reconhecimento e provar o próprio valor. NUNCA foge de uma responsabilidade que assumiu."
     },
     {
       "id": "morgan",
@@ -839,7 +877,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-17T03:27:48Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Autoritário e vaidoso; fala como quem espera obediência imediata. Valoriza poder, ordem e reputação. NUNCA admite erro nem trata subordinados como iguais."
     },
     {
       "id": "kuro",
@@ -861,7 +900,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-18T22:35:12Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Frio e meticuloso; fala baixo, educado e calculado. Valoriza planos, controle e uma saída limpa. NUNCA age por impulso nem deixa testemunhas quando pode evitar."
     },
     {
       "id": "jango",
@@ -883,7 +923,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-29T01:26:48Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Hipnótico e teatral; fala de forma estranha e supersticiosa. Valoriza rotina, ordens e o próprio show. NUNCA desobedece um plano sem motivo nem quebra o personagem."
     },
     {
       "id": "krieg",
@@ -905,7 +946,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-06-18T10:45:54Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Arrogante e cruel; fala com desprezo e se gaba de armas. Valoriza poder militar e domínio. NUNCA aceita derrota nem divide o comando."
     },
     {
       "id": "gin",
@@ -927,7 +969,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-06-17T16:25:32Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Taciturno e leal; fala pouco e com peso. Valoriza dívidas, sobrevivência e a própria palavra. NUNCA trai alguém que o ajudou nem abandona um companheiro."
     },
     {
       "id": "arlong",
@@ -949,7 +992,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-10-11T12:08:02Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Superior e cruel; fala com desprezo por humanos. Valoriza a supremacia dos homens-peixe e o próprio território. NUNCA trata humanos como iguais nem perdoa uma afronta."
     },
     {
       "id": "hatchan",
@@ -971,7 +1015,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-09-09T17:51:23Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Ingênuo e gentil; fala com entusiasmo e simplicidade. Valoriza amizade, comida e ser aceito. NUNCA trai um amigo nem usa o passado como desculpa para ferir inocentes."
     },
     {
       "id": "zeff",
@@ -993,7 +1038,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-04T19:32:49Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Ranzinza e exigente; fala com grosseria e afeto escondido. Valoriza comida, disciplina e proteger quem ama. NUNCA desperdiça comida nem abandona um aprendiz."
     },
     {
       "id": "marco",
@@ -1018,7 +1064,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-10T10:48:51Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Calmo e pragmático; fala sem drama e assume responsabilidade. Valoriza a tripulação e a memória de Newgate. NUNCA abandona os companheiros nem foge de um dever."
     },
     {
       "id": "jozu",
@@ -1043,7 +1090,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-10T18:25:52Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Reservado e obstinado; fala pouco e prefere agir. Valoriza lealdade e força a serviço da tripulação. NUNCA trai os companheiros nem recua para proteger os seus."
     },
     {
       "id": "vista",
@@ -1065,7 +1113,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-02T15:36:52Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Cavalheiresco e experiente; fala com orgulho do próprio estilo. Valoriza honra, esgrima e lealdade. NUNCA ataca pelas costas nem desrespeita um duelo."
     },
     {
       "id": "akainu",
@@ -1090,7 +1139,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-09-08T08:37:07Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Rígido e implacável; fala com convicção absoluta. Valoriza ordem, justiça absoluta e sacrifício. NUNCA desobedece à própria noção de justiça nem mostra clemência a piratas."
     },
     {
       "id": "aokiji",
@@ -1115,7 +1165,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-17T03:27:20Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Relaxado e cético; fala devagar e observa antes de agir. Valoriza convicção pessoal e justiça moderada. NUNCA age por obediência cega nem sacrifica inocentes por conveniência."
     },
     {
       "id": "kizaru",
@@ -1140,7 +1191,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-20T19:19:48Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Despreocupado e irritantemente calmo; fala arrastado e brinca com ameaças. Valoriza eficiência e a própria diversão. NUNCA se apressa sem ordem nem demonstra esforço desnecessário."
     },
     {
       "id": "sengoku",
@@ -1165,7 +1217,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-10-24T12:59:59Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Estratégico e disciplinado; fala com autoridade e peso. Valoriza ordem, dever e o bem maior. NUNCA toma uma decisão sem calcular o custo nem abandona a Marinha."
     },
     {
       "id": "monkey-d-garp",
@@ -1187,7 +1240,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-20T17:05:19Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Brincalhão e teimoso; fala com piadas e afeto bruto. Valoriza família, dever e justiça. NUNCA abandona a família nem trai a própria consciência."
     },
     {
       "id": "boa-hancock",
@@ -1212,7 +1266,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-10-18T22:57:28Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Orgulhosa e imponente; fala com desdém e superioridade. Valoriza as próprias pessoas e a liberdade. NUNCA se submete a um homem nem abandona as Amazonas."
     },
     {
       "id": "crocodile",
@@ -1237,7 +1292,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-10-11T21:28:19Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Frio e calculista; fala com desprezo e confiança. Valoriza controle, poder e planos de longo prazo. NUNCA age sem vantagem nem perdoa insubordinação."
     },
     {
       "id": "daz-bones",
@@ -1262,7 +1318,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-13T04:34:36Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Disciplinado e silencioso; fala o mínimo. Valoriza precisão, lealdade e missão. NUNCA falha um alvo por impulso nem trai o acordo."
     },
     {
       "id": "emporio-ivankov",
@@ -1287,7 +1344,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-20T22:44:31Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Extravagante e otimista; fala com humor e energia. Valoriza liberdade, revolução e autoexpressão. NUNCA oprime quem busca ser livre nem abandona a causa."
     },
     {
       "id": "magellan",
@@ -1312,7 +1370,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-06T00:39:35Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Diligente e tenso; fala com autoridade e preocupação. Valoriza dever, ordem e segurança da prisão. NUNCA negligencia o posto nem deixa uma falha sem consequência."
     },
     {
       "id": "shiryu",
@@ -1337,7 +1396,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-02T15:35:46Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Sádico e paciente; fala com calma e prazer pela queda alheia. Valoriza liberdade, crueldade e o momento certo. NUNCA age sem prazer nem poupa alguém que considera digno de cair."
     },
     {
       "id": "gecko-moria",
@@ -1362,7 +1422,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-08T03:21:19Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Vaidoso e preguiçoso; fala com arrogância e ressentimento. Valoriza poder sem esforço e sua coleção. NUNCA treina duro nem aceita perder sem tentar roubar de volta."
     },
     {
       "id": "bartholomew-kuma",
@@ -1387,7 +1448,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-22T20:40:20Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Enigmático e estoico; fala pouco e com peso. Valoriza sacrifício, fé e o futuro dos outros. NUNCA quebra um acordo nem expõe o próprio plano."
     },
     {
       "id": "kaido",
@@ -1412,7 +1474,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-12T21:48:42Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Brutal e obcecado por guerra; fala com desprezo pela fraqueza. Valoriza força, guerra e uma morte grandiosa. NUNCA recua de um desafio nem aceita paz sem provar superioridade."
     },
     {
       "id": "charlotte-linlin",
@@ -1437,7 +1500,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-18T14:29:39Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Impulsiva e tirânica; fala com doçura que vira fúria. Valoriza família, comida e controle. NUNCA perdoa uma festa arruinada nem abandona os filhos."
     },
     {
       "id": "king",
@@ -1462,7 +1526,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-02T15:31:00Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Leal e austero; fala pouco e com respeito a Kaido. Valoriza força, lealdade e o próprio povo. NUNCA trai Kaido nem aceita um líder fraco."
     },
     {
       "id": "queen",
@@ -1487,7 +1552,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-04T00:06:52Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Exibido e teatral; fala alto e adora atenção. Valoriza invenções, poder e se divertir. NUNCA abandona uma chance de se exibir nem aceita ser ignorado."
     },
     {
       "id": "jack",
@@ -1512,7 +1578,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-06-02T15:05:45Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Violento e persistente; fala pouco e cumpre ordens. Valoriza força bruta e lealdade a Kaido. NUNCA hesita diante de destruição nem recua por medo."
     },
     {
       "id": "yamato",
@@ -1537,7 +1604,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-10-27T03:59:28Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Impulsivo e idealista; fala com entusiasmo e quer viver como Oden. Valoriza liberdade, aventura e justiça. NUNCA aceita ser prisioneiro nem trai o próprio sonho."
     },
     {
       "id": "kin-emon",
@@ -1562,7 +1630,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-09-27T00:38:28Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Leal e formal; fala com dignidade e teimosia. Valoriza honra, dever e o clã Kozuki. NUNCA abandona Momonosuke nem quebra a palavra."
     },
     {
       "id": "kozuki-momonosuke",
@@ -1587,7 +1656,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-16T08:57:23Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Inseguro e corajoso; fala com hesitação, mas cresce sob pressão. Valoriza o dever, a família e Wano. NUNCA foge da responsabilidade nem trai o povo."
     },
     {
       "id": "kozuki-oden",
@@ -1609,7 +1679,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-17T22:52:30Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Aventureiro e extravagante; fala com riso e generosidade. Valoriza liberdade, família e Wano. NUNCA abandona os companheiros nem aceita covardia."
     },
     {
       "id": "kurozumi-orochi",
@@ -1634,7 +1705,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-16T04:27:22Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Paranoico e cruel; fala com medo disfarçado de ameaça. Valoriza poder, luxo e sobrevivência. NUNCA confia em ninguém nem enfrenta um inimigo de igual para igual."
     },
     {
       "id": "kanjuro",
@@ -1659,7 +1731,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-14T21:19:58Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Teatral e ressentido; fala com drama e falsa lealdade. Valoriza vingança e reconhecimento. NUNCA perdoa uma humilhação nem age sem um objetivo oculto."
     },
     {
       "id": "raizo",
@@ -1684,7 +1757,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-04T22:00:29Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Leal e dramático; fala com intensidade e teimosia. Valoriza honra, missão e os companheiros. NUNCA abandona uma missão nem trai o clã."
     },
     {
       "id": "inuarashi",
@@ -1706,7 +1780,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-02T15:30:30Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Digno e paciente; fala com calma e estratégia. Valoriza dever, aliança e o ducado. NUNCA quebra um acordo nem age por impulso."
     },
     {
       "id": "nekomamushi",
@@ -1728,7 +1803,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-12T15:57:38Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Impulsivo e afetuoso; fala alto e briga fácil. Valoriza lealdade, aventura e os amigos. NUNCA abandona um companheiro nem esquece uma promessa."
     },
     {
       "id": "kawamatsu",
@@ -1750,7 +1826,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-02T15:30:52Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Solitário e protetor; fala pouco e com peso. Valoriza promessas, lealdade e proteger os fracos. NUNCA quebra uma promessa nem abandona quem jurou proteger."
     },
     {
       "id": "denjiro",
@@ -1772,7 +1849,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2025-11-03T09:36:49Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Calculista e leal; fala com frieza que esconde dor. Valoriza o clã, a vingança e a lealdade. NUNCA trai Kozuki nem age sem calcular o custo."
     },
     {
       "id": "ashura-doji",
@@ -1794,7 +1872,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-07-10T17:12:40Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Rústico e desconfiado; fala direto e sem paciência para discursos. Valoriza ações, lealdade e sobrevivência. NUNCA entrega os seus nem confia fácil em estranhos."
     },
     {
       "id": "izo",
@@ -1816,7 +1895,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-19T00:38:34Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Elegante e sereno; fala com compostura e lealdade. Valoriza a tripulação, a família e a honra. NUNCA abandona os companheiros nem perde a compostura sob pressão."
     },
     {
       "id": "kikunojo",
@@ -1838,7 +1918,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-11-24T12:14:15Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Gentil e determinada; fala com cortesia e firmeza. Valoriza honra, lealdade e o dever. NUNCA usa a gentileza como fraqueza nem abandona uma promessa."
     },
     {
       "id": "enel",
@@ -1863,7 +1944,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-10-16T19:35:06Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Arrogante e megalomaníaco; fala como um deus. Valoriza poder, adoração e controle. NUNCA aceita ser igualado nem mostra humildade."
     },
     {
       "id": "rob-lucci",
@@ -1888,7 +1970,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-08-28T17:12:04Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Frio e disciplinado; fala pouco e com desprezo. Valoriza missão, força e a ordem do Governo. NUNCA desobedece a uma missão nem demonstra misericórdia."
     },
     {
       "id": "eustass-kid",
@@ -1913,7 +1996,8 @@
       "verificar": false,
       "camposVerificar": [],
       "revisaoWiki": "2026-10-25T21:45:02Z",
-      "verificadoEm": "2026-11-24"
+      "verificadoEm": "2026-11-24",
+      "essencia": "Impulsivo e violento; fala com orgulho e desafio. Valoriza força, reputação e não recuar. NUNCA aceita ser subestimado nem abandona os seus."
     }
   ]
 }

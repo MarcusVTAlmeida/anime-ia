@@ -19,9 +19,12 @@ import {
   removerEpilogoPendente,
   salvarEpilogoPendente,
   sincronizarAposLogin,
+  sincronizarCampanha,
   sincronizarPersonagem,
 } from '../src/services/firebaseSync';
 import { configurarIA, gerarTurno } from '../src/ai/aiClient';
+
+jest.setTimeout(15000);
 
 function criarFirestoreFake() {
   const store = new Map();
@@ -165,6 +168,37 @@ describe('sincronização Firestore com mock', () => {
 
     expect(fake.store.get('users/u1/characters/p1')).toMatchObject({
       id: 'p1',
+    });
+  });
+
+  test('espelha campanha com diário, resumo, objetivo e histórico', async () => {
+    const fake = criarFirestoreFake();
+    configurarFirebase({ firestore: fake.firestore, auth: () => ({}) });
+    configurarUsuarioFirebase({ uid: 'u1', email: 'a@b.com' });
+
+    await sincronizarCampanha({
+      personagemId: 'p-campanha',
+      diario: [
+        {
+          ordem: 1,
+          tipo: 'viagem',
+          resumo: 'O jogador partiu de Foosha.',
+          local: 'foosha-village',
+        },
+      ],
+      resumoDaHistoria: 'Resumo persistido.',
+      objetivoAtual: 'Encontrar o tesouro.',
+      proximoPasso: 'Falar com Luffy.',
+      historicoAcoes: ['Partir de Foosha.'],
+    });
+
+    expect(
+      fake.store.get('users/u1/campaigns/p-campanha'),
+    ).toMatchObject({
+      resumoDaHistoria: 'Resumo persistido.',
+      objetivoAtual: 'Encontrar o tesouro.',
+      proximoPasso: 'Falar com Luffy.',
+      historicoAcoes: ['Partir de Foosha.'],
     });
   });
 

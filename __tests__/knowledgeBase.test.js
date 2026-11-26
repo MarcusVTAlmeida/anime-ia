@@ -24,6 +24,19 @@ describe('base de conhecimento de One Piece', () => {
     expect(new Set(idsFrutas).size).toBe(idsFrutas.length);
   });
 
+  test('cada personagem tem uma essência curta e Luffy preserva a dele', () => {
+    for (const personagem of personagens) {
+      expect(typeof personagem.essencia).toBe('string');
+      expect(personagem.essencia.length).toBeGreaterThan(80);
+      expect(personagem.essencia.length).toBeLessThanOrEqual(500);
+      expect(personagem.essencia).toMatch(/NUNCA/);
+    }
+
+    const luffy = personagens.find(item => item.id === 'monkey-d-luffy');
+    expect(luffy.essencia).toMatch(/Rei dos Piratas/);
+    expect(luffy.essencia).toMatch(/nunca trai um amigo/i);
+  });
+
   test('não possui referências quebradas entre personagens, ilhas e frutas', () => {
     const idsPersonagens = new Set(personagens.map(item => item.id));
     const idsIlhas = new Set(ilhas.map(item => item.id));

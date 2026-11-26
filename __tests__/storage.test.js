@@ -55,6 +55,37 @@ describe('gameStorage', () => {
     expect(campanha.narrativaAtual).toBe('Cena inicial.');
   });
 
+  test('persiste diário, resumo, objetivo e histórico da campanha', async () => {
+    await salvarCampanha({
+      id: 'cam-2',
+      universoId: 'onepiece',
+      personagemId: 'per-1',
+      diario: [
+        {
+          ordem: 1,
+          tipo: 'viagem',
+          resumo: 'O jogador partiu de Foosha.',
+          local: 'foosha-village',
+        },
+      ],
+      resumoDaHistoria: 'O jogador partiu de Foosha e seguiu para o mar.',
+      objetivoAtual: 'Encontrar o próximo destino.',
+      proximoPasso: 'Falar com a capitã.',
+      historicoAcoes: ['Partir de Foosha.', 'Conversar com a capitã.'],
+    });
+
+    const campanha = await carregarCampanha('per-1');
+
+    expect(campanha.resumoDaHistoria).toContain('partiu de Foosha');
+    expect(campanha.objetivoAtual).toBe('Encontrar o próximo destino.');
+    expect(campanha.proximoPasso).toBe('Falar com a capitã.');
+    expect(campanha.historicoAcoes).toHaveLength(2);
+    expect(campanha.diario[0]).toMatchObject({
+      tipo: 'viagem',
+      local: 'foosha-village',
+    });
+  });
+
   test('remove personagem, campanha e índice', async () => {
     await salvarPersonagem(personagem('per-1'));
     await salvarCampanha({

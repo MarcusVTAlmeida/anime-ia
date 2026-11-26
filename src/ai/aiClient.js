@@ -1,20 +1,27 @@
 import configuracaoPadrao from './config.json';
 import { obterRespostaSimulada } from '../mocks';
+import { obterAuth } from '../services/firebase';
 
 /**
  * ÚNICO ponto de chamada de IA do app.
  *
- * - Em modo "mock" (padrão), retorna uma resposta simulada local.
- * - O modo "remoto" direto é legado/testes e só funciona com apiKey em
- *   configurarIA em tempo de execução; o app não embute chave.
+ * - Em modo "mock", retorna uma resposta simulada local.
+ * - Em modo "remoto", autentica no Firebase e chama o Worker proxy; o app
+ *   nunca embute chave de provedor de IA.
+ * - Se o proxy falhar, a resposta simulada mantém o jogo funcionando.
  * - Independentemente da origem, a resposta passa por validarRespostaIA.
  *
  * O projeto roda no plano Spark e não usa Cloud Functions.
  */
 
 const TIMEOUT_PADRAO_MS = 30000;
-const TEMPERATURA_REMOTA = 0.7;
 const MAX_TENTATIVAS_REMOTAS = 2;
+const AVISO_FALLBACK_IA =
+  'IA real indisponível agora. A cena continuou em modo simulado.';
+const AVISO_PROXY_AUSENTE =
+  'IA real ainda não configurada. A cena continuou em modo simulado.';
+const AVISO_AUTH_IA =
+  'Entre na sua conta para usar a IA real. A cena continuou em modo simulado.';
 
 let avisoFallbackEmitido = false;
 
@@ -51,15 +58,8 @@ export function configurarIA(parcial = {}) {
 
 export function obterConfigIA() {
   const runtime = { ...configuracaoPadrao, ...configuracaoRuntime };
-  const chaveRuntime =
-    typeof configuracaoRuntime.apiKey === 'string'
-      ? configuracaoRuntime.apiKey.trim()
-      : '';
-
-  return {
-    ...runtime,
-    apiKey: chaveRuntime,
-  };
+  delete runtime.apiKey;
+  return runtime;
 }
 
 function textoLimpo(valor, maximo) {
@@ -209,6 +209,15 @@ export function normalizarMundoResposta(bruto) {
     }
   }
 
+  ['objetivoAtual', 'proximoPasso'].forEach(chave => {
+    if (Object.prototype.hasOwnProperty.call(bruto, chave)) {
+      mundo[chave] =
+        typeof bruto[chave] === 'string'
+          ? textoLimpo(bruto[chave], 300) || null
+          : null;
+    }
+  });
+
   if (Object.prototype.hasOwnProperty.call(bruto, 'evento')) {
     const eventoBruto = bruto.evento;
     const eventoObjeto =
@@ -348,14 +357,15 @@ function respostaSimulada(payload) {
   };
 }
 
-function montarUrlChatCompletions(baseUrl) {
-  const base = String(baseUrl || '').trim().replace(/\/+$/, '');
-  if (!base) {
+function obterProxyUrl(config) {
+  const url = String(config?.proxyUrl || '').trim();
+  if (!url) {
     return '';
   }
-  return /\/chat\/completions$/i.test(base)
-    ? base
-    : `${base}/chat/completions`;
+  if (/SEU-WORKER|SEU_DOMINIO|exemplo\.workers\.dev/i.test(url)) {
+    return '';
+  }
+  return url;
 }
 
 function criarErroRemoto(codigo, mensagem, extras = {}) {
@@ -376,10 +386,13 @@ function criarErroRemoto(codigo, mensagem, extras = {}) {
 
 function mensagemHttp(status) {
   if (status === 401) {
-    return 'A chave do provedor de IA foi recusada. Verifique a configuração.';
+    return 'Sua sessão expirou. Entre novamente para usar a IA real.';
   }
   if (status === 402) {
     return 'A conta da IA está sem créditos. Verifique seu plano ou faturamento.';
+  }
+  if (status === 413) {
+    return 'O pedido para a IA ficou grande demais. Tente uma ação mais curta.';
   }
   if (status === 429) {
     return 'Muitas requisições à IA. Aguarde alguns instantes e tente novamente.';
@@ -390,23 +403,52 @@ function mensagemHttp(status) {
   return `Não foi possível falar com a IA (HTTP ${status}).`;
 }
 
-function montarCorpoRemoto(payload, config) {
-  return {
-    model: config.modelo,
-    temperature: TEMPERATURA_REMOTA,
-    response_format: { type: 'json_object' },
-    messages: [
-      {
-        role: 'system',
-        content:
-          'Responda somente com um objeto JSON válido, sem markdown e sem texto fora do JSON.',
-      },
-      {
-        role: 'user',
-        content: payload.prompt,
-      },
-    ],
-  };
+function montarMensagensRemotas(payload) {
+  return [
+    {
+      role: 'system',
+      content:
+        'Responda somente com um objeto JSON válido, sem markdown e sem texto fora do JSON.',
+    },
+    {
+      role: 'user',
+      content: payload.prompt,
+    },
+  ];
+}
+
+async function obterIdTokenProxy() {
+  try {
+    const auth = obterAuth();
+    const instancia = auth ? auth() : null;
+    const usuario = instancia?.currentUser;
+
+    if (!usuario || typeof usuario.getIdToken !== 'function') {
+      throw criarErroRemoto(
+        'auth',
+        'Entre na sua conta para usar a IA real.',
+      );
+    }
+
+    const token = await usuario.getIdToken();
+    if (typeof token !== 'string' || !token.trim()) {
+      throw criarErroRemoto(
+        'auth',
+        'Sua sessão expirou. Entre novamente para usar a IA real.',
+      );
+    }
+
+    return token.trim();
+  } catch (erro) {
+    if (erro?.remoto) {
+      throw erro;
+    }
+    throw criarErroRemoto(
+      'auth',
+      'Entre na sua conta para usar a IA real.',
+      { causa: erro },
+    );
+  }
 }
 
 function esperar(ms) {
@@ -432,24 +474,17 @@ async function chamarRemotoUmaVez(payload, config) {
     : null;
 
   try {
-    const identificadorSessao = String(
-      payload.contexto?.personagem?.id || 'anime_ia',
-    )
-      .replace(/[^a-zA-Z0-9_-]/g, '')
-      .slice(0, 80);
+    const idToken = await obterIdTokenProxy();
 
-    const cabecalhos = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${config.apiKey}`,
-      'User-Agent': 'anime-ia/0.0.1',
-      'x-opencode-session': `ses_${identificadorSessao || 'anime_ia'}`,
-    };
-
-    const resposta = await fetch(montarUrlChatCompletions(config.baseUrl), {
+    const resposta = await fetch(config.proxyUrl, {
       method: 'POST',
-      headers: cabecalhos,
-      body: JSON.stringify(montarCorpoRemoto(payload, config)),
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${idToken}`,
+        'User-Agent': 'anime-ia/0.0.1',
+      },
+      body: JSON.stringify({ messages: montarMensagensRemotas(payload) }),
       signal: controller ? controller.signal : undefined,
     });
 
@@ -471,6 +506,7 @@ async function chamarRemotoUmaVez(payload, config) {
 
     const conteudo =
       corpo?.choices?.[0]?.message?.content ??
+      corpo?.content ??
       corpo?.resposta ??
       corpo?.narrativa ??
       corpo;
@@ -535,42 +571,58 @@ async function chamarRemoto(payload, config) {
   );
 }
 
+function respostaMock(payload, aviso = null) {
+  const resposta = validarRespostaIA(respostaSimulada(payload), {
+    limiteVida: payload.limites?.variacaoVidaPorTurno,
+    limiteItens: payload.limites?.itensPorTurno,
+  });
+
+  return aviso ? { ...resposta, aviso } : resposta;
+}
+
+/**
+ * Fallback seguro quando o proxy falha: mantém a narrativa/escolhas do mock,
+ * mas não aplica dano, item ou mudança de mundo causados por uma chamada que
+ * não chegou à IA real.
+ */
+function respostaFallbackMock(payload, aviso) {
+  const resposta = respostaMock(payload);
+
+  return {
+    ...resposta,
+    mudancas: { vida: 0, itens: [] },
+    mundo: {},
+    aviso,
+  };
+}
+
 export async function gerarTurno(payload = {}) {
   const config = obterConfigIA();
+  const proxyUrl = obterProxyUrl(config);
   const remotoSolicitado = config.modo === 'remoto';
-  const baseUrl = String(config.baseUrl || config.url || '').trim();
-  const modelo = String(config.modelo || '').trim();
-  const apiKey = String(config.apiKey || '').trim();
-  const podeUsarRemoto =
-    remotoSolicitado && Boolean(baseUrl) && Boolean(modelo) && Boolean(apiKey);
 
-  if (remotoSolicitado && !podeUsarRemoto) {
-    if (!apiKey) {
-      avisarFallbackRemoto(
-        'Chave de API ausente; o app não embute chave de provedor.',
-      );
-    } else {
-      avisarFallbackRemoto(
-        'baseUrl ou modelo ausente em src/ai/config.json.',
-      );
-    }
+  if (!remotoSolicitado) {
+    return respostaMock(payload);
   }
 
-  if (!podeUsarRemoto) {
-    return validarRespostaIA(respostaSimulada(payload), {
-      limiteVida: payload.limites?.variacaoVidaPorTurno,
-      limiteItens: payload.limites?.itensPorTurno,
-    });
+  if (!proxyUrl) {
+    avisarFallbackRemoto('proxyUrl ausente em src/ai/config.json.');
+    return respostaFallbackMock(payload, AVISO_PROXY_AUSENTE);
   }
 
   if (!payload.prompt) {
     throw new ErroIA('O prompt do turno está vazio.');
   }
 
-  return chamarRemoto(payload, {
-    ...config,
-    baseUrl,
-    modelo,
-    apiKey,
-  });
+  try {
+    return await chamarRemoto(payload, { ...config, proxyUrl });
+  } catch (erro) {
+    avisarFallbackRemoto(
+      erro?.message || 'Não foi possível concluir a chamada de IA real.',
+    );
+    return respostaFallbackMock(
+      payload,
+      erro?.codigo === 'auth' ? AVISO_AUTH_IA : AVISO_FALLBACK_IA,
+    );
+  }
 }

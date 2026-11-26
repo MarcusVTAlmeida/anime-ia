@@ -78,6 +78,10 @@ functions/.env.*
 .firebase/
 firebase-debug.log
 
+# Cloudflare Worker: secrets locais
+worker/.dev.vars
+worker/.wrangler/
+
 # Base completa da wiki (fora do bundle; gere com scripts/importWiki.js)
 knowledge-db/
 

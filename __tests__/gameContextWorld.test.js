@@ -19,6 +19,10 @@ import {
 import { sugerirEventoProcedural } from '../src/engine/procedural';
 import { configurarIA } from '../src/ai/aiClient';
 import {
+  configurarFirebase,
+  redefinirFirebase,
+} from '../src/services/firebase';
+import {
   carregarEpilogoPendente,
   removerEpilogoPendente,
   salvarEpilogoPendente,
@@ -77,11 +81,10 @@ beforeEach(async () => {
 afterEach(() => {
   configurarIA({
     modo: 'mock',
-    baseUrl: '',
-    modelo: '',
-    apiKey: '',
+    proxyUrl: '',
     timeoutMs: 30000,
   });
+  redefinirFirebase();
   if (fetchOriginal) {
     global.fetch = fetchOriginal;
   } else {
@@ -211,9 +214,16 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     expect(salvo.eventos[salvo.eventos.length - 1].causaId).toBe(
       sugestao.id,
     );
+
+    const campanhaSalva = await carregarCampanha(personagem.id);
+    expect(campanhaSalva.historicoAcoes).toContain('Observar o porto.');
+    expect(campanhaSalva.diario.length).toBeGreaterThan(0);
+    expect(campanhaSalva.resumoDaHistoria.length).toBeGreaterThan(0);
+    expect(campanhaSalva.resumoDaHistoria.length).toBeLessThanOrEqual(800);
+    expect(campanhaSalva.objetivoAtual).toBeTruthy();
   });
 
-  test('falha remota após retry preserva o mundo e mostra narrativa segura', async () => {
+  test('falha remota após retry cai no mock com aviso e preserva o mundo', async () => {
     const { personagem, campanha } = criarSessaoBase();
     const mundo = criarEstadoInicial('romance-dawn', AGORA, {
       seed: 'seed-falha-remota',
@@ -231,11 +241,17 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
       status: 401,
     });
     global.fetch = fetchMock;
+    configurarFirebase({
+      auth: () => ({
+        currentUser: {
+          getIdToken: jest.fn(async () => 'token-expirado'),
+        },
+      }),
+    });
     configurarIA({
       modo: 'remoto',
-      baseUrl: 'https://api.exemplo/v1',
-      modelo: 'modelo-teste',
-      apiKey: 'chave-recusada',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
     });
 
     let resultado;
@@ -245,8 +261,9 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(resultado.ok).toBe(true);
-    expect(resultado.narrativa).toContain('A cena se desfaz');
-    expect(ultimoContexto.erroTurno).toMatch(/chave do provedor.*recusada/i);
+    expect(resultado.aviso).toMatch(/IA real indisponível/i);
+    expect(resultado.narrativa).toBeTruthy();
+    expect(ultimoContexto.erroTurno).toMatch(/IA real indisponível/i);
     expect(ultimoContexto.mundo.jogador.localAtual).toBe(
       mundoAntes.jogador.localAtual,
     );

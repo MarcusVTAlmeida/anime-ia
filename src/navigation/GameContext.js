@@ -8,16 +8,18 @@ import React, {
   useState,
 } from 'react';
 import { gerarTurno, obterConfigIA } from '../ai/aiClient';
-import { registrarTurno } from '../ai/memory';
+import { atualizarResumoDaHistoria, registrarTurno } from '../ai/memory';
 import { montarPrompt, montarPromptEpilogo } from '../ai/promptBuilder';
 import {
+  MAX_DIARIO,
+  MAX_HISTORICO_ACOES,
   aplicarMudancas,
   atualizarCampanha,
   criarCampanha,
 } from '../engine/estado';
 import { validarMundo } from '../engine/worldRules';
 import { sugerirEventoProcedural } from '../engine/procedural';
-import { normalizarEventos } from '../engine/eventLog';
+import { eventoRepetido, normalizarEventos } from '../engine/eventLog';
 import { salvarEpilogoPendente } from '../services/firebaseSync';
 import {
   carregarCampanha,
@@ -40,6 +42,43 @@ const GameContext = createContext(null);
 
 const NARRATIVA_SEGURA =
   'A cena se desfaz antes que algo contrário às leis deste mundo se firme. O mar devolve a decisão para as suas mãos, e a história segue sem que o impossível aconteça.';
+
+function diarioDoMundo(mundo) {
+  return normalizarEventos(mundo?.eventos).slice(-MAX_DIARIO);
+}
+
+function eventoPropostoPelaResposta(mundoAtual, resposta) {
+  const mundo = resposta?.mundo;
+  if (!mundo || typeof mundo !== 'object') {
+    return null;
+  }
+
+  const resumo = typeof mundo.evento === 'string' ? mundo.evento.trim() : '';
+  if (!resumo) {
+    return null;
+  }
+
+  return {
+    resumo,
+    tipo: mundo.eventoTipo || 'outro',
+    local: mundo.localAtual ?? mundoAtual?.jogador?.localAtual ?? null,
+  };
+}
+
+function respostaRepeteUltimoEvento(mundoAtual, resposta, resultadoMundo) {
+  const ultimo = normalizarEventos(mundoAtual?.eventos).slice(-1)[0];
+  if (!ultimo) {
+    return false;
+  }
+
+  const eventoValidado = resultadoMundo?.alteracoes?.eventoDetalhado;
+  if (eventoValidado && eventoRepetido(ultimo, eventoValidado)) {
+    return true;
+  }
+
+  const eventoBruto = eventoPropostoPelaResposta(mundoAtual, resposta);
+  return eventoBruto ? eventoRepetido(ultimo, eventoBruto) : false;
+}
 
 function resultadoTemViolacaoGrave(resultado) {
   if (!resultado) {
@@ -140,12 +179,12 @@ function campanhaComEpilogo(campanha, texto, causa) {
 
 function iaRemotaDisponivel() {
   const config = obterConfigIA();
+  const proxyUrl = String(config.proxyUrl || '').trim();
 
   return Boolean(
     config.modo === 'remoto' &&
-      config.baseUrl &&
-      config.modelo &&
-      config.apiKey,
+      proxyUrl &&
+      !/SEU-WORKER|SEU_DOMINIO|exemplo\.workers\.dev/i.test(proxyUrl),
   );
 }
 
@@ -327,6 +366,7 @@ export function GameProvider({ universoId, personagemId, children }) {
           localAtual: campanha.localAtual,
           missoes: campanha.missoes,
           mundo: mundoAtual,
+          campanha,
           sugestaoProcedural,
         });
 
@@ -386,13 +426,41 @@ export function GameProvider({ universoId, personagemId, children }) {
               narrativa: NARRATIVA_SEGURA,
             };
             mundoFinal = mundoAtual;
+            resultadoMundo = {
+              mundo: mundoAtual,
+              alteracoes: {},
+              avisos: [],
+              violacoesGraves: [],
+            };
             avisosMundo.push(
               'A IA insistiu em uma mudança fora do cânone; o mundo foi mantido e uma narrativa segura foi exibida.',
             );
           } else {
             resposta = segundaResposta;
+            resultadoMundo = segundoResultado;
             mundoFinal = segundoResultado.mundo;
             avisosMundo.push(...(segundoResultado.avisos || []));
+          }
+        }
+
+        if (respostaRepeteUltimoEvento(mundoAtual, resposta, resultadoMundo)) {
+          const promptAvanco = `${prompt}\n\nAVANÇO OBRIGATÓRIO: a resposta anterior repetiu o último evento do diário. Não repita cenas, locais ou eventos já ocorridos. Avance a trama com uma nova informação, consequência, mudança de local, novo encontro ou conflito. Não reinicie a história nem retorne ao ponto de partida.`;
+
+          const respostaAvanco = await chamarIA(promptAvanco);
+          const resultadoAvanco = validarRespostaDoMundo(respostaAvanco);
+
+          if (!resultadoTemViolacaoGrave(resultadoAvanco)) {
+            resposta = respostaAvanco;
+            resultadoMundo = resultadoAvanco;
+            mundoFinal = resultadoAvanco.mundo;
+            avisosMundo.push(...(resultadoAvanco.avisos || []));
+            avisosMundo.push(
+              'A IA repetiu o último evento; foi solicitado um avanço da trama.',
+            );
+          } else {
+            avisosMundo.push(
+              'A tentativa de avanço violou o cânone; o turno original foi mantido.',
+            );
           }
         }
 
@@ -405,6 +473,27 @@ export function GameProvider({ universoId, personagemId, children }) {
           acao,
           narrativa: resposta.narrativa,
         });
+        const diario = diarioDoMundo(mundoFinal);
+        const historicoAcoes = [
+          ...(Array.isArray(campanha.historicoAcoes)
+            ? campanha.historicoAcoes
+            : []),
+          acao,
+        ].slice(-MAX_HISTORICO_ACOES);
+        const resumoDaHistoria = atualizarResumoDaHistoria({
+          resumoAtual: campanha.resumoDaHistoria,
+          diario,
+          historicoAcoes,
+          totalTurnos: novaMemoria.totalTurnos,
+        });
+        const objetivoAtual =
+          resultadoMundo.alteracoes?.objetivoAtual ||
+          campanha.objetivoAtual ||
+          '';
+        const proximoPasso =
+          resultadoMundo.alteracoes?.proximoPasso ||
+          campanha.proximoPasso ||
+          '';
 
         const localDoMundo = mundoFinal?.jogador?.localAtual;
         const localValidoNoUniverso =
@@ -417,6 +506,11 @@ export function GameProvider({ universoId, personagemId, children }) {
             narrativaAtual: resposta.narrativa,
             escolhasAtuais: resposta.escolhas,
             memoria: novaMemoria,
+            diario,
+            resumoDaHistoria,
+            objetivoAtual,
+            proximoPasso,
+            historicoAcoes,
             ...(localValidoNoUniverso ? { localAtual: localDoMundo } : {}),
           },
           universo,
@@ -427,6 +521,10 @@ export function GameProvider({ universoId, personagemId, children }) {
         }
 
         const morreu = aplicado.personagem.vida <= 0;
+
+        if (resposta.aviso) {
+          setErroTurno(resposta.aviso);
+        }
 
         if (!morreu) {
           const salvamentos = [
@@ -452,7 +550,9 @@ export function GameProvider({ universoId, personagemId, children }) {
             ok: true,
             narrativa: resposta.narrativa,
             escolhas: resposta.escolhas,
+            aviso: resposta.aviso || null,
             avisos: [
+              ...(resposta.aviso ? [resposta.aviso] : []),
               ...aplicado.avisos,
               ...campanhaAtualizada.avisos,
               ...avisosMundo,
@@ -485,7 +585,14 @@ export function GameProvider({ universoId, personagemId, children }) {
                 mundo: mundoFinal,
               },
             });
-            textoEpilogo = respostaEpilogo.narrativa;
+            textoEpilogo = respostaEpilogo.aviso
+              ? construirEpilogoLocal({
+                  universo,
+                  personagem: aplicado.personagem,
+                  mundo: mundoFinal,
+                  causa,
+                })
+              : respostaEpilogo.narrativa;
           } catch {
             textoEpilogo = construirEpilogoLocal({
               universo,
@@ -531,7 +638,9 @@ export function GameProvider({ universoId, personagemId, children }) {
           ok: true,
           narrativa: textoEpilogo,
           escolhas: [],
+          aviso: resposta.aviso || null,
           avisos: [
+            ...(resposta.aviso ? [resposta.aviso] : []),
             ...aplicado.avisos,
             ...campanhaAtualizada.avisos,
             ...avisosMundo,
@@ -549,12 +658,27 @@ export function GameProvider({ universoId, personagemId, children }) {
               acao,
               narrativa: NARRATIVA_SEGURA,
             });
+            const diarioSeguro = diarioDoMundo(mundo);
+            const historicoSeguro = [
+              ...(Array.isArray(campanha.historicoAcoes)
+                ? campanha.historicoAcoes
+                : []),
+              acao,
+            ].slice(-MAX_HISTORICO_ACOES);
             const campanhaSegura = atualizarCampanha(
               campanha,
               {
                 narrativaAtual: NARRATIVA_SEGURA,
                 escolhasAtuais: escolhasSeguras,
                 memoria: novaMemoria,
+                diario: diarioSeguro,
+                resumoDaHistoria: atualizarResumoDaHistoria({
+                  resumoAtual: campanha.resumoDaHistoria,
+                  diario: diarioSeguro,
+                  historicoAcoes: historicoSeguro,
+                  totalTurnos: novaMemoria.totalTurnos,
+                }),
+                historicoAcoes: historicoSeguro,
               },
               universo,
             );

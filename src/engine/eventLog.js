@@ -155,6 +155,21 @@ export function eventoEquivalente(a, b) {
   );
 }
 
+export function eventoRepetido(anterior, novo) {
+  const primeiro = normalizarEvento(anterior);
+  const segundo = normalizarEvento(novo);
+
+  if (!primeiro || !segundo) {
+    return false;
+  }
+
+  return (
+    primeiro.resumo.toLowerCase() === segundo.resumo.toLowerCase() &&
+    primeiro.tipo === segundo.tipo &&
+    (primeiro.local || null) === (segundo.local || null)
+  );
+}
+
 export function temEventoEquivalente(eventos, novoEvento, janela = 5) {
   if (!Array.isArray(eventos) || eventos.length === 0) {
     return false;
