@@ -596,6 +596,23 @@ async function chamarRemotoUmaVez(payload, config) {
   }
 }
 
+function deveRepetirChamadaRemota(erro) {
+  if (!erro?.remoto) {
+    return false;
+  }
+
+  // O Worker já tenta vários modelos. Repetir um 502/504 inteiro só faria o
+  // jogador esperar de novo sem aumentar as chances de sucesso.
+  if (erro.codigo === 'rede') {
+    return true;
+  }
+  if (erro.codigo === 'http') {
+    return erro.status === 429 || erro.status === 503;
+  }
+
+  return false;
+}
+
 async function chamarRemoto(payload, config) {
   let ultimoErro = null;
 
@@ -608,9 +625,16 @@ async function chamarRemoto(payload, config) {
       return await chamarRemotoUmaVez(payload, config);
     } catch (erro) {
       ultimoErro = erro;
-      if (tentativa < MAX_TENTATIVAS_REMOTAS) {
+
+      if (
+        tentativa < MAX_TENTATIVAS_REMOTAS &&
+        deveRepetirChamadaRemota(erro)
+      ) {
         await esperar(300);
+        continue;
       }
+
+      break;
     }
   }
 

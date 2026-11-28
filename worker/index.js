@@ -18,9 +18,9 @@ const CORS_HEADERS = {
 const MAX_BODY_BYTES = 128 * 1024;
 const DEFAULT_MAX_PROMPT_CHARS = 32000;
 const MAX_MENSAGENS = 12;
-const TIMEOUT_POR_MODELO_MS = 6000;
+const TIMEOUT_POR_MODELO_MS = 15000;
 const TEMPO_TOTAL_MODELOS_MS = 28000;
-const TEMPO_RESERVADO_GRATUITOS_MS = 6000;
+const TEMPO_RESERVADO_GRATUITOS_MS = 5000;
 const DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
 
 // Ordem dos pagos por custo-benefício para prompts longos e respostas curtas.
@@ -233,25 +233,42 @@ async function chamarProvedorComFallback(mensagens, env, uid) {
         break;
       }
 
+      const inicioModelo = Date.now();
+      const timeoutModelo = Math.min(TIMEOUT_POR_MODELO_MS, restante);
+
       try {
         const resultado = await chamarProvedor(
           mensagens,
           env,
           uid,
           modelo,
-          Math.min(TIMEOUT_POR_MODELO_MS, restante),
+          timeoutModelo,
         );
 
         if (resultado.ok) {
           return resultado;
         }
 
-        falhas.push({ modelo, status: resultado.status || 0 });
+        const falha = {
+          modelo,
+          status: resultado.status || 0,
+          motivo: 'resposta HTTP não OK',
+          ms: Date.now() - inicioModelo,
+          timeoutMs: timeoutModelo,
+        };
+        falhas.push(falha);
+        console.warn('[worker/ia] modelo falhou', falha);
       } catch (falha) {
-        falhas.push({
+        const registro = {
           modelo,
           status: falha?.name === 'AbortError' ? 504 : 0,
-        });
+          motivo:
+            falha?.name === 'AbortError' ? 'timeout' : 'erro de rede',
+          ms: Date.now() - inicioModelo,
+          timeoutMs: timeoutModelo,
+        };
+        falhas.push(registro);
+        console.warn('[worker/ia] modelo falhou', registro);
       }
     }
   }
@@ -326,6 +343,8 @@ export default {
     }
 
     if (!resultado.ok) {
+      console.error('[worker/ia] todos os modelos falharam', resultado.falhas);
+
       if (
         Array.isArray(resultado.falhas) &&
         resultado.falhas.every(falha => falha.status === 504)

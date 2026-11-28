@@ -71,7 +71,9 @@ wrangler secret put MAX_PROMPT_CHARS --name anime-ia-ai-proxy
 ```
 
 A ordem é fixa no código. O Worker percorre a lista dentro de um orçamento
-total de 28 segundos, com 6 segundos reservados para os gratuitos.
+total de 28 segundos, com até 15 segundos por modelo e 5 segundos reservados
+para os gratuitos. Cada falha de modelo é registrada no log do Worker com
+modelo, status, motivo e duração (sem expor prompt ou token).
 
 ### Ordem dos pagos
 

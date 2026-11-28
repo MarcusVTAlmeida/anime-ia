@@ -433,7 +433,7 @@ describe('modo remoto com fetch simulado', () => {
   test('após duas falhas cai no mock com aviso amigável', async () => {
     const fetchMock = jest.fn().mockResolvedValue({
       ok: false,
-      status: 401,
+      status: 503,
     });
 
     global.fetch = fetchMock;

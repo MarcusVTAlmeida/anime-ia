@@ -283,7 +283,7 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     const mundoAntes = JSON.parse(JSON.stringify(ultimoContexto.mundo));
     const fetchMock = jest.fn().mockResolvedValue({
       ok: false,
-      status: 401,
+      status: 503,
     });
     global.fetch = fetchMock;
     configurarFirebase({
