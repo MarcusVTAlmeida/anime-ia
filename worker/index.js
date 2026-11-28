@@ -10,7 +10,7 @@
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
   'Access-Control-Expose-Headers': 'X-Anime-IA-Model, X-Anime-IA-Origem',
   'Access-Control-Max-Age': '86400',
@@ -612,6 +612,7 @@ export async function corridaComHedge({
 
   // O free pode terminar antes dos 20s, mas só assume a resposta nesse
   // momento se o pago ainda não tiver vencido.
+  let fallbackDelayId = null;
   const fallbackPromise = fallback.promessa.then(resultado => {
     if (!resultado.ok) {
       return resultado;
@@ -623,7 +624,7 @@ export async function corridaComHedge({
     }
 
     return new Promise(resolve => {
-      setTimeout(() => resolve(resultado), espera);
+      fallbackDelayId = setTimeout(() => resolve(resultado), espera);
     });
   });
 
@@ -635,6 +636,9 @@ export async function corridaComHedge({
 
     if (vencedor.indice === 0) {
       fallback.abortar();
+      if (fallbackDelayId) {
+        clearTimeout(fallbackDelayId);
+      }
       return {
         ...vencedor.resultado,
         origem: 'principal',

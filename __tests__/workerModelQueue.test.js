@@ -1,4 +1,4 @@
-import {
+import worker, {
   MODELOS_GRATUITOS,
   MODELOS_PAGOS,
   corridaComHedge,
@@ -344,6 +344,59 @@ describe('fila adaptativa de modelos do Worker', () => {
 
     expect(estado.ordem.indexOf(free)).toBe(indiceAntes);
     expect(estado.estatisticas[free].lentidoes).toBe(0);
+  });
+
+  test('handler POST valida o fluxo completo e expõe o modelo usado', async () => {
+    const fetchOriginal = global.fetch;
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ users: [{ localId: 'uid-teste' }] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          choices: [{ message: { content: '{"narrativa":"ok"}' } }],
+        }),
+      });
+    global.fetch = fetchMock;
+
+    const request = {
+      method: 'POST',
+      headers: {
+        get: nome => {
+          const chave = String(nome).toLowerCase();
+          if (chave === 'authorization') return 'Bearer token-teste';
+          if (chave === 'content-length') return '100';
+          return null;
+        },
+      },
+      text: async () =>
+        JSON.stringify({
+          messages: [{ role: 'user', content: 'teste' }],
+          tarefa: 'turno',
+        }),
+    };
+
+    const env = {
+      FIREBASE_API_KEY: 'firebase-teste',
+      OPENCODE_API_KEY: 'opencode-teste',
+      OPENCODE_BASE_URL: 'https://provedor.exemplo/v1',
+    };
+    const ctx = { waitUntil: promessa => promessa };
+
+    try {
+      const resposta = await worker.fetch(request, env, ctx);
+      expect(resposta.status).toBe(200);
+      expect(resposta.headers.get('x-anime-ia-model')).toBe(
+        MODELOS_PAGOS[0],
+      );
+      const corpo = await resposta.json();
+      expect(corpo.choices).toBeTruthy();
+    } finally {
+      global.fetch = fetchOriginal;
+    }
   });
 
   test('modelo rebaixado só é tentado depois dos modelos à frente', () => {
