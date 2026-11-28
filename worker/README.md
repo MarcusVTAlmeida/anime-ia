@@ -70,9 +70,41 @@ wrangler secret put OPENCODE_BASE_URL --name anime-ia-ai-proxy
 wrangler secret put MAX_PROMPT_CHARS --name anime-ia-ai-proxy
 ```
 
-A ordem é fixa no código. O Worker percorre a lista dentro de um orçamento
-total de 28 segundos, com até 24 segundos para o modelo principal e 4 segundos
-reservados para os gratuitos. Cada falha de modelo é registrada no log do
+## Fila adaptativa global (recomendado)
+
+Sem binding de KV, o Worker aprende a saúde dos modelos apenas dentro de cada
+isolate. Para a fila ser compartilhada entre todos os usuários, crie um
+namespace KV e adicione o binding `MODEL_HEALTH`:
+
+```bash
+wrangler kv namespace create MODEL_HEALTH
+```
+
+Copie o `id` retornado e adicione ao `wrangler.toml` do Worker:
+
+```toml
+[[kv_namespaces]]
+binding = "MODEL_HEALTH"
+id = "ID_DO_NAMESPACE"
+```
+
+Depois faça o deploy com o mesmo nome do seu Worker (no seu caso,
+`anime-ia-proxy`):
+
+```bash
+wrangler deploy worker/index.js --name anime-ia-proxy --compatibility-date 2026-11-26
+```
+
+A fila guarda ordem, falhas, lentidões e cooldown. Um modelo que falha 2 vezes
+seguidas ou fica lento 3 vezes vai para o fim e entra em cooldown (10 minutos
+por falha, 5 minutos por lentidão). Quando volta a responder, sobe uma posição
+por sucesso. Se o pago principal demorar 7s (15s na abertura), um free começa
+em paralelo; o primeiro que responder entrega a cena. Se o free falhar, os
+próximos modelos da fila são tentados.
+
+A ordem inicial é definida no código e passa a ser ajustada pela fila
+adaptativa. O Worker percorre a lista dentro de um orçamento total de 28
+segundos, com até 24 segundos para o modelo principal e hedge de free. Cada falha de modelo é registrada no log do
 Worker com modelo, status, motivo e duração (sem expor prompt ou token).
 Não é seguro usar 30 segundos por modelo: validação, fallback e resposta
 podem ultrapassar o limite de execução da Cloudflare.

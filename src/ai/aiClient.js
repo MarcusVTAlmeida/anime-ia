@@ -535,7 +535,10 @@ async function chamarRemotoUmaVez(payload, config) {
         Authorization: `Bearer ${idToken}`,
         'User-Agent': 'anime-ia/0.0.1',
       },
-      body: JSON.stringify({ messages: montarMensagensRemotas(payload) }),
+      body: JSON.stringify({
+        messages: montarMensagensRemotas(payload),
+        tarefa: payload.tarefa || 'turno',
+      }),
       signal: controller ? controller.signal : undefined,
     });
 

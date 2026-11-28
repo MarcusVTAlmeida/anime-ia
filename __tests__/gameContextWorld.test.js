@@ -382,6 +382,7 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const corpo = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(corpo.tarefa).toBe('abertura');
     expect(corpo.messages[1].content).toContain(
       'BASE DE CONHECIMENTO COMPLETA',
     );

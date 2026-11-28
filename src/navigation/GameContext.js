@@ -365,6 +365,7 @@ async function gerarAberturaComIA({
     gerarTurno({
       prompt: promptDoTurno,
       universoId,
+      tarefa: 'abertura',
       limites: universo.config.limites,
       contexto: {
         universo,

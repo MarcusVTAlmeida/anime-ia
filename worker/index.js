@@ -22,12 +22,23 @@ const MAX_MENSAGENS = 12;
 // Por isso o primeiro modelo pode receber até 24s, mas o total continua em 28s.
 const TIMEOUT_POR_MODELO_MS = 24000;
 const TEMPO_TOTAL_MODELOS_MS = 28000;
-const TEMPO_RESERVADO_GRATUITOS_MS = 4000;
 const DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
+
+// Hedge: se o pago não responder nesse tempo, um free começa em paralelo.
+const GRACE_FREE_MS = 7000;
+const GRACE_FREE_ABERTURA_MS = 15000;
+
+// Manutenção automática da fila global.
+const LIMITE_FALHAS_CONSECUTIVAS = 2;
+const LIMITE_LENTIDAO_CONSECUTIVAS = 3;
+const COOLDOWN_FALHA_MS = 10 * 60 * 1000;
+const COOLDOWN_LENTIDAO_MS = 5 * 60 * 1000;
+const CACHE_ESTADO_MODELOS_MS = 10000;
+const CHAVE_ESTADO_MODELOS = 'modelos:v1';
 
 // Ordem dos pagos por custo-benefício para prompts longos e respostas curtas.
 // Os modelos com restrição regional/treinamento ficam no fim da fila paga.
-const MODELOS_PAGOS = [
+export const MODELOS_PAGOS = [
   'deepseek-v4.1-flash',
   'mimo-v2.6-flash',
   'glm-5.3-flash',
@@ -58,12 +69,271 @@ const MODELOS_PAGOS = [
 ];
 
 // Ordem dos gratuitos do melhor para o pior.
-const MODELOS_GRATUITOS = [
+export const MODELOS_GRATUITOS = [
   'hungerg-free',
   'hy4-flash-free',
   'beam-free',
   'iceman-contributor-free',
 ];
+
+const TODOS_MODELOS = [...MODELOS_PAGOS, ...MODELOS_GRATUITOS];
+
+export function ehGratuito(modelo) {
+  return MODELOS_GRATUITOS.includes(modelo);
+}
+
+export function estadoPadraoModelos() {
+  return {
+    versao: 1,
+    ordem: [...TODOS_MODELOS],
+    estatisticas: Object.fromEntries(
+      TODOS_MODELOS.map(modelo => [
+        modelo,
+        {
+          falhas: 0,
+          lentidoes: 0,
+          cooldownAte: 0,
+          ultimaFalha: null,
+          ultimoSucesso: null,
+          ultimoErro: null,
+        },
+      ]),
+    ),
+    atualizadoEm: new Date(0).toISOString(),
+  };
+}
+
+export function normalizarEstadoModelos(bruto) {
+  const base = estadoPadraoModelos();
+
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) {
+    return base;
+  }
+
+  const vistos = new Set();
+  const ordem = [];
+  const ordemBruta = Array.isArray(bruto.ordem) ? bruto.ordem : [];
+
+  ordemBruta.forEach(valor => {
+    const modelo = typeof valor === 'string' ? valor.trim() : '';
+    if (TODOS_MODELOS.includes(modelo) && !vistos.has(modelo)) {
+      vistos.add(modelo);
+      ordem.push(modelo);
+    }
+  });
+
+  TODOS_MODELOS.forEach(modelo => {
+    if (!vistos.has(modelo)) {
+      vistos.add(modelo);
+      ordem.push(modelo);
+    }
+  });
+
+  const estatisticas = {};
+  TODOS_MODELOS.forEach(modelo => {
+    const brutoStats =
+      bruto.estatisticas && typeof bruto.estatisticas === 'object'
+        ? bruto.estatisticas[modelo] || {}
+        : {};
+
+    estatisticas[modelo] = {
+      falhas: Math.max(0, Number(brutoStats.falhas) || 0),
+      lentidoes: Math.max(0, Number(brutoStats.lentidoes) || 0),
+      cooldownAte: Math.max(0, Number(brutoStats.cooldownAte) || 0),
+      ultimaFalha:
+        typeof brutoStats.ultimaFalha === 'string'
+          ? brutoStats.ultimaFalha
+          : null,
+      ultimoSucesso:
+        typeof brutoStats.ultimoSucesso === 'string'
+          ? brutoStats.ultimoSucesso
+          : null,
+      ultimoErro:
+        typeof brutoStats.ultimoErro === 'string'
+          ? brutoStats.ultimoErro.slice(0, 120)
+          : null,
+    };
+  });
+
+  return {
+    versao: 1,
+    ordem,
+    estatisticas,
+    atualizadoEm:
+      typeof bruto.atualizadoEm === 'string'
+        ? bruto.atualizadoEm
+        : base.atualizadoEm,
+  };
+}
+
+export function ordemDisponivelModelos(estado, agora = Date.now()) {
+  const normalizado = normalizarEstadoModelos(estado);
+  const disponiveis = normalizado.ordem.filter(modelo => {
+    const stats = normalizado.estatisticas[modelo];
+    return !stats || stats.cooldownAte <= agora;
+  });
+
+  return disponiveis.length ? disponiveis : normalizado.ordem;
+}
+
+function moverModeloParaFim(estado, modelo) {
+  estado.ordem = estado.ordem.filter(item => item !== modelo);
+  estado.ordem.push(modelo);
+}
+
+export function registrarFalhaModelo(
+  estado,
+  modelo,
+  motivo = 'falha',
+  agora = Date.now(),
+) {
+  const normalizado = normalizarEstadoModelos(estado);
+  const stats = normalizado.estatisticas[modelo];
+  if (!stats) {
+    return normalizado;
+  }
+
+  stats.falhas += 1;
+  stats.ultimaFalha = new Date(agora).toISOString();
+  stats.ultimoErro = String(motivo || 'falha').slice(0, 120);
+
+  if (stats.falhas >= LIMITE_FALHAS_CONSECUTIVAS) {
+    stats.cooldownAte = agora + COOLDOWN_FALHA_MS;
+    stats.falhas = 0;
+    stats.lentidoes = 0;
+    moverModeloParaFim(normalizado, modelo);
+  }
+
+  normalizado.atualizadoEm = new Date(agora).toISOString();
+  return normalizado;
+}
+
+export function registrarLentidaoModelo(
+  estado,
+  modelo,
+  agora = Date.now(),
+) {
+  const normalizado = normalizarEstadoModelos(estado);
+  const stats = normalizado.estatisticas[modelo];
+  if (!stats) {
+    return normalizado;
+  }
+
+  stats.lentidoes += 1;
+
+  if (stats.lentidoes >= LIMITE_LENTIDAO_CONSECUTIVAS) {
+    stats.cooldownAte = agora + COOLDOWN_LENTIDAO_MS;
+    stats.falhas = 0;
+    stats.lentidoes = 0;
+    moverModeloParaFim(normalizado, modelo);
+  }
+
+  normalizado.atualizadoEm = new Date(agora).toISOString();
+  return normalizado;
+}
+
+export function registrarSucessoModelo(
+  estado,
+  modelo,
+  agora = Date.now(),
+  { promover = true } = {},
+) {
+  const normalizado = normalizarEstadoModelos(estado);
+  const stats = normalizado.estatisticas[modelo];
+  if (!stats) {
+    return normalizado;
+  }
+
+  const estavaRebaixado =
+    stats.falhas > 0 || stats.lentidoes > 0 || stats.cooldownAte > 0;
+
+  stats.falhas = 0;
+  stats.lentidoes = 0;
+  stats.cooldownAte = 0;
+  stats.ultimoSucesso = new Date(agora).toISOString();
+  stats.ultimoErro = null;
+
+  if (promover && !ehGratuito(modelo) && estavaRebaixado) {
+    const indice = normalizado.ordem.indexOf(modelo);
+    if (indice > 0) {
+      const anterior = normalizado.ordem[indice - 1];
+      normalizado.ordem[indice - 1] = modelo;
+      normalizado.ordem[indice] = anterior;
+    }
+  }
+
+  normalizado.atualizadoEm = new Date(agora).toISOString();
+  return normalizado;
+}
+
+let estadoMemoriaModelos = estadoPadraoModelos();
+let cacheEstadoModelos = {
+  valor: null,
+  expiraEm: 0,
+};
+let avisoKvEmitido = false;
+
+async function lerEstadoModelos(env) {
+  const agora = Date.now();
+
+  if (!env?.MODEL_HEALTH?.get && !avisoKvEmitido) {
+    avisoKvEmitido = true;
+    console.warn(
+      '[worker/ia] MODEL_HEALTH KV ausente; a fila adaptativa fica apenas neste isolate. Adicione o binding para compartilhar entre usuários.',
+    );
+  }
+
+  if (
+    cacheEstadoModelos.valor &&
+    cacheEstadoModelos.expiraEm > agora
+  ) {
+    return normalizarEstadoModelos(cacheEstadoModelos.valor);
+  }
+
+  let bruto = null;
+
+  if (env?.MODEL_HEALTH?.get) {
+    try {
+      bruto = await env.MODEL_HEALTH.get(CHAVE_ESTADO_MODELOS, 'json');
+    } catch {
+      bruto = null;
+    }
+  }
+
+  const estado = normalizarEstadoModelos(bruto || estadoMemoriaModelos);
+  estadoMemoriaModelos = estado;
+  cacheEstadoModelos = {
+    valor: estado,
+    expiraEm: agora + CACHE_ESTADO_MODELOS_MS,
+  };
+
+  return normalizarEstadoModelos(estado);
+}
+
+async function gravarEstadoModelos(env, estado, ctx) {
+  const normalizado = normalizarEstadoModelos(estado);
+  estadoMemoriaModelos = normalizado;
+  cacheEstadoModelos = {
+    valor: normalizado,
+    expiraEm: Date.now() + CACHE_ESTADO_MODELOS_MS,
+  };
+
+  if (!env?.MODEL_HEALTH?.put) {
+    return;
+  }
+
+  const promessa = env.MODEL_HEALTH.put(
+    CHAVE_ESTADO_MODELOS,
+    JSON.stringify(normalizado),
+  ).catch(() => {});
+
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(promessa);
+    return;
+  }
+
+  await promessa;
+}
 
 function json(dados, status = 200) {
   return new Response(JSON.stringify(dados), {
@@ -166,17 +436,27 @@ async function chamarProvedor(
   uid,
   modelo,
   timeoutMs = TIMEOUT_POR_MODELO_MS,
+  controllerExterno = null,
 ) {
   if (!env.OPENCODE_API_KEY) {
-    throw new Error('OPENCODE_API_KEY ausente no Worker.');
+    return {
+      ok: false,
+      status: 0,
+      motivo: 'OPENCODE_API_KEY ausente',
+      modelo,
+    };
   }
 
   const baseUrl = String(env.OPENCODE_BASE_URL || DEFAULT_BASE_URL).replace(
     /\/+$/,
     '',
   );
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), Math.max(1000, timeoutMs));
+  const controller = controllerExterno || new AbortController();
+  let motivoAbort = null;
+  const timer = setTimeout(() => {
+    motivoAbort = 'timeout';
+    controller.abort();
+  }, Math.max(1000, timeoutMs));
 
   try {
     const resposta = await fetch(`${baseUrl}/chat/completions`, {
@@ -204,6 +484,8 @@ async function chamarProvedor(
       return {
         ok: false,
         status: resposta.status,
+        motivo: 'resposta HTTP não OK',
+        modelo,
       };
     }
 
@@ -212,74 +494,324 @@ async function chamarProvedor(
       dados: await resposta.json(),
       modelo,
     };
+  } catch (falha) {
+    return {
+      ok: false,
+      status: falha?.name === 'AbortError' ? 504 : 0,
+      motivo:
+        motivoAbort ||
+        (falha?.name === 'AbortError' ? 'abortado' : 'erro de rede'),
+      abortado: Boolean(falha?.name === 'AbortError' && !motivoAbort),
+      modelo,
+    };
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function chamarProvedorComFallback(mensagens, env, uid) {
-  const falhas = [];
-  const inicio = Date.now();
-  const grupos = [
-    { modelos: MODELOS_PAGOS, reserva: TEMPO_RESERVADO_GRATUITOS_MS },
-    { modelos: MODELOS_GRATUITOS, reserva: 0 },
-  ];
+function iniciarTentativa({
+  mensagens,
+  env,
+  uid,
+  modelo,
+  timeoutMs,
+}) {
+  const controller = new AbortController();
+  const promessa = chamarProvedor(
+    mensagens,
+    env,
+    uid,
+    modelo,
+    timeoutMs,
+    controller,
+  ).then(resultado => ({ ...resultado, modelo }));
 
-  for (const grupo of grupos) {
-    for (const modelo of grupo.modelos) {
-      const restante =
-        TEMPO_TOTAL_MODELOS_MS - (Date.now() - inicio) - grupo.reserva;
+  return {
+    modelo,
+    promessa,
+    abortar: () => controller.abort(),
+  };
+}
 
-      if (restante < 1000) {
-        falhas.push({ modelo, status: 0, motivo: 'tempo total esgotado' });
-        break;
-      }
+function primeiroSucesso(promessas) {
+  return new Promise((resolve, reject) => {
+    let pendentes = promessas.length;
+    const falhas = new Array(promessas.length);
 
-      const inicioModelo = Date.now();
-      const timeoutModelo = Math.min(TIMEOUT_POR_MODELO_MS, restante);
+    promessas.forEach((promessa, indice) => {
+      promessa
+        .then(resultado => {
+          if (resultado.ok) {
+            resolve({ indice, resultado });
+            return;
+          }
 
-      try {
-        const resultado = await chamarProvedor(
-          mensagens,
-          env,
-          uid,
-          modelo,
-          timeoutModelo,
-        );
+          falhas[indice] = resultado;
+          pendentes -= 1;
+          if (pendentes === 0) {
+            reject(falhas);
+          }
+        })
+        .catch(falhaCapturada => {
+          falhas[indice] = {
+            ok: false,
+            status: 0,
+            motivo: 'erro no modelo',
+            modelo: 'desconhecido',
+            erro: falhaCapturada,
+          };
+          pendentes -= 1;
+          if (pendentes === 0) {
+            reject(falhas);
+          }
+        });
+    });
+  });
+}
 
-        if (resultado.ok) {
-          return resultado;
-        }
+export async function corridaComHedge({
+  principal,
+  principalId,
+  iniciarFallback,
+  graceMs,
+}) {
+  let principalResultado = null;
+  const principalPromise = principal.promessa.then(resultado => {
+    principalResultado = resultado;
+    return resultado;
+  });
 
-        const falha = {
-          modelo,
-          status: resultado.status || 0,
-          motivo: 'resposta HTTP não OK',
-          ms: Date.now() - inicioModelo,
-          timeoutMs: timeoutModelo,
-        };
-        falhas.push(falha);
-        console.warn('[worker/ia] modelo falhou', falha);
-      } catch (falha) {
-        const registro = {
-          modelo,
-          status: falha?.name === 'AbortError' ? 504 : 0,
-          motivo:
-            falha?.name === 'AbortError' ? 'timeout' : 'erro de rede',
-          ms: Date.now() - inicioModelo,
-          timeoutMs: timeoutModelo,
-        };
-        falhas.push(registro);
-        console.warn('[worker/ia] modelo falhou', registro);
-      }
-    }
+  let timerId = null;
+  const timerPromise = new Promise(resolve => {
+    timerId = setTimeout(
+      () => resolve({ tipo: 'timer' }),
+      Math.max(0, graceMs),
+    );
+  });
+
+  const primeiro = await Promise.race([
+    principalPromise.then(resultado => ({ tipo: 'principal', resultado })),
+    timerPromise,
+  ]);
+  clearTimeout(timerId);
+
+  if (primeiro.tipo === 'principal') {
+    return {
+      ...primeiro.resultado,
+      origem: 'principal',
+      fallbackIniciado: false,
+    };
   }
 
-  return { ok: false, falhas };
+  const fallback = iniciarFallback();
+  if (!fallback) {
+    const resultado = await principalPromise;
+    return {
+      ...resultado,
+      origem: 'principal',
+      fallbackIniciado: false,
+    };
+  }
+
+  try {
+    const vencedor = await primeiroSucesso([
+      principalPromise,
+      fallback.promessa,
+    ]);
+
+    if (vencedor.indice === 0) {
+      fallback.abortar();
+      return {
+        ...vencedor.resultado,
+        origem: 'principal',
+        fallbackIniciado: true,
+      };
+    }
+
+    principal.abortar();
+    const principalFalhou = Boolean(
+      principalResultado && principalResultado.ok === false,
+    );
+
+    return {
+      ...vencedor.resultado,
+      origem: 'fallback',
+      fallbackIniciado: true,
+      principalFalhou,
+      principalLento: !principalFalhou,
+    };
+  } catch (falhas) {
+    return {
+      ok: false,
+      origem: 'ambos',
+      fallbackIniciado: true,
+      falhas: falhas.filter(Boolean),
+    };
+  }
+}
+
+export async function executarModelos({
+  mensagens,
+  env,
+  ctx,
+  uid,
+  tarefa,
+  estado,
+}) {
+  const inicio = Date.now();
+  const graceMs =
+    tarefa === 'abertura' ? GRACE_FREE_ABERTURA_MS : GRACE_FREE_MS;
+  const tentados = new Set();
+  const falhasGerais = [];
+  let priorizarGratuito = false;
+
+  while (Date.now() - inicio < TEMPO_TOTAL_MODELOS_MS) {
+    const agora = Date.now();
+    const ordem = ordemDisponivelModelos(estado, agora);
+    const pendentes = ordem.filter(modelo => !tentados.has(modelo));
+    const principalId = priorizarGratuito
+      ? pendentes.find(ehGratuito) || pendentes[0]
+      : pendentes[0];
+
+    if (!principalId) {
+      break;
+    }
+
+    tentados.add(principalId);
+    const restante = TEMPO_TOTAL_MODELOS_MS - (Date.now() - inicio);
+
+    if (restante < 1000) {
+      break;
+    }
+
+    const principal = iniciarTentativa({
+      mensagens,
+      env,
+      uid,
+      modelo: principalId,
+      timeoutMs: Math.min(TIMEOUT_POR_MODELO_MS, restante),
+    });
+
+    const fallbackId = ehGratuito(principalId)
+      ? null
+      : ordem.find(
+          modelo => !tentados.has(modelo) && ehGratuito(modelo),
+        );
+
+    const iniciarFallback = () => {
+      if (!fallbackId || tentados.has(fallbackId)) {
+        return null;
+      }
+
+      tentados.add(fallbackId);
+      const restanteFallback =
+        TEMPO_TOTAL_MODELOS_MS - (Date.now() - inicio);
+
+      if (restanteFallback < 1000) {
+        return null;
+      }
+
+      return iniciarTentativa({
+        mensagens,
+        env,
+        uid,
+        modelo: fallbackId,
+        timeoutMs: Math.min(TIMEOUT_POR_MODELO_MS, restanteFallback),
+      });
+    };
+
+    const resultado = await corridaComHedge({
+      principal,
+      principalId,
+      iniciarFallback,
+      graceMs: Math.min(graceMs, restante),
+    });
+
+    if (resultado.ok) {
+      if (resultado.origem === 'fallback') {
+        if (resultado.principalFalhou) {
+          estado = registrarFalhaModelo(
+            estado,
+            principalId,
+            'falha antes do fallback',
+            Date.now(),
+          );
+        } else {
+          estado = registrarLentidaoModelo(
+            estado,
+            principalId,
+            Date.now(),
+          );
+        }
+
+        estado = registrarSucessoModelo(
+          estado,
+          resultado.modelo,
+          Date.now(),
+          { promover: false },
+        );
+      } else {
+        estado = registrarSucessoModelo(
+          estado,
+          resultado.modelo,
+          Date.now(),
+        );
+      }
+
+      await gravarEstadoModelos(env, estado, ctx);
+      console.log('[worker/ia] resposta', {
+        modelo: resultado.modelo,
+        origem: resultado.origem,
+        tarefa,
+        ms: Date.now() - inicio,
+      });
+      return {
+        ok: true,
+        dados: resultado.dados,
+        modelo: resultado.modelo,
+        origem: resultado.origem,
+        estado,
+      };
+    }
+
+    const falhasDoTurno =
+      resultado.origem === 'ambos'
+        ? resultado.falhas
+        : [
+            {
+              modelo: principalId,
+              status: resultado.status || 0,
+              motivo: resultado.motivo || 'falha',
+            },
+          ];
+
+    falhasDoTurno.forEach(falha => {
+      falhasGerais.push(falha);
+      estado = registrarFalhaModelo(
+        estado,
+        falha.modelo,
+        falha.motivo || 'falha',
+        Date.now(),
+      );
+      console.warn('[worker/ia] modelo falhou', {
+        ...falha,
+        tarefa,
+      });
+    });
+
+    // Depois de qualquer falha, os frees cobrem a resposta atual. Se todos
+    // falharem, o próximo pago da fila é tentado. O segundo pago vira
+    // principal nas próximas requisições se o primeiro for rebaixado.
+    priorizarGratuito = true;
+
+    await gravarEstadoModelos(env, estado, ctx);
+  }
+
+  return { ok: false, falhas: falhasGerais, estado };
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
@@ -337,9 +869,18 @@ export default {
       return erro('Sessão inválida ou expirada.', 401);
     }
 
+    const tarefa = dados?.tarefa === 'abertura' ? 'abertura' : 'turno';
     let resultado;
     try {
-      resultado = await chamarProvedorComFallback(mensagens, env, uid);
+      const estado = await lerEstadoModelos(env);
+      resultado = await executarModelos({
+        mensagens,
+        env,
+        ctx,
+        uid,
+        tarefa,
+        estado,
+      });
     } catch {
       return erro('Não foi possível falar com o provedor de IA.', 502);
     }
