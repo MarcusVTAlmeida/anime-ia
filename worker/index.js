@@ -18,9 +18,11 @@ const CORS_HEADERS = {
 const MAX_BODY_BYTES = 128 * 1024;
 const DEFAULT_MAX_PROMPT_CHARS = 32000;
 const MAX_MENSAGENS = 12;
-const TIMEOUT_POR_MODELO_MS = 15000;
+// O Worker inteiro precisa caber com folga no limite de ~30s da Cloudflare.
+// Por isso o primeiro modelo pode receber até 24s, mas o total continua em 28s.
+const TIMEOUT_POR_MODELO_MS = 24000;
 const TEMPO_TOTAL_MODELOS_MS = 28000;
-const TEMPO_RESERVADO_GRATUITOS_MS = 5000;
+const TEMPO_RESERVADO_GRATUITOS_MS = 4000;
 const DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
 
 // Ordem dos pagos por custo-benefício para prompts longos e respostas curtas.
