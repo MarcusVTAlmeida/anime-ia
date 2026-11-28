@@ -476,10 +476,23 @@ async function chamarProvedor(
     });
 
     if (!resposta.ok) {
+      let detalhe = '';
+      try {
+        const corpoErro = await resposta.json();
+        detalhe = String(
+          corpoErro?.error?.message ||
+            corpoErro?.message ||
+            corpoErro?.error ||
+            '',
+        ).slice(0, 200);
+      } catch {
+        detalhe = '';
+      }
+
       return {
         ok: false,
         status: resposta.status,
-        motivo: 'resposta HTTP não OK',
+        motivo: `HTTP ${resposta.status}${detalhe ? `: ${detalhe}` : ''}`,
         modelo,
       };
     }
@@ -892,7 +905,11 @@ export default {
     let uid;
     try {
       uid = await validarIdToken(token, env);
-    } catch {
+    } catch (falha) {
+      console.error(
+        '[worker/ia] erro ao validar token',
+        falha?.message || falha,
+      );
       return erro('Não foi possível validar a autenticação.', 502);
     }
 
@@ -912,7 +929,11 @@ export default {
         tarefa,
         estado,
       });
-    } catch {
+    } catch (falha) {
+      console.error(
+        '[worker/ia] erro ao executar modelos',
+        falha?.stack || falha?.message || falha,
+      );
       return erro('Não foi possível falar com o provedor de IA.', 502);
     }
 
