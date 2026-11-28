@@ -8,8 +8,16 @@ import React, {
   useState,
 } from 'react';
 import { gerarTurno, obterConfigIA } from '../ai/aiClient';
-import { atualizarResumoDaHistoria, registrarTurno } from '../ai/memory';
-import { montarPrompt, montarPromptEpilogo } from '../ai/promptBuilder';
+import {
+  atualizarResumoDaHistoria,
+  registrarAcontecimentos,
+  registrarTurno,
+} from '../ai/memory';
+import {
+  montarPrompt,
+  montarPromptAbertura,
+  montarPromptEpilogo,
+} from '../ai/promptBuilder';
 import {
   MAX_DIARIO,
   MAX_HISTORICO_ACOES,
@@ -136,6 +144,27 @@ function nomeDoNpc(universo, id) {
   const canonico = universo?.knowledge?.getNPC?.(id);
   const original = (universo?.npcs || []).find(npc => npc.id === id);
   return canonico?.nome || original?.nome || id;
+}
+
+function nomeDoNpcNaMemoria(universo, mundo, id) {
+  return mundo?.personagens?.[id]?.nome || nomeDoNpc(universo, id);
+}
+
+function nomeDoLocal(universo, id) {
+  if (!id) {
+    return '';
+  }
+  const canonico = universo?.knowledge?.getIsland?.(id);
+  const original = (universo?.locais || []).find(local => local.id === id);
+  return canonico?.nome || original?.nome || id;
+}
+
+function nomeDaFruta(universo, id) {
+  if (!id) {
+    return '';
+  }
+  const canonica = universo?.knowledge?.getFruta?.(id);
+  return canonica?.nome || id;
 }
 
 function construirEpilogoLocal({ universo, personagem, mundo, causa }) {
@@ -281,6 +310,240 @@ function iaRemotaDisponivel() {
   );
 }
 
+function limitarMudancasDaAbertura(mundoResposta) {
+  if (!mundoResposta || typeof mundoResposta !== 'object') {
+    return {};
+  }
+
+  return {
+    ...mundoResposta,
+    localAtual: null,
+    frutaComida: null,
+    haki: {},
+    recompensa: null,
+    segredoRevelado: null,
+    pistas: Array.isArray(mundoResposta.pistas)
+      ? mundoResposta.pistas.slice(0, 1)
+      : [],
+    eventoTipo: 'inicial',
+    eventoOrigem: 'inicial',
+    eventoCausaId: null,
+  };
+}
+
+/**
+ * Gera a primeira cena com a base completa. Se qualquer etapa falhar, mantém
+ * a abertura local já salva e marca a campanha para não repetir a tentativa.
+ */
+async function gerarAberturaComIA({
+  universo,
+  universoId,
+  personagem,
+  campanha,
+  mundo,
+}) {
+  if (
+    !iaRemotaDisponivel() ||
+    campanha?.aberturaIA?.status !== 'pendente' ||
+    (Number(campanha?.memoria?.totalTurnos) || 0) > 0 ||
+    !mundo
+  ) {
+    return { personagem, campanha, mundo, aviso: null };
+  }
+
+  const opcoesMundo = {
+    acao: 'abertura da campanha',
+    locaisValidos: (universo.locais || []).map(local => local.id),
+    locais: universo.locais || [],
+    npcs: universo.npcs || [],
+    pistas: campanha.pistas || [],
+    segredos: campanha.segredos || [],
+    sugestaoProcedural: null,
+  };
+
+  const chamar = promptDoTurno =>
+    gerarTurno({
+      prompt: promptDoTurno,
+      universoId,
+      limites: universo.config.limites,
+      contexto: {
+        universo,
+        personagem,
+        memoria: campanha.memoria,
+        acao: 'abertura',
+        localAtual: mundo?.jogador?.localAtual || campanha.localAtual,
+        mundo,
+        inicio: campanha.inicio,
+      },
+    });
+
+  const finalizarComAberturaLocal = async aviso => {
+    const resultado = atualizarCampanha(
+      campanha,
+      {
+        aberturaIA: {
+          status: 'local',
+          origem: 'local',
+          geradaEm: new Date().toISOString(),
+          narrativa:
+            campanha?.inicio?.abertura || campanha.narrativaAtual || '',
+          aviso,
+        },
+      },
+      universo,
+    );
+    const campanhaFinal = resultado.valido ? resultado.campanha : campanha;
+
+    try {
+      await salvarCampanha(campanhaFinal);
+    } catch {
+      // Mantém a sessão em memória mesmo se o espelho local falhar.
+    }
+
+    return {
+      personagem,
+      campanha: campanhaFinal,
+      mundo,
+      aviso,
+    };
+  };
+
+  let prompt;
+  try {
+    prompt = montarPromptAbertura({ universo, personagem, campanha, mundo });
+  } catch (erro) {
+    return finalizarComAberturaLocal(
+      mensagemDeErro(erro, 'A abertura local foi mantida.'),
+    );
+  }
+
+  let resposta;
+  try {
+    resposta = await chamar(prompt);
+  } catch (erro) {
+    return finalizarComAberturaLocal(
+      mensagemDeErro(
+        erro,
+        'A IA não respondeu; a abertura local foi mantida.',
+      ),
+    );
+  }
+
+  if (resposta.aviso) {
+    return finalizarComAberturaLocal(resposta.aviso);
+  }
+
+  let resultadoMundo = validarMundo(
+    mundo,
+    limitarMudancasDaAbertura(resposta.mundo),
+    opcoesMundo,
+  );
+
+  if (resultadoTemViolacaoGrave(resultadoMundo)) {
+    const promptCorrigido = `${prompt}\n\nCORREÇÃO OBRIGATÓRIA DA ABERTURA: a proposta anterior violou as regras abaixo. Refaça a cena sem repetir a violação e sem inventar personagens, ilhas ou frutas.\n${descreverViolacoes(
+      resultadoMundo,
+    )}`;
+
+    try {
+      const segundaResposta = await chamar(promptCorrigido);
+      const segundoResultado = validarMundo(
+        mundo,
+        limitarMudancasDaAbertura(segundaResposta.mundo),
+        opcoesMundo,
+      );
+
+      if (
+        segundaResposta.aviso ||
+        resultadoTemViolacaoGrave(segundoResultado)
+      ) {
+        return finalizarComAberturaLocal(
+          'A IA propôs uma abertura fora do cânone; a abertura local foi mantida.',
+        );
+      }
+
+      resposta = segundaResposta;
+      resultadoMundo = segundoResultado;
+    } catch (erro) {
+      return finalizarComAberturaLocal(
+        mensagemDeErro(
+          erro,
+          'A IA não respondeu; a abertura local foi mantida.',
+        ),
+      );
+    }
+  }
+
+  // A abertura é narrativa: não concede itens, dano, fruta ou progressão.
+  const aplicado = aplicarMudancas(
+    personagem,
+    { vida: 0, itens: [] },
+    universo,
+  );
+  if (!aplicado.valido) {
+    return finalizarComAberturaLocal(
+      'A abertura proposta não passou na validação do personagem.',
+    );
+  }
+
+  const mundoFinal = resultadoMundo.mundo || mundo;
+  const diario = diarioDoMundo(mundoFinal);
+  const pistasAbertura = [
+    ...(Array.isArray(campanha.pistas) ? campanha.pistas : []),
+    ...(resultadoMundo.alteracoes?.pistas || []),
+  ];
+  const resumoDaHistoria = atualizarResumoDaHistoria({
+    resumoAtual: campanha.resumoDaHistoria,
+    diario,
+    historicoAcoes: campanha.historicoAcoes,
+    totalTurnos: campanha.memoria?.totalTurnos || 0,
+  });
+  const campanhaAtualizada = atualizarCampanha(
+    campanha,
+    {
+      narrativaAtual: resposta.narrativa,
+      escolhasAtuais: resposta.escolhas,
+      diario,
+      pistas: pistasAbertura,
+      resumoDaHistoria,
+      objetivoAtual:
+        resultadoMundo.alteracoes?.objetivoAtual || campanha.objetivoAtual,
+      proximoPasso:
+        resultadoMundo.alteracoes?.proximoPasso || campanha.proximoPasso,
+      aberturaIA: {
+        status: 'gerada',
+        origem: 'ia',
+        geradaEm: new Date().toISOString(),
+        narrativa: resposta.narrativa,
+        aviso: null,
+      },
+    },
+    universo,
+  );
+
+  if (!campanhaAtualizada.valido) {
+    return finalizarComAberturaLocal(
+      'A abertura proposta não passou na validação da campanha.',
+    );
+  }
+
+  try {
+    await Promise.all([
+      salvarPersonagem(aplicado.personagem),
+      salvarCampanha(campanhaAtualizada.campanha),
+      salvarMundo(universoId, personagem.id, mundoFinal),
+    ]);
+  } catch {
+    // A abertura continua válida em memória; o próximo salvamento persiste.
+  }
+
+  return {
+    personagem: aplicado.personagem,
+    campanha: campanhaAtualizada.campanha,
+    mundo: mundoFinal,
+    aviso: null,
+  };
+}
+
 export function GameProvider({ universoId, personagemId, children }) {
   const universo = useMemo(() => getUniverso(universoId), [universoId]);
   const tema = useMemo(() => obterTema(universo), [universo]);
@@ -293,6 +556,7 @@ export function GameProvider({ universoId, personagemId, children }) {
   const [pensando, setPensando] = useState(false);
   const [erroTurno, setErroTurno] = useState(null);
   const [salvandoMissoes, setSalvandoMissoes] = useState(false);
+  const [preparandoAbertura, setPreparandoAbertura] = useState(false);
   const turnoEmAndamento = useRef(false);
 
   useEffect(() => {
@@ -413,13 +677,44 @@ export function GameProvider({ universoId, personagemId, children }) {
           }
         }
 
+        let personagemFinal = personagemSalvo;
+        let campanhaFinal = campanhaSalva;
+        let mundoFinal = mundoSalvo;
+
+        if (
+          campanhaFinal?.aberturaIA?.status === 'pendente' &&
+          (Number(campanhaFinal?.memoria?.totalTurnos) || 0) === 0 &&
+          iaRemotaDisponivel()
+        ) {
+          if (ativo) {
+            setPreparandoAbertura(true);
+          }
+
+          try {
+            const abertura = await gerarAberturaComIA({
+              universo,
+              universoId,
+              personagem: personagemFinal,
+              campanha: campanhaFinal,
+              mundo: mundoFinal,
+            });
+            personagemFinal = abertura.personagem;
+            campanhaFinal = abertura.campanha;
+            mundoFinal = abertura.mundo;
+          } finally {
+            if (ativo) {
+              setPreparandoAbertura(false);
+            }
+          }
+        }
+
         if (!ativo) {
           return;
         }
 
-        setPersonagem(personagemSalvo);
-        setCampanha(campanhaSalva);
-        setMundo(mundoSalvo || null);
+        setPersonagem(personagemFinal);
+        setCampanha(campanhaFinal);
+        setMundo(mundoFinal || null);
       } catch (erro) {
         if (ativo) {
           setErroCarga(
@@ -599,6 +894,33 @@ export function GameProvider({ universoId, personagemId, children }) {
           acao,
           narrativa: resposta.narrativa,
         });
+        const nomesPersonagens = {};
+        (resultadoMundo.alteracoes?.npcs || []).forEach(item => {
+          if (item?.id) {
+            nomesPersonagens[item.id] = nomeDoNpcNaMemoria(
+              universo,
+              mundoFinal,
+              item.id,
+            );
+          }
+        });
+        const segredoReveladoId =
+          resultadoMundo.alteracoes?.segredoRevelado || null;
+        const segredoTitulo = segredoReveladoId
+          ? (campanha.segredos || []).find(
+              segredo => segredo.id === segredoReveladoId,
+            )?.titulo || ''
+          : '';
+        const memoriaDoTurno = registrarAcontecimentos(novaMemoria, {
+          acao,
+          evento: resultadoMundo.alteracoes?.eventoDetalhado || null,
+          alteracoes: resultadoMundo.alteracoes || null,
+          personagens: mundoFinal?.personagens || {},
+          nomesPersonagens,
+          nomeLocal: nomeDoLocal(universo, mundoFinal?.jogador?.localAtual),
+          frutaNome: nomeDaFruta(universo, mundoFinal?.jogador?.fruta),
+          segredoTitulo,
+        });
         const diario = diarioDoMundo(mundoFinal);
         const historicoAcoes = [
           ...(Array.isArray(campanha.historicoAcoes)
@@ -610,7 +932,7 @@ export function GameProvider({ universoId, personagemId, children }) {
           resumoAtual: campanha.resumoDaHistoria,
           diario,
           historicoAcoes,
-          totalTurnos: novaMemoria.totalTurnos,
+          totalTurnos: memoriaDoTurno.totalTurnos,
         });
         const pistas = [
           ...(Array.isArray(campanha.pistas) ? campanha.pistas : []),
@@ -645,7 +967,7 @@ export function GameProvider({ universoId, personagemId, children }) {
           {
             narrativaAtual: resposta.narrativa,
             escolhasAtuais: resposta.escolhas,
-            memoria: novaMemoria,
+            memoria: memoriaDoTurno,
             diario,
             resumoDaHistoria,
             objetivoAtual,
@@ -721,7 +1043,7 @@ export function GameProvider({ universoId, personagemId, children }) {
               contexto: {
                 universo,
                 personagem: aplicado.personagem,
-                memoria: novaMemoria,
+                memoria: memoriaDoTurno,
                 acao: 'epilogo',
                 localAtual: mundoFinal?.jogador?.localAtual,
                 mundo: mundoFinal,
@@ -919,6 +1241,7 @@ export function GameProvider({ universoId, personagemId, children }) {
       pensando,
       erroTurno,
       salvandoMissoes,
+      preparandoAbertura,
       executarTurno,
       alternarMissao,
       limparErro,
@@ -935,6 +1258,7 @@ export function GameProvider({ universoId, personagemId, children }) {
       pensando,
       erroTurno,
       salvandoMissoes,
+      preparandoAbertura,
       executarTurno,
       alternarMissao,
       limparErro,

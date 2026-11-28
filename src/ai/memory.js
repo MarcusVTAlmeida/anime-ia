@@ -2,12 +2,18 @@ import {
   criarMemoria,
   normalizarMemoria,
   MAX_RESUMO_HISTORIA,
+  MAX_RESUMO_MEMORIA,
+  MAX_FATOS_MEMORIA,
+  MAX_DECISOES_MEMORIA,
+  MAX_CARACTERES_FATO,
+  MAX_CARACTERES_DECISAO,
 } from '../engine/estado';
 
 /**
  * Memória narrativa da campanha.
- * - mantém os últimos turnos no estado serializável;
- * - fornece um recorte curto para o prompt;
+ * - mantém os últimos turnos no estado serializável (interações recentes);
+ * - preserva fatos permanentes e decisões importantes em listas próprias,
+ *   sem reescrever o diário nem o histórico de ações;
  * - a cada 10 turnos gera um resumo acumulado;
  * - mantém também um resumo curto da aventura para evitar histórias circulares.
  */
@@ -19,10 +25,32 @@ export const TURNOS_POR_RESUMO_HISTORIA = 4;
 export const EVENTOS_NO_RESUMO_HISTORIA = 6;
 export const ACOES_NO_RESUMO_HISTORIA = 6;
 
+// Recorte da memória persistente enviado ao prompt. Valores altos o bastante
+// para manter o começo e as consequências recentes da campanha.
+export const LIMITE_FATOS_PROMPT = 24;
+export const LIMITE_DECISOES_PROMPT = 12;
+
 export { criarMemoria };
 
 function limpar(valor, maximo) {
   return typeof valor === 'string' ? valor.trim().slice(0, maximo) : '';
+}
+
+function limparRegistro(valor, maximo) {
+  return typeof valor === 'string'
+    ? valor.trim().replace(/\s+/g, ' ').slice(0, maximo)
+    : '';
+}
+
+function compactarResumo(resumo, limite) {
+  if (resumo.length <= limite) {
+    return resumo;
+  }
+
+  // Preserva o começo (origem da história) e o fim (situação atual).
+  const inicio = resumo.slice(0, 600);
+  const fim = resumo.slice(-(limite - inicio.length - 5));
+  return `${inicio} [...] ${fim}`.slice(0, limite);
 }
 
 function gerarResumoAcumulado(memoria, ultimoNumero) {
@@ -33,9 +61,11 @@ function gerarResumoAcumulado(memoria, ultimoNumero) {
 
   const inicio = Math.max(1, ultimoNumero - memoria.turnos.length + 1);
   const anterior = memoria.resumo ? `${memoria.resumo} ` : '';
-  const resumo = `${anterior}Turnos ${inicio}-${ultimoNumero}: ${trechos}`;
+  const resumo = `${anterior}Turnos ${inicio}-${ultimoNumero}: ${trechos}`
+    .replace(/\s+/g, ' ')
+    .trim();
 
-  return resumo.trim().slice(-1000);
+  return compactarResumo(resumo, MAX_RESUMO_MEMORIA);
 }
 
 export function deveGerarResumo(totalTurnos) {
@@ -72,12 +102,177 @@ export function registrarTurno(
   };
 }
 
+function adicionarUnico(lista, valor, maximo, maxChars) {
+  const base = Array.isArray(lista) ? lista : [];
+  const limpo = limparRegistro(valor, maxChars);
+
+  if (!limpo) {
+    return { lista: base, adicionado: false };
+  }
+
+  const chave = limpo.toLowerCase();
+  const jaExiste = base.some(
+    item => limparRegistro(item, maxChars).toLowerCase() === chave,
+  );
+
+  if (jaExiste) {
+    return { lista: base, adicionado: false };
+  }
+
+  const proxima = [...base, limpo];
+
+  if (proxima.length <= maximo) {
+    return { lista: proxima, adicionado: true };
+  }
+
+  const excedente = proxima.slice(0, proxima.length - (maximo - 1));
+  const compactado = limparRegistro(
+    `Resumo de registros antigos: ${excedente.join(' / ')}`,
+    Math.max(maxChars * 2, 600),
+  );
+
+  return {
+    lista: [compactado, ...proxima.slice(-(maximo - 1))],
+    adicionado: true,
+  };
+}
+
+const TIPOS_QUE_NAO_VIRAM_DECISAO = new Set(['ambiente', 'legado']);
+
+const ROTULOS_HAKI = {
+  observacao: 'Observação',
+  armamento: 'Armamento',
+  rei: 'Rei',
+};
+
+/**
+ * Registra na memória persistente apenas acontecimentos validados pelo motor.
+ * O texto original do diário/histórico não é alterado: aqui só se acrescentam
+ * fatos permanentes e decisões com consequência.
+ */
+export function registrarAcontecimentos(
+  memoria,
+  {
+    acao = '',
+    evento = null,
+    alteracoes = null,
+    personagens = {},
+    nomesPersonagens = {},
+    nomeLocal = '',
+    frutaNome = '',
+    segredoTitulo = '',
+  } = {},
+) {
+  const base = normalizarMemoria(memoria);
+  let fatos = base.fatos;
+  let decisoes = base.decisoes;
+
+  const nomeDe = id => nomesPersonagens[id] || personagens?.[id]?.nome || id;
+
+  const adicionarFato = texto => {
+    const resultado = adicionarUnico(
+      fatos,
+      texto,
+      MAX_FATOS_MEMORIA,
+      MAX_CARACTERES_FATO,
+    );
+    fatos = resultado.lista;
+  };
+
+  const npcsAlterados = Array.isArray(alteracoes?.npcs)
+    ? alteracoes.npcs
+    : [];
+
+  npcsAlterados.forEach(npc => {
+    if (!npc?.id) {
+      return;
+    }
+
+    const nome = nomeDe(npc.id);
+    const estado = personagens?.[npc.id] || {};
+    const motivo = limparRegistro(estado.hostilMotivo, MAX_CARACTERES_FATO);
+
+    if (npc.vivo === false) {
+      adicionarFato(`${nome} morreu nesta campanha.`);
+    } else if (npc.vivo === true) {
+      adicionarFato(`${nome} voltou a estar vivo nesta campanha.`);
+    }
+
+    if (npc.hostil === true) {
+      adicionarFato(
+        `${nome} tornou-se hostil ao jogador${motivo ? `: ${motivo}` : '.'}`,
+      );
+    } else if (npc.hostil === false) {
+      adicionarFato(`${nome} deixou de ser hostil ao jogador.`);
+    }
+
+    if (npc.aliado === true) {
+      adicionarFato(`${nome} tornou-se aliado do jogador.`);
+    } else if (npc.aliado === false) {
+      adicionarFato(`${nome} deixou de ser aliado do jogador.`);
+    }
+  });
+
+  if (alteracoes?.localAtual && nomeLocal) {
+    adicionarFato(`O jogador chegou a ${nomeLocal}.`);
+  }
+
+  if (alteracoes?.frutaComida && frutaNome) {
+    adicionarFato(
+      `O jogador comeu a ${frutaNome} e não pode comer outra fruta.`,
+    );
+  }
+
+  if (alteracoes?.segredoRevelado && segredoTitulo) {
+    adicionarFato(`Segredo revelado nesta campanha: ${segredoTitulo}.`);
+  }
+
+  Object.entries(alteracoes?.haki || {}).forEach(([chave, nivel]) => {
+    if (Number.isFinite(Number(nivel))) {
+      adicionarFato(
+        `O Haki de ${ROTULOS_HAKI[chave] || chave} do jogador chegou ao nível ${nivel}.`,
+      );
+    }
+  });
+
+  // Eventos comuns ficam no diário e nas decisões; a memória permanente só
+  // recebe fatos de estado verificáveis, sem transformar a narrativa em fato.
+  const acaoLimpa = limparRegistro(acao, MAX_CARACTERES_DECISAO);
+  const consequencia = limparRegistro(
+    evento?.resumo,
+    MAX_CARACTERES_DECISAO,
+  );
+
+  if (
+    acaoLimpa &&
+    consequencia &&
+    !TIPOS_QUE_NAO_VIRAM_DECISAO.has(evento?.tipo) &&
+    base.totalTurnos > 0
+  ) {
+    const resultado = adicionarUnico(
+      decisoes,
+      `T${base.totalTurnos}: ${acaoLimpa} → ${consequencia}`,
+      MAX_DECISOES_MEMORIA,
+      MAX_CARACTERES_DECISAO,
+    );
+    decisoes = resultado.lista;
+  }
+
+  return {
+    ...base,
+    fatos,
+    decisoes,
+  };
+}
+
 export function obterContextoMemoria(memoria) {
   const normalizada = normalizarMemoria(memoria);
 
   return {
     totalTurnos: normalizada.totalTurnos,
     resumo: normalizada.resumo,
+    fatos: normalizada.fatos,
+    decisoes: normalizada.decisoes,
     turnos: normalizada.turnos.slice(-TURNOS_NO_CONTEXTO),
   };
 }

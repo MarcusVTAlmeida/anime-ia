@@ -16,14 +16,28 @@ import { gerarSeed } from './procedural';
  */
 
 const TURNOS_ARMAZENADOS = 10;
-export const MAX_HISTORICO_ACOES = 50;
+// O histórico bruto é preservado por mais tempo; o prompt usa apenas um recorte.
+export const MAX_HISTORICO_ACOES = 200;
 export const MAX_RESUMO_HISTORIA = 800;
-export const MAX_DIARIO = 50;
+export const MAX_RESUMO_MEMORIA = 1800;
+export const MAX_DIARIO = 200;
 export const MAX_OBJETIVO = 300;
 export const MAX_PISTAS = 30;
 export const MAX_CARACTERES_PISTA = 240;
 export const MAX_SEGREDOS = 10;
 export const MAX_CARACTERES_SEGREDO = 800;
+export const MAX_FATOS_MEMORIA = 300;
+export const MAX_DECISOES_MEMORIA = 200;
+export const MAX_CARACTERES_FATO = 280;
+export const MAX_CARACTERES_DECISAO = 320;
+export const MAX_CARACTERES_ABERTURA_IA = 4000;
+
+const STATUS_ABERTURA_IA = new Set([
+  'pendente',
+  'gerada',
+  'local',
+  'falhou',
+]);
 
 export class ErroValidacao extends Error {
   constructor(mensagem, detalhes = []) {
@@ -434,7 +448,45 @@ export function criarMemoria() {
     turnos: [],
     resumo: '',
     totalTurnos: 0,
+    fatos: [],
+    decisoes: [],
   };
+}
+
+function normalizarListaMemoria(valores, maximo, maxChars) {
+  if (!Array.isArray(valores)) {
+    return [];
+  }
+
+  const vistos = new Set();
+  const limpos = valores
+    .map(valor =>
+      limparTexto(
+        typeof valor === 'string' ? valor : valor?.texto,
+        maxChars,
+      ),
+    )
+    .filter(valor => {
+      const chave = valor.toLowerCase();
+      if (!valor || vistos.has(chave)) {
+        return false;
+      }
+      vistos.add(chave);
+      return true;
+    });
+
+  if (limpos.length <= maximo) {
+    return limpos;
+  }
+
+  // Caso extremo: preserva o texto antigo de forma compacta, sem apagar o
+  // registro silenciosamente, e mantém os acontecimentos mais recentes.
+  const excedente = limpos.slice(0, limpos.length - (maximo - 1));
+  const compactado = `Resumo de registros antigos: ${excedente.join(' / ')}`
+    .slice(0, Math.max(maxChars * 2, 600))
+    .trim();
+
+  return [compactado, ...limpos.slice(-(maximo - 1))];
 }
 
 export function normalizarMemoria(memoria) {
@@ -454,11 +506,21 @@ export function normalizarMemoria(memoria) {
 
   return {
     turnos,
-    resumo: limparTexto(bruto.resumo, 1200),
+    resumo: limparTexto(bruto.resumo, MAX_RESUMO_MEMORIA),
     totalTurnos: Math.max(
       numeroInteiro(bruto.totalTurnos),
       ultimoNumero,
       turnos.length,
+    ),
+    fatos: normalizarListaMemoria(
+      bruto.fatos,
+      MAX_FATOS_MEMORIA,
+      MAX_CARACTERES_FATO,
+    ),
+    decisoes: normalizarListaMemoria(
+      bruto.decisoes,
+      MAX_DECISOES_MEMORIA,
+      MAX_CARACTERES_DECISAO,
     ),
   };
 }
@@ -616,6 +678,27 @@ function normalizarInicio(inicio) {
   };
 }
 
+function normalizarAberturaIA(abertura) {
+  if (!abertura || typeof abertura !== 'object' || Array.isArray(abertura)) {
+    return null;
+  }
+
+  return {
+    status: STATUS_ABERTURA_IA.has(abertura.status)
+      ? abertura.status
+      : 'local',
+    origem: ['ia', 'local'].includes(abertura.origem)
+      ? abertura.origem
+      : null,
+    geradaEm: limparTexto(abertura.geradaEm, 40) || null,
+    narrativa: limparTexto(
+      abertura.narrativa,
+      MAX_CARACTERES_ABERTURA_IA,
+    ),
+    aviso: limparTexto(abertura.aviso, 300) || null,
+  };
+}
+
 function criarInicioPadrao({
   cena,
   localId,
@@ -762,6 +845,13 @@ export function criarCampanha({
     pistas: [],
     segredos,
     historicoAcoes: [],
+    aberturaIA: {
+      status: 'pendente',
+      origem: null,
+      geradaEm: null,
+      narrativa: '',
+      aviso: null,
+    },
     criadoEm: agoraIso,
     atualizadoEm: agoraIso,
   };
@@ -866,6 +956,7 @@ export function validarCampanha(campanha, universo) {
       pistas: normalizarPistas(campanha.pistas),
       segredos: normalizarSegredos(campanha.segredos),
       historicoAcoes: normalizarHistoricoAcoes(campanha.historicoAcoes),
+      aberturaIA: normalizarAberturaIA(campanha.aberturaIA),
       criadoEm: campanha.criadoEm || new Date().toISOString(),
       atualizadoEm: campanha.atualizadoEm || new Date().toISOString(),
     },
@@ -1006,6 +1097,10 @@ export function atualizarCampanha(
     } else {
       avisos.push('O histórico de ações recebido era inválido.');
     }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'aberturaIA')) {
+    nova.aberturaIA = normalizarAberturaIA(alteracoes.aberturaIA);
   }
 
   nova.atualizadoEm = new Date(agora).toISOString();

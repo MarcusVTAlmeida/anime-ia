@@ -320,6 +320,140 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     expect(salvo.eventos).toEqual(mundoAntes.eventos);
   });
 
+  test('campanha nova recebe a abertura da IA com a base completa e mantém o turno zero', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-abertura-ia',
+    });
+    mundo.jogador.localAtual = campanha.localAtual;
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+
+    const respostaAbertura = {
+      narrativa:
+        'O cais range sob seus pés. Uma figura conhecida observa de longe, e o problema da ilha já começa a se mexer.',
+      escolhas: ['Ir até o cais.', 'Observar antes de agir.'],
+      mudancas: { vida: 0, itens: [] },
+      mundo: {
+        localAtual: null,
+        npcs: [],
+        frutaComida: null,
+        haki: {},
+        recompensa: null,
+        objetivoAtual: 'Descobrir o que está acontecendo no cais.',
+        proximoPasso: 'Falar com quem observa a cena.',
+        pistas: ['Uma marca recente no cais.'],
+        segredoRevelado: null,
+        evento: 'O jogador chegou ao cais e percebeu que estava sendo observado.',
+        eventoTipo: 'inicial',
+        eventoCausaId: null,
+        eventoOrigem: 'inicial',
+        eventoPersonagens: [],
+        eventoId: null,
+      },
+    };
+
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [
+          { message: { content: JSON.stringify(respostaAbertura) } },
+        ],
+      }),
+    });
+    global.fetch = fetchMock;
+    configurarFirebase({
+      auth: () => ({
+        currentUser: {
+          getIdToken: jest.fn(async () => 'token-abertura'),
+        },
+      }),
+    });
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+
+    await renderizarSessao(personagem.id);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const corpo = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(corpo.messages[1].content).toContain(
+      'BASE DE CONHECIMENTO COMPLETA',
+    );
+
+    expect(ultimoContexto.campanha.narrativaAtual).toBe(
+      respostaAbertura.narrativa,
+    );
+    expect(ultimoContexto.campanha.aberturaIA).toMatchObject({
+      status: 'gerada',
+      origem: 'ia',
+    });
+    expect(ultimoContexto.campanha.memoria.totalTurnos).toBe(0);
+    expect(ultimoContexto.campanha.proximoPasso).toBe(
+      respostaAbertura.mundo.proximoPasso,
+    );
+    expect(ultimoContexto.campanha.diario[0].resumo).toBe(
+      respostaAbertura.mundo.evento,
+    );
+
+    const salva = await carregarCampanha(personagem.id);
+    expect(salva.narrativaAtual).toBe(respostaAbertura.narrativa);
+    expect(salva.aberturaIA.status).toBe('gerada');
+    expect(salva.memoria.totalTurnos).toBe(0);
+  });
+
+  test('falha na abertura da IA mantém a abertura local sem gastar turno', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-abertura-local',
+    });
+    mundo.jogador.localAtual = campanha.localAtual;
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+    });
+    configurarFirebase({
+      auth: () => ({
+        currentUser: {
+          getIdToken: jest.fn(async () => 'token-expirado'),
+        },
+      }),
+    });
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+
+    await renderizarSessao(personagem.id);
+    await ReactTestRenderer.act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+    });
+
+    expect(ultimoContexto.campanha.aberturaIA).toMatchObject({
+      status: 'local',
+      origem: 'local',
+    });
+    expect(ultimoContexto.campanha.narrativaAtual).toBe(
+      campanha.inicio.abertura,
+    );
+    expect(ultimoContexto.campanha.memoria.totalTurnos).toBe(0);
+
+    const salva = await carregarCampanha(personagem.id);
+    expect(salva.aberturaIA.status).toBe('local');
+    expect(salva.memoria.totalTurnos).toBe(0);
+  });
+
   test('vida zero encerra a aventura, salva epílogo pendente e apaga o save ativo', async () => {
     const { personagem, campanha } = criarSessaoBase();
     personagem.vida = 1;

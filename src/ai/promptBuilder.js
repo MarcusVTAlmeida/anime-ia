@@ -1,4 +1,8 @@
-import { obterContextoMemoria } from './memory';
+import {
+  LIMITE_DECISOES_PROMPT,
+  LIMITE_FATOS_PROMPT,
+  obterContextoMemoria,
+} from './memory';
 import { sugerirEventoProcedural } from '../engine/procedural';
 import { normalizarEvento, normalizarEventos } from '../engine/eventLog';
 
@@ -16,7 +20,31 @@ const LIMITE_MEMORIAS_PROMPT = 5;
 const LIMITE_MORTOS_PROMPT = 12;
 const LIMITE_DIARIO_PROMPT = 10;
 const LIMITE_ACOES_PROMPT = 10;
-const LIMITE_RELACOES_PROMPT = 8;
+const LIMITE_RELACOES_PROMPT = 12;
+// Margem de segurança abaixo do limite padrão do Worker (32.000 caracteres).
+const LIMITE_PROMPT_CHARS = 30000;
+const LIMITE_NARRATIVA_TURNO_PROMPT = 1200;
+const FORMATO_RESPOSTA_JSON =
+  '{"narrativa": string, "escolhas": string[], "mudancas": {"vida": number, "itens": string[]}, "mundo": {"localAtual": string|null, "npcs": [{"id": string, "nome": string|null, "procedural": boolean|null, "papel": string|null, "essencia": string|null, "hostil": boolean, "hostilMotivo": string, "aliado": boolean, "vivo": boolean, "memoria": string}], "frutaComida": string|null, "haki": {"observacao": number|string, "armamento": number|string, "rei": number|string}, "recompensa": number|null, "objetivoAtual": string|null, "proximoPasso": string|null, "pistas": string[], "segredoRevelado": string|null, "evento": string|null, "eventoTipo": string|null, "eventoCausaId": string|null, "eventoOrigem": string|null, "eventoPersonagens": string[], "eventoId": string|null}}';
+
+function selecionarComPrioridade(itens, limite, iniciais = 4) {
+  const lista = Array.isArray(itens) ? itens : [];
+  if (lista.length <= limite) {
+    return lista;
+  }
+
+  const quantidadeInicial = Math.min(iniciais, Math.max(1, limite - 1));
+  const espacoCauda = Math.max(0, limite - quantidadeInicial - 1);
+  const cabeca = lista.slice(0, quantidadeInicial);
+  const cauda = espacoCauda ? lista.slice(-espacoCauda) : [];
+  const omitidos = lista.length - cabeca.length - cauda.length;
+
+  return [
+    ...cabeca,
+    `[${omitidos} registro(s) intermediário(s) preservado(s) no histórico completo da campanha]`,
+    ...cauda,
+  ];
+}
 
 function formatarAtributos(personagem, universo) {
   const definicoes = universo?.config?.atributos || [];
@@ -36,16 +64,16 @@ function formatarEstilo(personagem, universo) {
   return `${estilo.nome} (${estilo.descricao || 'sem descrição'})`;
 }
 
-function formatarTurnos(turnos) {
+function formatarTurnos(turnos, maxNarrativa = LIMITE_NARRATIVA_TURNO_PROMPT) {
   if (!turnos.length) {
     return 'Nenhum turno anterior nesta campanha.';
   }
 
   return turnos
-    .map(
-      turno =>
-        `Turno ${turno.numero}\nJogador: ${turno.acao}\nNarrador: ${turno.narrativa}`,
-    )
+    .map(turno => {
+      const narrativa = String(turno.narrativa || '').slice(0, maxNarrativa);
+      return `Turno ${turno.numero}\nJogador: ${turno.acao}\nNarrador: ${narrativa}`;
+    })
     .join('\n\n');
 }
 
@@ -100,7 +128,7 @@ function formatarRelacoes(universo, ids) {
     .join(', ');
 }
 
-function formatarNpc(npc, universo) {
+function formatarNpc(npc, universo, { compacto = false } = {}) {
   const estado = npc.estado || {};
   const knowledge = universo?.knowledge;
   const fruta =
@@ -119,7 +147,7 @@ function formatarNpc(npc, universo) {
           typeof memoria === 'string' ? memoria : memoria?.texto || '',
         )
         .filter(Boolean)
-        .slice(-LIMITE_MEMORIAS_PROMPT)
+        .slice(-(compacto ? 2 : LIMITE_MEMORIAS_PROMPT))
     : [];
   const alcunha = npc.epiteto || npc.apelido || null;
   const camposIncerto = new Set(
@@ -198,7 +226,12 @@ function formatarNpc(npc, universo) {
     `  Local: ${localDoNpc || 'desconhecido'}${marcaIncerto('local')}`,
   ];
 
-  if (!npc.procedural && !npc.original && npc.historia?.biografia) {
+  if (
+    !compacto &&
+    !npc.procedural &&
+    !npc.original &&
+    npc.historia?.biografia
+  ) {
     linhas.push(
       `  História canônica (trecho da base; pode conter informação posterior ao ponto atual): ${npc.historia.biografia}`,
     );
@@ -206,11 +239,15 @@ function formatarNpc(npc, universo) {
 
   if (npc.procedural) {
     linhas.push(
-      '  Origem narrativa: personagem procedural desta campanha; não apresente como fato do cânone.',
+      compacto
+        ? '  Origem narrativa: procedural desta campanha; não é cânone.'
+        : '  Origem narrativa: personagem procedural desta campanha; não apresente como fato do cânone.',
     );
   } else if (npc.original) {
     linhas.push(
-      '  Origem narrativa: conteúdo original desta campanha; não apresente como fato do cânone.',
+      compacto
+        ? '  Origem narrativa: original desta campanha; não é cânone.'
+        : '  Origem narrativa: conteúdo original desta campanha; não apresente como fato do cânone.',
     );
   }
 
@@ -245,7 +282,11 @@ function formatarEvento(evento, causas = null) {
   }${personagens}${causa}${local}`;
 }
 
-function formatarBlocoProcedural(mundo, sugestaoProcedural) {
+function formatarBlocoProcedural(
+  mundo,
+  sugestaoProcedural,
+  { compacto = false, essencial = false } = {},
+) {
   const procedural = mundo?.procedural || {};
   const linhas = [
     'PROCEDIMENTO DA CAMPANHA:',
@@ -299,9 +340,9 @@ function formatarBlocoProcedural(mundo, sugestaoProcedural) {
   const causas = new Map(
     eventosNormalizados.map(evento => [evento.id, evento.resumo]),
   );
-  const eventos = eventosNormalizados.slice(-5).map(evento =>
-    formatarEvento(evento, causas),
-  );
+  const eventos = eventosNormalizados
+    .slice(-(essencial ? 1 : compacto ? 2 : 5))
+    .map(evento => formatarEvento(evento, causas));
 
   linhas.push(
     `EVENTOS RECENTES E CAUSAS:\n${
@@ -314,10 +355,10 @@ function formatarBlocoProcedural(mundo, sugestaoProcedural) {
   return linhas.join('\n');
 }
 
-function formatarDiario(diario) {
+function formatarDiario(diario, limite = LIMITE_DIARIO_PROMPT) {
   const eventos = normalizarEventos(
     Array.isArray(diario) ? diario : [],
-  ).slice(-LIMITE_DIARIO_PROMPT);
+  ).slice(-limite);
 
   if (!eventos.length) {
     return 'Nenhum evento importante registrado ainda.';
@@ -333,32 +374,32 @@ function formatarDiario(diario) {
     .join('\n');
 }
 
-function formatarHistoricoAcoes(historico) {
+function formatarHistoricoAcoes(historico, limite = LIMITE_ACOES_PROMPT) {
   const acoes = (Array.isArray(historico) ? historico : [])
     .map(acao => (typeof acao === 'string' ? acao.trim() : ''))
     .filter(Boolean)
-    .slice(-LIMITE_ACOES_PROMPT);
+    .slice(-limite);
 
   return acoes.length
     ? acoes.map((acao, indice) => `- ${indice + 1}. ${acao}`).join('\n')
     : 'Nenhuma ação anterior registrada.';
 }
 
-function formatarPistas(pistas) {
+function formatarPistas(pistas, limite = 15) {
   const lista = (Array.isArray(pistas) ? pistas : [])
     .map(pista => (typeof pista === 'string' ? pista.trim() : ''))
     .filter(Boolean)
-    .slice(-15);
+    .slice(-limite);
 
   return lista.length
     ? lista.map((pista, indice) => `- ${indice + 1}. ${pista}`).join('\n')
     : 'Nenhuma pista descoberta ainda.';
 }
 
-function formatarSegredos(segredos) {
+function formatarSegredos(segredos, limite = 6) {
   const lista = (Array.isArray(segredos) ? segredos : [])
     .filter(segredo => segredo && segredo.id && segredo.conteudo)
-    .slice(0, 6);
+    .slice(0, limite);
 
   if (!lista.length) {
     return 'Nenhum segredo interno registrado nesta campanha.';
@@ -374,7 +415,7 @@ function formatarSegredos(segredos) {
     .join('\n');
 }
 
-function formatarInicio(inicio) {
+function formatarInicio(inicio, aberturaEmJogo = '') {
   if (!inicio || typeof inicio !== 'object') {
     return '';
   }
@@ -396,7 +437,9 @@ function formatarInicio(inicio) {
     .slice(0, 6)
     .map(divergencia => `- ${divergencia}`)
     .join('\n');
-  const abertura = String(inicio.abertura || '').trim().slice(0, 1200);
+  const abertura = String(aberturaEmJogo || inicio.abertura || '')
+    .trim()
+    .slice(0, 1800);
 
   return `INÍCIO OBRIGATÓRIO DESTA CAMPANHA (não substitua, não reinicie, não mude local/vínculo/época sem causa):
 - Situação: ${inicio.situacaoTitulo || inicio.situacao || 'não definida'}
@@ -415,13 +458,18 @@ ${divergencias || '- nenhuma divergência adicional'}
 - Abertura já registrada: ${abertura || 'não registrada'}`;
 }
 
-function formatarRelacoesConhecidas({ universo, mundo }) {
+function formatarRelacoesConhecidas({
+  universo,
+  mundo,
+  compacto = false,
+  essencial = false,
+}) {
   const knowledge = universo?.knowledge;
   if (!knowledge || !mundo) {
     return '';
   }
 
-  const linhas = [];
+  const registros = [];
 
   Object.entries(mundo.personagens || {}).forEach(([id, estado]) => {
     if (!estado || estado.vivo === false) {
@@ -434,7 +482,7 @@ function formatarRelacoesConhecidas({ universo, mundo }) {
             typeof memoria === 'string' ? memoria : memoria?.texto || '',
           )
           .filter(Boolean)
-          .slice(-2)
+          .slice(-(essencial ? 1 : compacto ? 2 : LIMITE_MEMORIAS_PROMPT))
       : [];
 
     if (!memorias.length && !estado.hostil && !estado.aliado) {
@@ -450,17 +498,30 @@ function formatarRelacoesConhecidas({ universo, mundo }) {
         ? 'aliado'
         : 'neutro';
 
-    linhas.push(
-      `- ${nome} [${id}] (${relacao}): ${
+    registros.push({
+      texto: `- ${nome} [${id}] (${relacao}): ${
         memorias.length ? memorias.join(' / ') : 'sem memória recente'
       }`,
-    );
+      prioridade:
+        (estado.hostil || estado.aliado ? 100 : 0) + memorias.length,
+    });
   });
 
-  return linhas.slice(-LIMITE_RELACOES_PROMPT).join('\n');
+  return registros
+    .sort((a, b) => b.prioridade - a.prioridade)
+    .slice(0, essencial ? 4 : compacto ? 6 : LIMITE_RELACOES_PROMPT)
+    .map(registro => registro.texto)
+    .join('\n');
 }
 
-function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
+function montarBlocoMundo({
+  universo,
+  mundo,
+  sugestaoProcedural = null,
+  compacto = false,
+  ultraCompacto = false,
+  essencial = false,
+}) {
   const knowledge = universo?.knowledge;
   if (!knowledge || !mundo) {
     return '';
@@ -505,7 +566,10 @@ function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
       idsPresentes.add(npc.id);
       return true;
     })
-    .slice(0, LIMITE_NPCS_PROMPT);
+    .slice(
+      0,
+      essencial ? 1 : ultraCompacto ? 2 : compacto ? 4 : LIMITE_NPCS_PROMPT,
+    );
 
   const nomeDoLocal =
     local?.nome || localUniverso?.nome || jogador.localAtual || 'desconhecida';
@@ -528,7 +592,12 @@ function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
       return ficha?.nome || id;
     });
 
-  const relacoesConhecidas = formatarRelacoesConhecidas({ universo, mundo });
+  const relacoesConhecidas = formatarRelacoesConhecidas({
+    universo,
+    mundo,
+    compacto,
+    essencial,
+  });
   const detalhesDoLocal = [
     local?.localizacao ? `Localização: ${local.localizacao}` : '',
     local?.perigo ? `Perigo: ${local.perigo}` : '',
@@ -566,10 +635,15 @@ function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
 - Haki: ${formatarHaki(jogador.haki, knowledge)}
 - Recompensa: ${formatarNumero(jogador.recompensa)} Berries
 - Limites: uma única fruta; Haki sobe no máximo um nível por turno; recompensa varia no máximo 30.000.000 por turno.`,
-    formatarBlocoProcedural(mundo, sugestaoProcedural),
+    formatarBlocoProcedural(mundo, sugestaoProcedural, {
+      compacto,
+      essencial,
+    }),
     `NPCS DISPONÍVEIS NESTE LOCAL (CANDIDATOS; escolha somente quem realmente aparece nesta cena):\n${
       npcs.length
-        ? npcs.map(npc => formatarNpc(npc, universo)).join('\n')
+        ? npcs
+            .map(npc => formatarNpc(npc, universo, { compacto }))
+            .join('\n')
         : 'Nenhum NPC disponível na base local neste local.'
     }`,
     `NPCS CONHECIDOS E RELAÇÕES:\n${
@@ -587,6 +661,72 @@ function montarBlocoMundo({ universo, mundo, sugestaoProcedural = null }) {
   ];
 
   return linhas.join('\n');
+}
+
+function formatarMemoriaPersistente({
+  contexto,
+  resumoAcumulado = '',
+  compacto = false,
+  ultraCompacto = false,
+  essencial = false,
+}) {
+  const limiteFatos = essencial
+    ? 12
+    : ultraCompacto
+      ? 16
+      : LIMITE_FATOS_PROMPT;
+  const limiteDecisoes = essencial
+    ? 8
+    : ultraCompacto
+      ? 8
+      : LIMITE_DECISOES_PROMPT;
+  const preparar = (itens, maxChars) =>
+    (Array.isArray(itens) ? itens : []).map(item => {
+      const texto = String(item);
+      return texto.length > maxChars
+        ? `${texto.slice(0, Math.max(0, maxChars - 1))}…`
+        : texto;
+    });
+  const fatos = selecionarComPrioridade(
+    preparar(contexto.fatos, essencial ? 160 : 280),
+    limiteFatos,
+    4,
+  );
+  const decisoes = selecionarComPrioridade(
+    preparar(contexto.decisoes, essencial ? 200 : 320),
+    limiteDecisoes,
+    2,
+  );
+  const resumo = String(resumoAcumulado || '').slice(
+    0,
+    essencial ? 400 : ultraCompacto ? 600 : 1400,
+  );
+
+  if (!fatos.length && !decisoes.length && !resumo) {
+    return '';
+  }
+
+  const partes = [
+    'MEMÓRIA PERSISTENTE DA CAMPANHA (fatos e escolhas já validados; use como continuidade, sem contradizer e sem tratá-los como cânone externo):',
+  ];
+
+  if (resumo) {
+    partes.push(`RESUMO ACUMULADO DE TURNOS ANTERIORES:\n${resumo}`);
+  }
+  if (fatos.length) {
+    partes.push(
+      `FATOS PERMANENTES:\n${fatos.map(fato => `- ${fato}`).join('\n')}`,
+    );
+  }
+  if (decisoes.length) {
+    partes.push(
+      `ESCOLHAS E CONSEQUÊNCIAS IMPORTANTES:\n${decisoes
+        .map(decisao => `- ${decisao}`)
+        .join('\n')}`,
+    );
+  }
+
+  return partes.join('\n');
 }
 
 export function montarPrompt({
@@ -634,11 +774,6 @@ export function montarPrompt({
           turno: contexto.totalTurnos + 1,
         })
       : null);
-  const blocoMundo = montarBlocoMundo({
-    universo,
-    mundo,
-    sugestaoProcedural: sugestaoDoTurno,
-  });
   const diario = campanha?.diario?.length
     ? campanha.diario
     : mundo?.eventos || [];
@@ -652,7 +787,65 @@ export function montarPrompt({
   const segredos = campanha?.segredos || [];
   const historicoAcoes = campanha?.historicoAcoes || [];
 
-  const linhas = [
+  const construir = ({
+    compacto = false,
+    ultraCompacto = false,
+    essencial = false,
+  } = {}) => {
+    const blocoMundo = montarBlocoMundo({
+      universo,
+      mundo,
+      sugestaoProcedural: sugestaoDoTurno,
+      compacto,
+      ultraCompacto,
+      essencial,
+    });
+    const limiteDiario = essencial
+      ? 2
+      : ultraCompacto
+        ? 3
+        : compacto
+          ? 5
+          : LIMITE_DIARIO_PROMPT;
+    const limiteAcoes = essencial
+      ? 2
+      : ultraCompacto
+        ? 3
+        : compacto
+          ? 5
+          : LIMITE_ACOES_PROMPT;
+    const limitePistas = essencial
+      ? 4
+      : ultraCompacto
+        ? 6
+        : compacto
+          ? 8
+          : 15;
+    const limiteSegredos = essencial
+      ? 1
+      : ultraCompacto
+        ? 2
+        : compacto
+          ? 3
+          : 6;
+    const turnosRecentes =
+      essencial || ultraCompacto
+        ? contexto.turnos.slice(-2)
+        : compacto
+          ? contexto.turnos.slice(-3)
+          : contexto.turnos;
+    const memoriaPersistente = formatarMemoriaPersistente({
+      contexto,
+      resumoAcumulado:
+        contexto.resumo && contexto.resumo !== resumoDaHistoria
+          ? contexto.resumo
+          : '',
+      compacto,
+      ultraCompacto,
+      essencial,
+    });
+
+    const linhas = [
     promptUniverso.sistema ||
       'Você é o narrador de um RPG narrativo. Conduza a história do jogador.',
     `TOM E ESTILO:\n${promptUniverso.tom || 'Aventura clara e envolvente.'}`,
@@ -693,7 +886,8 @@ export function montarPrompt({
       : `LOCAL ATUAL: ${local?.nome || 'Local desconhecido'}${
           local ? ` — ${local.descricao}` : ''
         }`,
-    formatarInicio(inicio),
+    formatarInicio(inicio, campanha?.aberturaIA?.narrativa),
+    memoriaPersistente,
     `FICHA DO JOGADOR:\nNome: ${personagem.nome}\nEstilo: ${formatarEstilo(
       personagem,
       universo,
@@ -721,7 +915,11 @@ export function montarPrompt({
     `MISSÕES EM ABERTO:\n${
       missoesPendentes.length
         ? missoesPendentes
-            .map(missao => `- ${missao.titulo}: ${missao.descricao}`)
+            .map(missao =>
+              essencial
+                ? `- ${missao.titulo}`
+                : `- ${missao.titulo}: ${missao.descricao}`,
+            )
             .join('\n')
         : 'Nenhuma missão registrada.'
     }`,
@@ -730,8 +928,12 @@ export function montarPrompt({
     }`,
     `DIÁRIO DA AVENTURA (eventos importantes já ocorridos):\n${formatarDiario(
       diario,
+      limiteDiario,
     )}`,
-    `ÚLTIMAS AÇÕES DO JOGADOR:\n${formatarHistoricoAcoes(historicoAcoes)}`,
+    `ÚLTIMAS AÇÕES DO JOGADOR:\n${formatarHistoricoAcoes(
+      historicoAcoes,
+      limiteAcoes,
+    )}`,
     `OBJETIVO CENTRAL DA CAMPANHA: ${
       objetivoCentral || 'Não definido; trate o destino final como mistério.'
     }`,
@@ -741,25 +943,33 @@ export function montarPrompt({
     `PRÓXIMO PASSO: ${
       proximoPasso || 'Não definido ainda; proponha uma consequência concreta.'
     }`,
-    `PISTAS DESCOBERTAS NA CAMPANHA:\n${formatarPistas(pistas)}`,
+    `PISTAS DESCOBERTAS NA CAMPANHA:\n${formatarPistas(
+      pistas,
+      limitePistas,
+    )}`,
     `SEGREDOS INTERNOS DA CAMPANHA (não revele diretamente; use para gerar pistas):\n${formatarSegredos(
       segredos,
+      limiteSegredos,
     )}`,
-    `ÚLTIMOS TURNOS:\n${formatarTurnos(contexto.turnos)}`,
+    `ÚLTIMOS TURNOS:\n${formatarTurnos(
+      turnosRecentes,
+      essencial ? 400 : compacto ? 600 : LIMITE_NARRATIVA_TURNO_PROMPT,
+    )}`,
     `AÇÃO DO JOGADOR NESTE TURNO:\n${String(acao || '')
       .trim()
       .slice(0, 300)}`,
     `REGRAS DE RESPOSTA:
 - Responda APENAS um objeto JSON válido, sem markdown e sem texto fora do JSON.
-- Formato exato: {"narrativa": string, "escolhas": string[], "mudancas": {"vida": number, "itens": string[]}, "mundo": {"localAtual": string|null, "npcs": [{"id": string, "nome": string|null, "procedural": boolean|null, "papel": string|null, "essencia": string|null, "hostil": boolean, "hostilMotivo": string, "aliado": boolean, "vivo": boolean, "memoria": string}], "frutaComida": string|null, "haki": {"observacao": number|string, "armamento": number|string, "rei": number|string}, "recompensa": number|null, "objetivoAtual": string|null, "proximoPasso": string|null, "pistas": string[], "segredoRevelado": string|null, "evento": string|null, "eventoTipo": string|null, "eventoCausaId": string|null, "eventoOrigem": string|null, "eventoPersonagens": string[], "eventoId": string|null}}
-- "narrativa": no máximo 1200 caracteres, em segunda pessoa.
+- Formato exato: ${FORMATO_RESPOSTA_JSON}
+- "narrativa": em segunda pessoa. Em ações e conversas comuns, escreva 1-2 parágrafos curtos (até cerca de 600 caracteres), focando a ação, a reação relevante e o diálogo necessário. Só use até 1200 caracteres quando houver um acontecimento decisivo que mude o rumo da história, revele informação significativa ou cause consequência grave.
+- Não repita contexto já conhecido, o resumo, o diário ou detalhes do ambiente. Um único detalhe sensorial basta na maioria das cenas.
 - "escolhas": de 1 a 3 opções curtas, distintas e coerentes com a cena. Não defina classe, fruta, haki ou poder do personagem nas escolhas.
 - "mudancas.vida": inteiro entre -${limiteVida} e ${limiteVida}. Use 0 quando não houver dano ou cura real.
 - "mudancas.itens": liste apenas itens realmente obtidos, no máximo ${limiteItens}, ou [].
 - Nunca altere atributos, inventário máximo ou vida máxima.
 - Não declare a morte do jogador na narrativa. Derrotas comuns devem gerar ferimento, captura, fuga ou perda; a morte só é confirmada pelo estado validado de vida.
 - "mundo.localAtual": use apenas um id de ilha existente no contexto; null se não houve viagem.
-- "mundo.npcs": inclua apenas NPCs que realmente aparecem ou agem na cena. Para um NPC canônico, use o "id" exato da lista de candidatos. Para um figurante novo, use "procedural": true, "id" curto, "nome", "papel" e "essencia"; ele será salvo apenas no estado da campanha. "memoria" resume em uma linha o que o NPC viu/fará; só é aceita se ele estiver presente.
+- "mundo.npcs": inclua apenas NPCs que realmente aparecem ou agem na cena. Para um NPC canônico, use o "id" exato da lista de candidatos. Para um figurante novo, use "procedural": true, "id" curto, "nome", "papel" e "essencia"; ele será salvo apenas no estado da campanha. "memoria" resume em uma linha o que o NPC viu/fará; só é aceita se ele estiver presente. Registre também promessas, dívidas, ameaças e conflitos relevantes na memória do NPC e no evento do turno.
 - "mundo.frutaComida": apenas se o jogador realmente comeu uma fruta disponível e ainda não tinha fruta; caso contrário null.
 - "mundo.haki": no máximo um passo de evolução por tipo neste turno; use null/omita os tipos sem mudança.
 - "mundo.recompensa": valor absoluto novo, variando no máximo 30.000.000; null se não mudou.
@@ -777,10 +987,467 @@ export function montarPrompt({
 - Proponha consequências locais e graduais. Mortes importantes, posse de fruta, mudanças de facção e eventos globais exigem causa explícita e serão validados com rigor.
 - Nunca repita cenas, locais ou eventos já ocorridos no diário. Cada resposta deve avançar a trama (nova informação, consequência, mudança de local, novo encontro ou conflito). Não reinicie a história nem retorne ao ponto de partida. As escolhas devem ser coerentes com o que o jogador já fez.
 - Não invente personagens, ilhas, frutas, poderes ou fatos canônicos para preencher lacunas.
-- Não apague nem contradiga memórias, eventos ou fatos já persistidos.`,
-  ];
+- Não transforme informação marcada como INCERTA ou "verificar" em fato confirmado; trate-a como rumor, dúvida ou detalhe não verificado.
+- Não apague nem contradiga memórias, eventos, fatos, escolhas ou consequências já persistidos.`,
+    ];
 
-  return linhas.filter(Boolean).join('\n\n');
+    return linhas.filter(Boolean).join('\n\n');
+  };
+
+  let prompt = construir();
+
+  if (prompt.length > LIMITE_PROMPT_CHARS) {
+    prompt = construir({ compacto: true });
+  }
+
+  if (prompt.length > LIMITE_PROMPT_CHARS) {
+    prompt = construir({ compacto: true, ultraCompacto: true });
+  }
+
+  if (prompt.length > LIMITE_PROMPT_CHARS) {
+    prompt = construir({
+      compacto: true,
+      ultraCompacto: true,
+      essencial: true,
+    });
+  }
+
+  return prompt;
+}
+
+function textoCurto(valor, maximo) {
+  return typeof valor === 'string'
+    ? valor.trim().replace(/\s+/g, ' ').slice(0, maximo)
+    : '';
+}
+
+function formatarBaseAbertura({
+  universo,
+  mundo,
+  localId,
+  compacto = false,
+  essencial = false,
+}) {
+  const knowledge = universo?.knowledge;
+  if (!knowledge) {
+    return 'Base de conhecimento indisponível.';
+  }
+
+  const personagens = knowledge.getPersonagens?.() || [];
+  const ilhas = knowledge.getIlhas?.() || [];
+  const frutas = knowledge.getFrutas?.() || [];
+  const pontos = knowledge.getTimeline?.() || [];
+  const pontoAtual = knowledge.getPontoDaTimeline?.(
+    mundo?.pontoDaTimeline,
+  ) || null;
+  const ordemAtual = Number(pontoAtual?.ordem) || 0;
+  const secoes = [];
+
+  const linhasPersonagens = personagens.map(personagem => {
+    const estado = mundo?.personagens?.[personagem.id];
+    const local = estado?.local ?? personagem.local ?? null;
+    const vivo = estado
+      ? estado.vivo !== false
+      : personagem.status !== 'morto';
+    const presente = Boolean(localId && local === localId);
+
+    if (essencial) {
+      return `- ${personagem.nome} [${personagem.id}] | ${
+        personagem.papel || 'papel não registrado'
+      } | ${local || 'local não definido'} | ${
+        vivo ? 'vivo' : 'morto'
+      }${presente ? ' | PRESENTE' : ''}`;
+    }
+
+    const partes = [
+      `${personagem.nome}${
+        personagem.epiteto ? ` ("${personagem.epiteto}")` : ''
+      } [${personagem.id}]`,
+      `Papel: ${personagem.papel || 'não registrado'}`,
+      `Tripulação: ${personagem.tripulacao || 'desconhecida'}`,
+      `Local: ${local || 'não definido'}${presente ? ' (PRESENTE)' : ''}`,
+      `Status: ${vivo ? 'vivo' : 'morto'}`,
+      `Essência: ${textoCurto(
+        personagem.essencia ||
+          personagem.personalidade ||
+          'não registrada',
+        compacto ? 120 : 220,
+      )}`,
+    ];
+
+    if (!compacto) {
+      const aliados = formatarRelacoes(universo, personagem.aliados);
+      const inimigos = formatarRelacoes(universo, personagem.inimigos);
+      if (aliados) {
+        partes.push(`Aliados: ${aliados}`);
+      }
+      if (inimigos) {
+        partes.push(`Inimigos: ${inimigos}`);
+      }
+      const fruta = personagem.frutaId
+        ? knowledge.getFruta?.(personagem.frutaId)
+        : null;
+      if (fruta?.nome) {
+        partes.push(`Fruta: ${fruta.nome}`);
+      }
+      if (Array.isArray(personagem.haki) && personagem.haki.length) {
+        partes.push(
+          `Haki (referência da base, não necessariamente atual): ${personagem.haki.join(
+            ', ',
+          )}`,
+        );
+      }
+    }
+
+    if (
+      personagem.verificar === true ||
+      (Array.isArray(personagem.camposVerificar) &&
+        personagem.camposVerificar.length)
+    ) {
+      partes.push('INCERTO — não afirme como fato');
+    }
+
+    return `- ${partes.join(' | ')}`;
+  });
+  secoes.push(`PERSONAGENS CANÔNICOS:\n${linhasPersonagens.join('\n')}`);
+
+  const originais = universo?.npcs || [];
+  if (originais.length) {
+    const linhas = originais.map(npc => {
+      const presente = Boolean(localId && npc.localId === localId);
+      if (essencial) {
+        return `- ${npc.nome || npc.id} [${npc.id}] | ${
+          npc.papel || 'personagem local'
+        } | ${npc.localId || 'local não definido'}${
+          presente ? ' | PRESENTE' : ''
+        }`;
+      }
+      return `- ${npc.nome || npc.id} [${npc.id}] | Papel: ${
+        npc.papel || 'não registrado'
+      } | Local: ${npc.localId || 'não definido'}${
+        presente ? ' (PRESENTE)' : ''
+      } | Essência: ${textoCurto(
+        npc.essencia || npc.descricao || 'não registrada',
+        compacto ? 90 : 150,
+      )} [conteúdo original desta campanha, não cânone]`;
+    });
+    secoes.push(`NPCs ORIGINAIS DA CAMPANHA:\n${linhas.join('\n')}`);
+  }
+
+  const locaisOriginais = (universo?.locais || []).map(local => ({
+    ...local,
+    original: true,
+  }));
+  const linhasIlhas = [...ilhas, ...locaisOriginais].map(ilha => {
+    const atual = Boolean(localId && ilha.id === localId);
+    if (essencial) {
+      return `- ${ilha.nome} [${ilha.id}] | ${
+        ilha.mar || 'mar não definido'
+      } | ${ilha.tipo || 'tipo não definido'}${
+        atual ? ' | LOCAL ATUAL' : ''
+      }`;
+    }
+    const partes = [
+      `${ilha.nome} [${ilha.id}]${
+        ilha.original ? ' (ORIGINAL DA CAMPANHA)' : ''
+      }`,
+      `Mar: ${ilha.mar || 'não definido'}`,
+      `Tipo: ${ilha.tipo || 'não definido'}`,
+      `Perigo: ${ilha.perigo || 'não definido'}`,
+      `Descrição: ${textoCurto(
+        ilha.descricao || 'não registrada',
+        compacto ? 120 : 220,
+      )}`,
+    ];
+    if (atual) {
+      partes.push('LOCAL ATUAL');
+    }
+    if (ilha.verificar) {
+      partes.push('INCERTO — não afirme como fato');
+    }
+    return `- ${partes.join(' | ')}`;
+  });
+  secoes.push(`ILHAS E LOCAIS:\n${linhasIlhas.join('\n')}`);
+
+  const linhasFrutas = frutas.map(fruta => {
+    const estado = mundo?.frutas?.[fruta.id];
+    const dono = estado?.dono || fruta.usuarioAtualId || null;
+    const disponivel = estado ? estado.disponivel !== false : !dono;
+    const donoNome =
+      dono === 'jogador'
+        ? 'o jogador'
+        : dono
+          ? nomeDoPersonagem(universo, dono)
+          : 'ninguém';
+
+    if (essencial) {
+      return `- ${fruta.nome} [${fruta.id}] | ${
+        fruta.tipo || 'tipo não definido'
+      } | Dono: ${donoNome} | Disponível: ${disponivel ? 'sim' : 'não'}`;
+    }
+
+    const partes = [
+      `${fruta.nome} [${fruta.id}]`,
+      `Tipo: ${fruta.tipo || 'não definido'}`,
+      `Poder: ${textoCurto(
+        fruta.poder || 'não registrado',
+        compacto ? 110 : 180,
+      )}`,
+      `Dono atual: ${donoNome}`,
+      `Disponível: ${disponivel ? 'sim' : 'não'}`,
+    ];
+    if (fruta.verificar) {
+      partes.push('INCERTO — não afirme como fato');
+    }
+    return `- ${partes.join(' | ')}`;
+  });
+  secoes.push(`FRUTAS DO DIABO:\n${linhasFrutas.join('\n')}`);
+
+  const pontosAteAgora = ordemAtual
+    ? pontos.filter(ponto => (Number(ponto.ordem) || 0) <= ordemAtual)
+    : pontos.slice(0, 1);
+  if (pontosAteAgora.length) {
+    const linhas = pontosAteAgora.map(ponto => {
+      const atual = ponto.id === mundo?.pontoDaTimeline;
+      return `- ${ponto.nome} [${ponto.id}]${
+        atual ? ' (PONTO ATUAL)' : ''
+      }: ${textoCurto(
+        ponto.contexto || 'sem contexto',
+        compacto ? 150 : 260,
+      )}`;
+    });
+    secoes.push(
+      `PONTOS DA TIMELINE ATÉ O MOMENTO ATUAL (não revele fatos posteriores):\n${linhas.join(
+        '\n',
+      )}`,
+    );
+  }
+
+  return secoes.join('\n\n');
+}
+
+function montarNpcsDaAbertura({
+  universo,
+  mundo,
+  localId,
+  inicio,
+  compacto = false,
+  essencial = false,
+}) {
+  const knowledge = universo?.knowledge;
+  const ids = [];
+  const adicionar = id => {
+    if (id && !ids.includes(id)) {
+      ids.push(id);
+    }
+  };
+
+  (inicio?.npcs || []).forEach(npc => adicionar(npc.id));
+  (knowledge?.getNPCsNoLocal?.(localId, mundo) || []).forEach(npc =>
+    adicionar(npc.id),
+  );
+  (universo?.npcs || [])
+    .filter(npc => npc.localId === localId)
+    .forEach(npc => adicionar(npc.id));
+
+  const limite = essencial ? 2 : compacto ? 3 : 4;
+  const blocos = ids.slice(0, limite).map(id => {
+    const estado = mundo?.personagens?.[id] || null;
+    const canonico = knowledge?.getNPC?.(id);
+    if (canonico) {
+      return formatarNpc({ ...canonico, estado }, universo, {
+        compacto: true,
+      });
+    }
+
+    const original = (universo?.npcs || []).find(npc => npc.id === id);
+    if (original) {
+      return formatarNpc(
+        { ...original, original: true, estado },
+        universo,
+        { compacto: true },
+      );
+    }
+
+    if (estado) {
+      return formatarNpc(
+        {
+          id,
+          nome: estado.nome || id,
+          papel: estado.papel || 'personagem procedural',
+          essencia: estado.essencia || '',
+          procedural: true,
+          estado,
+        },
+        universo,
+        { compacto: true },
+      );
+    }
+
+    return `- ${id}: NPC sem ficha detalhada; use apenas o que estiver na base.`;
+  });
+
+  return blocos.length
+    ? blocos.join('\n\n')
+    : 'Nenhum NPC confirmado na cena; use no máximo um figurante procedural coerente.';
+}
+
+function montarEstadoAbertura({ universo, mundo, localId }) {
+  const knowledge = universo?.knowledge;
+  const local =
+    knowledge?.getIsland?.(localId) ||
+    (universo?.locais || []).find(item => item.id === localId) ||
+    null;
+  const ponto = knowledge?.getPontoDaTimeline?.(mundo?.pontoDaTimeline);
+  const jogador = mundo?.jogador || {};
+  const fruta = jogador.fruta
+    ? knowledge?.getFruta?.(jogador.fruta)
+    : null;
+  const npcsPresentes = knowledge?.getNPCsNoLocal?.(localId, mundo) || [];
+  const npcsOriginais = (universo?.npcs || []).filter(
+    npc => npc.localId === localId,
+  );
+  const nomesPresentes = [...npcsPresentes, ...npcsOriginais]
+    .map(npc => npc.nome)
+    .filter(Boolean);
+
+  return [
+    `PONTO DA TIMELINE: ${ponto?.nome || 'não definido'}${
+      ponto?.contexto ? ` — ${ponto.contexto}` : ''
+    }`,
+    `LOCAL ATUAL: ${local?.nome || localId || 'não definido'}${
+      local?.descricao ? ` — ${local.descricao}` : ''
+    }`,
+    `PODERES DO JOGADOR: fruta: ${
+      fruta?.nome || 'nenhuma'
+    }; Haki: ${formatarHaki(jogador.haki, knowledge)}; recompensa: ${formatarNumero(
+      jogador.recompensa,
+    )} Berries.`,
+    `NPCS CANONICAMENTE PRESENTES NESTE LOCAL: ${
+      nomesPresentes.length ? nomesPresentes.join(', ') : 'nenhum confirmado'
+    }.`,
+    'REGRAS: não mova o jogador, não conceda fruta/Haki/recompensa nesta abertura e não revele segredos ou fatos posteriores ao ponto atual.',
+  ].join('\n');
+}
+
+/**
+ * Prompt específico da abertura. Usa a base completa em forma compacta para
+ * gerar a primeira cena; depois disso a campanha passa a usar a memória
+ * resumida dos turnos normais.
+ */
+export function montarPromptAbertura({
+  universo,
+  personagem,
+  campanha,
+  mundo,
+} = {}) {
+  if (!universo?.config) {
+    throw new Error('Não é possível montar a abertura sem um universo.');
+  }
+  if (!personagem) {
+    throw new Error('Não é possível montar a abertura sem um personagem.');
+  }
+
+  const promptUniverso = universo.prompt || {};
+  const inicio = campanha?.inicio || null;
+  const localId =
+    mundo?.jogador?.localAtual ||
+    campanha?.localAtual ||
+    inicio?.localId ||
+    null;
+
+  const construir = ({ compacto = false, essencial = false } = {}) => {
+    const base = formatarBaseAbertura({
+      universo,
+      mundo,
+      localId,
+      compacto,
+      essencial,
+    });
+    const estado = montarEstadoAbertura({ universo, mundo, localId });
+    const regrasCanon = promptUniverso.regrasCanon?.length
+      ? `REGRAS DE CÂNONE:\n${promptUniverso.regrasCanon
+          .map(regra => `- ${regra}`)
+          .join('\n')}`
+      : '';
+    const regrasProcedurais = promptUniverso.regrasProcedurais?.length
+      ? `REGRAS DE DIVERGÊNCIA DESTA CAMPANHA:\n${promptUniverso.regrasProcedurais
+          .map(regra => `- ${regra}`)
+          .join('\n')}`
+      : '';
+
+    const linhas = [
+      promptUniverso.sistema ||
+        'Você é o narrador de um RPG narrativo. Conduza a história do jogador.',
+      `TOM E ESTILO:\n${promptUniverso.tom || 'Aventura clara e envolvente.'}`,
+      `REGRAS NARRATIVAS:\n${(promptUniverso.regrasNarrativas || [])
+        .map(regra => `- ${regra}`)
+        .join('\n')}`,
+      regrasCanon,
+      regrasProcedurais,
+      `BASE DE CONHECIMENTO COMPLETA DA CAMPANHA (todos os registros; use como referência, não como lista de presenças):\n${base}`,
+      `ESTADO ATUAL DA CAMPANHA:\n${estado}`,
+      formatarInicio(inicio),
+      `NPCS CONFIRMADOS NA CENA (aprofunde somente estes; não faça todos aparecerem):\n${montarNpcsDaAbertura(
+        {
+          universo,
+          mundo,
+          localId,
+          inicio,
+          compacto,
+          essencial,
+        },
+      )}`,
+      `FICHA DO JOGADOR:\nNome: ${personagem.nome}\nEstilo: ${formatarEstilo(
+        personagem,
+        universo,
+      )}\nVida: ${personagem.vida}/${personagem.vidaMaxima}\nAtributos: ${formatarAtributos(
+        personagem,
+        universo,
+      )}\nInventário: ${
+        personagem.inventario?.length
+          ? personagem.inventario.join(', ')
+          : 'vazio'
+      }`,
+      `INSTRUÇÃO DE ABERTURA (cena inicial decisiva):
+- Gere a primeira cena da campanha em 4 ou 5 parágrafos curtos, até 1800 caracteres, em segunda pessoa.
+- Trate o INÍCIO OBRIGATÓRIO como fato: preserve situação, local, vínculo, tripulação, NPCs confirmados, relações, problema e objetivo. Não recomece a história em outro lugar.
+- Use a base completa para enriquecer a cena com detalhes coerentes do local e com no máximo 3 NPCs que realmente possam estar presentes. Não faça todos aparecerem.
+- Mostre o problema em ação, com um detalhe concreto e uma reação de NPC; não escreva um resumo da base.
+- Termine com um gancho que exija uma decisão imediata do jogador.
+- Não decida a ação do jogador, não revele fatos posteriores ao ponto atual e não transforme registros INCERTOS em fatos.
+- "mundo.npcs" deve conter apenas os NPCs que aparecem ou agem na cena, com uma memória curta para cada um.
+- "mundo.evento" deve resumir factualmente a abertura; use eventoTipo "inicial" e eventoOrigem "inicial".
+- "mundo.proximoPasso" deve trazer um gancho concreto; "mundo.objetivoAtual" pode repetir o objetivo imediato.
+- Não conceda fruta, Haki, recompensa, itens ou dano na abertura. Use mudancas {"vida": 0, "itens": []}.`,
+      `REGRAS DE RESPOSTA:
+- Responda APENAS um objeto JSON válido, sem markdown e sem texto fora do JSON.
+- Formato exato: ${FORMATO_RESPOSTA_JSON}
+- "narrativa": a cena de abertura, até 1800 caracteres, em 4 ou 5 parágrafos curtos.
+- "escolhas": de 1 a 3 opções curtas, distintas e coerentes com a cena.
+- "mudancas.vida": 0. "mudancas.itens": [].
+- "mundo.localAtual": null; não viaje nesta cena.
+- "mundo.frutaComida": null; "mundo.haki": {}; "mundo.recompensa": null; "mundo.segredoRevelado": null.
+- "mundo.pistas": no máximo 1 pista realmente apresentada na cena; [] se nenhuma.
+- "mundo.evento": obrigatório; "eventoTipo": "inicial"; "eventoOrigem": "inicial"; "eventoPersonagens" com os ids dos NPCs presentes.
+- Use apenas ids existentes na base ou NPCs procedurais com "procedural": true, id curto, nome, papel e essência.
+- Não apague nem contradiga o início salvo.`,
+    ];
+
+    return linhas.filter(Boolean).join('\n\n');
+  };
+
+  let prompt = construir();
+
+  if (prompt.length > LIMITE_PROMPT_CHARS) {
+    prompt = construir({ compacto: true });
+  }
+
+  if (prompt.length > LIMITE_PROMPT_CHARS) {
+    prompt = construir({ compacto: true, essencial: true });
+  }
+
+  return prompt;
 }
 
 /**
@@ -802,6 +1469,16 @@ export function montarPromptEpilogo({
   ).slice(-10);
   const resumoMemoria =
     campanha?.resumoDaHistoria || campanha?.memoria?.resumo || '';
+  const fatosMemoria = selecionarComPrioridade(
+    campanha?.memoria?.fatos,
+    24,
+    6,
+  );
+  const decisoesMemoria = selecionarComPrioridade(
+    campanha?.memoria?.decisoes,
+    12,
+    3,
+  );
   const turnosRecentes = (campanha?.memoria?.turnos || [])
     .slice(-5)
     .map(turno => `- ${turno.acao}`)
@@ -854,6 +1531,16 @@ export function montarPromptEpilogo({
     `CAUSA DA MORTE: ${causa || 'a jornada chegou ao fim'}`,
     `EVENTOS DA AVENTURA:\n${eventosTexto}`,
     `RESUMO DA MEMÓRIA:\n${resumoMemoria || 'Sem resumo registrado.'}`,
+    fatosMemoria.length
+      ? `FATOS PERMANENTES DA CAMPANHA:\n${fatosMemoria
+          .map(fato => `- ${fato}`)
+          .join('\n')}`
+      : '',
+    decisoesMemoria.length
+      ? `ESCOLHAS E CONSEQUÊNCIAS IMPORTANTES:\n${decisoesMemoria
+          .map(decisao => `- ${decisao}`)
+          .join('\n')}`
+      : '',
     `ÚLTIMAS AÇÕES:\n${
       turnosRecentes || 'Nenhuma ação recente registrada.'
     }`,

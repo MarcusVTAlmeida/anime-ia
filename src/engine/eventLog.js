@@ -117,7 +117,7 @@ export function normalizarEventos(eventos) {
   const vistos = new Set();
 
   return eventos
-    .slice(-100)
+    .slice(-200)
     .map((evento, indice) => normalizarEvento(evento, indice))
     .filter(Boolean)
     .map((evento, indice) => {

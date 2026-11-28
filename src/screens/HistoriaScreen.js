@@ -41,6 +41,7 @@ export default function HistoriaScreen({ navigation }) {
     mundo,
     pensando,
     erroTurno,
+    preparandoAbertura,
     executarTurno,
     limparErro,
   } = useGame();
@@ -108,11 +109,20 @@ export default function HistoriaScreen({ navigation }) {
       <TelaStatus tema={tema}>
         <ActivityIndicator size="large" color={tema.primaria} />
         <Text style={[estilos.statusTitulo, { color: tema.texto }]}>
-          Abrindo o diário de bordo
+          {preparandoAbertura
+            ? 'Tecendo o prólogo'
+            : 'Abrindo o diário de bordo'}
         </Text>
         <Text style={[estilos.statusTexto, { color: tema.textoSecundario }]}>
-          Carregando personagem e campanha...
+          {preparandoAbertura
+            ? 'Lendo a base do mundo, os personagens e o ponto da história para abrir a primeira cena...'
+            : 'Carregando personagem e campanha...'}
         </Text>
+        {preparandoAbertura ? (
+          <Text style={[estilos.statusTexto, { color: tema.textoSecundario }]}>
+            A primeira cena usa a base completa. Isso pode levar alguns segundos.
+          </Text>
+        ) : null}
       </TelaStatus>
     );
   }
