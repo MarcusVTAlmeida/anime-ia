@@ -270,8 +270,9 @@ let avisoKvEmitido = false;
 
 async function lerEstadoModelos(env) {
   const agora = Date.now();
+  const temKvGet = typeof env?.MODEL_HEALTH?.get === 'function';
 
-  if (!env?.MODEL_HEALTH?.get && !avisoKvEmitido) {
+  if (!temKvGet && !avisoKvEmitido) {
     avisoKvEmitido = true;
     console.warn(
       '[worker/ia] MODEL_HEALTH KV ausente; a fila adaptativa fica apenas neste isolate. Adicione o binding para compartilhar entre usuários.',
@@ -279,7 +280,7 @@ async function lerEstadoModelos(env) {
   }
 
   if (
-    cacheEstadoModelos.valor &&
+    cacheEstadoModelos?.valor &&
     cacheEstadoModelos.expiraEm > agora
   ) {
     return normalizarEstadoModelos(cacheEstadoModelos.valor);
@@ -287,7 +288,7 @@ async function lerEstadoModelos(env) {
 
   let bruto = null;
 
-  if (env?.MODEL_HEALTH?.get) {
+  if (temKvGet) {
     try {
       bruto = await env.MODEL_HEALTH.get(CHAVE_ESTADO_MODELOS, 'json');
     } catch {
@@ -295,7 +296,9 @@ async function lerEstadoModelos(env) {
     }
   }
 
-  const estado = normalizarEstadoModelos(bruto || estadoMemoriaModelos);
+  const estado = normalizarEstadoModelos(
+    bruto || estadoMemoriaModelos || estadoPadraoModelos(),
+  );
   estadoMemoriaModelos = estado;
   cacheEstadoModelos = {
     valor: estado,
@@ -313,16 +316,24 @@ async function gravarEstadoModelos(env, estado, ctx) {
     expiraEm: Date.now() + CACHE_ESTADO_MODELOS_MS,
   };
 
-  if (!env?.MODEL_HEALTH?.put) {
+  if (typeof env?.MODEL_HEALTH?.put !== 'function') {
     return;
   }
 
-  const promessa = env.MODEL_HEALTH.put(
-    CHAVE_ESTADO_MODELOS,
-    JSON.stringify(normalizado),
-  ).catch(() => {});
+  let promessa;
 
-  if (ctx?.waitUntil) {
+  try {
+    promessa = Promise.resolve(
+      env.MODEL_HEALTH.put(
+        CHAVE_ESTADO_MODELOS,
+        JSON.stringify(normalizado),
+      ),
+    ).catch(() => {});
+  } catch {
+    return;
+  }
+
+  if (typeof ctx?.waitUntil === 'function') {
     ctx.waitUntil(promessa);
     return;
   }
