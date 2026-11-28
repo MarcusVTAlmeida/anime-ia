@@ -95,12 +95,17 @@ Depois faça o deploy com o mesmo nome do seu Worker (no seu caso,
 wrangler deploy worker/index.js --name anime-ia-proxy --compatibility-date 2026-11-26
 ```
 
-A fila guarda ordem, falhas, lentidões e cooldown. Um modelo que falha 2 vezes
-seguidas ou fica lento 3 vezes vai para o fim e entra em cooldown (10 minutos
-por falha, 5 minutos por lentidão). Quando volta a responder, sobe uma posição
-por sucesso. Se o pago principal demorar 7s (15s na abertura), um free começa
-em paralelo; o primeiro que responder entrega a cena. Se o free falhar, os
-próximos modelos da fila são tentados.
+A fila guarda ordem, falhas, lentidões e rebaixamento. Um modelo que falha 2
+vezes seguidas ou fica lento 3 vezes vai para o fim da fila; ele só volta a ser
+tentado quando todos os modelos à frente falharem. Quando volta a responder,
+sobe uma posição por sucesso. Se o pago principal demorar 15s, um free começa
+em paralelo, mas só assume a resposta aos 20s se o pago ainda não tiver
+respondido. Se o free falhar, os próximos frees são tentados antes de voltar ao
+segundo pago.
+
+O app consulta `GET /status` para mostrar o modelo principal e o cronômetro
+local. A resposta final inclui os headers `X-Anime-IA-Model` e
+`X-Anime-IA-Origem`, usados para mostrar qual modelo realmente respondeu.
 
 A ordem inicial é definida no código e passa a ser ajustada pela fila
 adaptativa. O Worker percorre a lista dentro de um orçamento total de 28

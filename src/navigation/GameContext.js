@@ -7,7 +7,11 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { gerarTurno, obterConfigIA } from '../ai/aiClient';
+import {
+  gerarTurno,
+  obterConfigIA,
+  obterStatusModelos,
+} from '../ai/aiClient';
 import {
   atualizarResumoDaHistoria,
   registrarAcontecimentos,
@@ -406,6 +410,7 @@ async function gerarAberturaComIA({
       campanha: campanhaFinal,
       mundo,
       aviso,
+      modelo: null,
     };
   };
 
@@ -542,6 +547,7 @@ async function gerarAberturaComIA({
     campanha: campanhaAtualizada.campanha,
     mundo: mundoFinal,
     aviso: null,
+    modelo: resposta.modelo || null,
   };
 }
 
@@ -558,6 +564,8 @@ export function GameProvider({ universoId, personagemId, children }) {
   const [erroTurno, setErroTurno] = useState(null);
   const [salvandoMissoes, setSalvandoMissoes] = useState(false);
   const [preparandoAbertura, setPreparandoAbertura] = useState(false);
+  const [modeloAtual, setModeloAtual] = useState(null);
+  const [modeloResposta, setModeloResposta] = useState(null);
   const turnoEmAndamento = useRef(false);
 
   useEffect(() => {
@@ -566,6 +574,14 @@ export function GameProvider({ universoId, personagemId, children }) {
     async function carregarSessao() {
       setCarregando(true);
       setErroCarga(null);
+
+      obterStatusModelos()
+        .then(status => {
+          if (ativo && status?.principal) {
+            setModeloAtual(status.principal);
+          }
+        })
+        .catch(() => {});
 
       try {
         if (!universo) {
@@ -702,6 +718,10 @@ export function GameProvider({ universoId, personagemId, children }) {
             personagemFinal = abertura.personagem;
             campanhaFinal = abertura.campanha;
             mundoFinal = abertura.mundo;
+
+            if (ativo && abertura.modelo) {
+              setModeloResposta(abertura.modelo);
+            }
           } finally {
             if (ativo) {
               setPreparandoAbertura(false);
@@ -765,6 +785,14 @@ export function GameProvider({ universoId, personagemId, children }) {
       turnoEmAndamento.current = true;
       setPensando(true);
       setErroTurno(null);
+
+      obterStatusModelos()
+        .then(status => {
+          if (status?.principal) {
+            setModeloAtual(status.principal);
+          }
+        })
+        .catch(() => {});
 
       try {
         const mundoAtual = mundo;
@@ -884,6 +912,10 @@ export function GameProvider({ universoId, personagemId, children }) {
               'A tentativa de avanço violou o cânone; o turno original foi mantido.',
             );
           }
+        }
+
+        if (resposta.modelo) {
+          setModeloResposta(resposta.modelo);
         }
 
         const aplicado = aplicarMudancas(
@@ -1243,6 +1275,8 @@ export function GameProvider({ universoId, personagemId, children }) {
       erroTurno,
       salvandoMissoes,
       preparandoAbertura,
+      modeloAtual,
+      modeloResposta,
       executarTurno,
       alternarMissao,
       limparErro,
@@ -1260,6 +1294,8 @@ export function GameProvider({ universoId, personagemId, children }) {
       erroTurno,
       salvandoMissoes,
       preparandoAbertura,
+      modeloAtual,
+      modeloResposta,
       executarTurno,
       alternarMissao,
       limparErro,

@@ -419,6 +419,45 @@ function obterProxyUrl(config) {
   return url;
 }
 
+export async function obterStatusModelos() {
+  const config = obterConfigIA();
+  const proxyUrl = obterProxyUrl(config);
+
+  if (
+    config.modo !== 'remoto' ||
+    !proxyUrl ||
+    typeof fetch !== 'function'
+  ) {
+    return null;
+  }
+
+  try {
+    const resposta = await fetch(
+      `${String(proxyUrl).replace(/\/+$/, '')}/status`,
+      { headers: { Accept: 'application/json' } },
+    );
+
+    if (!resposta.ok) {
+      return null;
+    }
+
+    const dados = await resposta.json();
+    return {
+      principal:
+        typeof dados?.principal === 'string' ? dados.principal : null,
+      ordem: Array.isArray(dados?.ordem)
+        ? dados.ordem.filter(item => typeof item === 'string')
+        : [],
+      atualizadoEm:
+        typeof dados?.atualizadoEm === 'string'
+          ? dados.atualizadoEm
+          : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function criarErroRemoto(codigo, mensagem, extras = {}) {
   const erro = new ErroIA(mensagem);
   erro.remoto = true;
@@ -558,6 +597,10 @@ async function chamarRemotoUmaVez(payload, config) {
       );
     }
 
+    const modelo =
+      resposta.headers?.get?.('x-anime-ia-model') || null;
+    const origem =
+      resposta.headers?.get?.('x-anime-ia-origem') || null;
     const conteudo =
       corpo?.choices?.[0]?.message?.content ??
       corpo?.content ??
@@ -566,10 +609,16 @@ async function chamarRemotoUmaVez(payload, config) {
       corpo;
 
     try {
-      return validarRespostaIA(conteudo, {
+      const validada = validarRespostaIA(conteudo, {
         limiteVida: payload.limites?.variacaoVidaPorTurno,
         limiteItens: payload.limites?.itensPorTurno,
       });
+
+      return {
+        ...validada,
+        modelo,
+        origem,
+      };
     } catch (erro) {
       throw criarErroRemoto(
         'formato',

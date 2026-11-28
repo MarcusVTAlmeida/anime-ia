@@ -36,7 +36,7 @@ describe('fila adaptativa de modelos do Worker', () => {
     expect(new Set(parcial.ordem).size).toBe(parcial.ordem.length);
   });
 
-  test('duas falhas consecutivas movem o modelo para o fim e criam cooldown', () => {
+  test('duas falhas consecutivas movem o modelo para o fim sem cooldown', () => {
     let estado = estadoPadraoModelos();
     const modelo = MODELOS_PAGOS[0];
 
@@ -51,20 +51,14 @@ describe('fila adaptativa de modelos do Worker', () => {
       AGORA + 1000,
     );
     expect(estado.ordem[estado.ordem.length - 1]).toBe(modelo);
-    expect(estado.estatisticas[modelo].cooldownAte).toBeGreaterThan(AGORA);
+    expect(estado.estatisticas[modelo].rebaixado).toBe(true);
 
-    const disponiveis = ordemDisponivelModelos(estado, AGORA + 2000);
-    expect(disponiveis).not.toContain(modelo);
+    const disponiveis = ordemDisponivelModelos(estado);
     expect(disponiveis[0]).toBe(MODELOS_PAGOS[1]);
-
-    const depoisDoCooldown = ordemDisponivelModelos(
-      estado,
-      AGORA + 11 * 60 * 1000,
-    );
-    expect(depoisDoCooldown).toContain(modelo);
+    expect(disponiveis[disponiveis.length - 1]).toBe(modelo);
   });
 
-  test('três lentidões também rebaixam o modelo', () => {
+  test('três lentidões também movem o modelo para o fim', () => {
     let estado = estadoPadraoModelos();
     const modelo = MODELOS_PAGOS[1];
 
@@ -77,10 +71,10 @@ describe('fila adaptativa de modelos do Worker', () => {
     }
 
     expect(estado.ordem[estado.ordem.length - 1]).toBe(modelo);
-    expect(estado.estatisticas[modelo].cooldownAte).toBeGreaterThan(AGORA);
+    expect(estado.estatisticas[modelo].rebaixado).toBe(true);
   });
 
-  test('sucesso limpa o cooldown e sobe uma posição após rebaixamento', () => {
+  test('sucesso limpa o rebaixamento e sobe uma posição', () => {
     let estado = estadoPadraoModelos();
     const modelo = MODELOS_PAGOS[0];
 
@@ -93,7 +87,7 @@ describe('fila adaptativa de modelos do Worker', () => {
 
     expect(estado.ordem.indexOf(modelo)).toBe(posicaoAntes - 1);
     expect(estado.estatisticas[modelo].falhas).toBe(0);
-    expect(estado.estatisticas[modelo].cooldownAte).toBe(0);
+    expect(estado.estatisticas[modelo].rebaixado).toBe(false);
   });
 
   test('hedge não inicia o free quando o principal responde antes do grace', async () => {
@@ -153,6 +147,44 @@ describe('fila adaptativa de modelos do Worker', () => {
       origem: 'fallback',
       modelo: 'free',
       principalLento: true,
+    });
+  });
+
+  test('free começa no grace, mas só assume a resposta no decide', async () => {
+    const inicio = Date.now();
+    let fallbackIniciadoEm = 0;
+    const principal = {
+      modelo: 'principal',
+      abortar: jest.fn(),
+      promessa: new Promise(() => {}),
+    };
+    const fallback = {
+      modelo: 'free',
+      abortar: jest.fn(),
+      promessa: Promise.resolve({
+        ok: true,
+        modelo: 'free',
+        dados: { escolha: 'free' },
+      }),
+    };
+
+    const resultado = await corridaComHedge({
+      principal,
+      principalId: 'principal',
+      iniciarFallback: () => {
+        fallbackIniciadoEm = Date.now();
+        return fallback;
+      },
+      graceMs: 10,
+      decideMs: 60,
+    });
+
+    expect(fallbackIniciadoEm - inicio).toBeGreaterThanOrEqual(8);
+    expect(Date.now() - inicio).toBeGreaterThanOrEqual(55);
+    expect(resultado).toMatchObject({
+      ok: true,
+      origem: 'fallback',
+      modelo: 'free',
     });
   });
 
@@ -314,26 +346,18 @@ describe('fila adaptativa de modelos do Worker', () => {
     expect(estado.estatisticas[free].lentidoes).toBe(0);
   });
 
-  test('se todos estiverem em cooldown, a ordem completa é usada', () => {
+  test('modelo rebaixado só é tentado depois dos modelos à frente', () => {
     let estado = estadoPadraoModelos();
-    const todos = [...MODELOS_PAGOS, ...MODELOS_GRATUITOS];
+    const modelo = MODELOS_PAGOS[0];
 
-    todos.forEach((modelo, indice) => {
-      estado = registrarFalhaModelo(
-        estado,
-        modelo,
-        'timeout',
-        AGORA + indice,
-      );
-      estado = registrarFalhaModelo(
-        estado,
-        modelo,
-        'timeout',
-        AGORA + indice,
-      );
-    });
+    estado = registrarFalhaModelo(estado, modelo, 'timeout', AGORA);
+    estado = registrarFalhaModelo(estado, modelo, 'timeout', AGORA + 1);
 
-    const disponiveis = ordemDisponivelModelos(estado, AGORA + 1000);
-    expect(disponiveis).toHaveLength(todos.length);
+    const ordem = ordemDisponivelModelos(estado);
+    expect(ordem[ordem.length - 1]).toBe(modelo);
+    expect(ordem.slice(0, -1)).not.toContain(modelo);
+    expect(ordem).toHaveLength(
+      MODELOS_PAGOS.length + MODELOS_GRATUITOS.length,
+    );
   });
 });

@@ -281,9 +281,22 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     await renderizarSessao(personagem.id);
 
     const mundoAntes = JSON.parse(JSON.stringify(ultimoContexto.mundo));
-    const fetchMock = jest.fn().mockResolvedValue({
-      ok: false,
-      status: 503,
+    const fetchMock = jest.fn().mockImplementation((url, opcoes = {}) => {
+      if (opcoes.method !== 'POST') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            principal: 'modelo-status',
+            ordem: ['modelo-status'],
+          }),
+        });
+      }
+
+      return Promise.resolve({
+        ok: false,
+        status: 503,
+      });
     });
     global.fetch = fetchMock;
     configurarFirebase({
@@ -304,7 +317,10 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
       resultado = await ultimoContexto.executarTurno('Observar o mar.');
     });
 
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const chamadasIA = fetchMock.mock.calls.filter(
+      ([, opcoes]) => opcoes?.method === 'POST',
+    );
+    expect(chamadasIA).toHaveLength(2);
     expect(resultado.ok).toBe(true);
     expect(resultado.aviso).toMatch(/IA real indisponível/i);
     expect(resultado.narrativa).toBeTruthy();
@@ -355,14 +371,35 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
       },
     };
 
-    const fetchMock = jest.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        choices: [
-          { message: { content: JSON.stringify(respostaAbertura) } },
-        ],
-      }),
+    const fetchMock = jest.fn().mockImplementation((url, opcoes = {}) => {
+      if (opcoes.method !== 'POST') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            principal: 'modelo-status',
+            ordem: ['modelo-status'],
+          }),
+        });
+      }
+
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: {
+          get: chave =>
+            chave === 'x-anime-ia-model'
+              ? 'modelo-abertura'
+              : chave === 'x-anime-ia-origem'
+                ? 'principal'
+                : null,
+        },
+        json: async () => ({
+          choices: [
+            { message: { content: JSON.stringify(respostaAbertura) } },
+          ],
+        }),
+      });
     });
     global.fetch = fetchMock;
     configurarFirebase({
@@ -380,8 +417,11 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
 
     await renderizarSessao(personagem.id);
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const corpo = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const chamadaIA = fetchMock.mock.calls.find(
+      ([, opcoes]) => opcoes?.method === 'POST',
+    );
+    expect(chamadaIA).toBeTruthy();
+    const corpo = JSON.parse(chamadaIA[1].body);
     expect(corpo.tarefa).toBe('abertura');
     expect(corpo.messages[1].content).toContain(
       'BASE DE CONHECIMENTO COMPLETA',
@@ -395,6 +435,7 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
       origem: 'ia',
     });
     expect(ultimoContexto.campanha.memoria.totalTurnos).toBe(0);
+    expect(ultimoContexto.modeloResposta).toBe('modelo-abertura');
     expect(ultimoContexto.campanha.proximoPasso).toBe(
       respostaAbertura.mundo.proximoPasso,
     );

@@ -42,6 +42,8 @@ export default function HistoriaScreen({ navigation }) {
     pensando,
     erroTurno,
     preparandoAbertura,
+    modeloAtual,
+    modeloResposta,
     executarTurno,
     limparErro,
   } = useGame();
@@ -49,7 +51,24 @@ export default function HistoriaScreen({ navigation }) {
   const [entrada, setEntrada] = useState('');
   const [campoAcaoAberto, setCampoAcaoAberto] = useState(false);
   const [reiniciando, setReiniciando] = useState(false);
+  const [segundos, setSegundos] = useState(0);
   const scrollRef = useRef(null);
+  const respostaEmAndamento = pensando || preparandoAbertura;
+
+  useEffect(() => {
+    if (!respostaEmAndamento) {
+      setSegundos(0);
+      return undefined;
+    }
+
+    const inicio = Date.now();
+    setSegundos(0);
+    const id = setInterval(() => {
+      setSegundos(Math.floor((Date.now() - inicio) / 1000));
+    }, 250);
+
+    return () => clearInterval(id);
+  }, [respostaEmAndamento]);
 
   const localId = mundo?.jogador?.localAtual || campanha?.localAtual;
   const local = universo?.locais?.find(item => item.id === localId);
@@ -119,9 +138,17 @@ export default function HistoriaScreen({ navigation }) {
             : 'Carregando personagem e campanha...'}
         </Text>
         {preparandoAbertura ? (
-          <Text style={[estilos.statusTexto, { color: tema.textoSecundario }]}>
-            A primeira cena usa a base completa. Isso pode levar alguns segundos.
-          </Text>
+          <>
+            <Text
+              style={[estilos.statusTexto, { color: tema.textoSecundario }]}
+            >
+              A primeira cena usa a base completa. Isso pode levar alguns
+              segundos.
+            </Text>
+            <Text style={[estilos.statusTempo, { color: tema.primaria }]}>
+              {segundos}s · Modelo: {modeloAtual || 'consultando...'}
+            </Text>
+          </>
         ) : null}
       </TelaStatus>
     );
@@ -251,6 +278,7 @@ export default function HistoriaScreen({ navigation }) {
                 ]}
               >
                 Narrado pela IA · {config.nome}
+                {modeloResposta ? ` · ${modeloResposta}` : ''}
               </Text>
             </View>
           </Cartao>
@@ -288,9 +316,21 @@ export default function HistoriaScreen({ navigation }) {
               ]}
             >
               <ActivityIndicator color={tema.primaria} />
-              <Text style={[estilos.pensandoTexto, { color: tema.primaria }]}>
-                O narrador está tecendo a próxima cena...
-              </Text>
+              <View style={estilos.pensandoInfo}>
+                <Text
+                  style={[estilos.pensandoTexto, { color: tema.primaria }]}
+                >
+                  O narrador está tecendo a próxima cena...
+                </Text>
+                <Text
+                  style={[
+                    estilos.pensandoDetalhe,
+                    { color: tema.textoSecundario },
+                  ]}
+                >
+                  {segundos}s · Modelo: {modeloAtual || 'consultando...'}
+                </Text>
+              </View>
             </View>
           ) : null}
 
@@ -409,6 +449,12 @@ const estilos = StyleSheet.create({
     marginTop: ESPACO.sm,
     maxWidth: 320,
   },
+  statusTempo: {
+    fontSize: FONTE.pequena,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginTop: ESPACO.md,
+  },
   botaoStatus: {
     marginTop: ESPACO.xl,
     minWidth: 220,
@@ -481,10 +527,16 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     gap: ESPACO.sm,
   },
-  pensandoTexto: {
+  pensandoInfo: {
     flex: 1,
+  },
+  pensandoTexto: {
     fontSize: FONTE.pequena,
     fontWeight: '700',
+  },
+  pensandoDetalhe: {
+    fontSize: 11,
+    marginTop: 3,
   },
   escolhas: {
     marginTop: ESPACO.xl,

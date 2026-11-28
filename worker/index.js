@@ -12,6 +12,7 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+  'Access-Control-Expose-Headers': 'X-Anime-IA-Model, X-Anime-IA-Origem',
   'Access-Control-Max-Age': '86400',
 };
 
@@ -24,15 +25,15 @@ const TIMEOUT_POR_MODELO_MS = 24000;
 const TEMPO_TOTAL_MODELOS_MS = 28000;
 const DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
 
-// Hedge: se o pago não responder nesse tempo, um free começa em paralelo.
-const GRACE_FREE_MS = 7000;
+// Hedge: o free começa a trabalhar após 15s do início do pago, mas só
+// assume a resposta aos 20s se o pago ainda não tiver vencido.
+const GRACE_FREE_MS = 15000;
 const GRACE_FREE_ABERTURA_MS = 15000;
+const HEDGE_DECIDE_MS = 20000;
 
 // Manutenção automática da fila global.
 const LIMITE_FALHAS_CONSECUTIVAS = 2;
 const LIMITE_LENTIDAO_CONSECUTIVAS = 3;
-const COOLDOWN_FALHA_MS = 10 * 60 * 1000;
-const COOLDOWN_LENTIDAO_MS = 5 * 60 * 1000;
 const CACHE_ESTADO_MODELOS_MS = 10000;
 const CHAVE_ESTADO_MODELOS = 'modelos:v1';
 
@@ -92,7 +93,7 @@ export function estadoPadraoModelos() {
         {
           falhas: 0,
           lentidoes: 0,
-          cooldownAte: 0,
+          rebaixado: false,
           ultimaFalha: null,
           ultimoSucesso: null,
           ultimoErro: null,
@@ -139,7 +140,7 @@ export function normalizarEstadoModelos(bruto) {
     estatisticas[modelo] = {
       falhas: Math.max(0, Number(brutoStats.falhas) || 0),
       lentidoes: Math.max(0, Number(brutoStats.lentidoes) || 0),
-      cooldownAte: Math.max(0, Number(brutoStats.cooldownAte) || 0),
+      rebaixado: Boolean(brutoStats.rebaixado),
       ultimaFalha:
         typeof brutoStats.ultimaFalha === 'string'
           ? brutoStats.ultimaFalha
@@ -166,14 +167,8 @@ export function normalizarEstadoModelos(bruto) {
   };
 }
 
-export function ordemDisponivelModelos(estado, agora = Date.now()) {
-  const normalizado = normalizarEstadoModelos(estado);
-  const disponiveis = normalizado.ordem.filter(modelo => {
-    const stats = normalizado.estatisticas[modelo];
-    return !stats || stats.cooldownAte <= agora;
-  });
-
-  return disponiveis.length ? disponiveis : normalizado.ordem;
+export function ordemDisponivelModelos(estado) {
+  return normalizarEstadoModelos(estado).ordem;
 }
 
 function moverModeloParaFim(estado, modelo) {
@@ -198,9 +193,9 @@ export function registrarFalhaModelo(
   stats.ultimoErro = String(motivo || 'falha').slice(0, 120);
 
   if (stats.falhas >= LIMITE_FALHAS_CONSECUTIVAS) {
-    stats.cooldownAte = agora + COOLDOWN_FALHA_MS;
     stats.falhas = 0;
     stats.lentidoes = 0;
+    stats.rebaixado = true;
     moverModeloParaFim(normalizado, modelo);
   }
 
@@ -222,9 +217,9 @@ export function registrarLentidaoModelo(
   stats.lentidoes += 1;
 
   if (stats.lentidoes >= LIMITE_LENTIDAO_CONSECUTIVAS) {
-    stats.cooldownAte = agora + COOLDOWN_LENTIDAO_MS;
     stats.falhas = 0;
     stats.lentidoes = 0;
+    stats.rebaixado = true;
     moverModeloParaFim(normalizado, modelo);
   }
 
@@ -245,11 +240,11 @@ export function registrarSucessoModelo(
   }
 
   const estavaRebaixado =
-    stats.falhas > 0 || stats.lentidoes > 0 || stats.cooldownAte > 0;
+    stats.rebaixado || stats.falhas > 0 || stats.lentidoes > 0;
 
   stats.falhas = 0;
   stats.lentidoes = 0;
-  stats.cooldownAte = 0;
+  stats.rebaixado = false;
   stats.ultimoSucesso = new Date(agora).toISOString();
   stats.ultimoErro = null;
 
@@ -574,7 +569,9 @@ export async function corridaComHedge({
   principalId,
   iniciarFallback,
   graceMs,
+  decideMs = graceMs,
 }) {
+  const inicioHedge = Date.now();
   let principalResultado = null;
   const principalPromise = principal.promessa.then(resultado => {
     principalResultado = resultado;
@@ -613,10 +610,27 @@ export async function corridaComHedge({
     };
   }
 
+  // O free pode terminar antes dos 20s, mas só assume a resposta nesse
+  // momento se o pago ainda não tiver vencido.
+  const fallbackPromise = fallback.promessa.then(resultado => {
+    if (!resultado.ok) {
+      return resultado;
+    }
+
+    const espera = Math.max(0, decideMs - (Date.now() - inicioHedge));
+    if (espera === 0) {
+      return resultado;
+    }
+
+    return new Promise(resolve => {
+      setTimeout(() => resolve(resultado), espera);
+    });
+  });
+
   try {
     const vencedor = await primeiroSucesso([
       principalPromise,
-      fallback.promessa,
+      fallbackPromise,
     ]);
 
     if (vencedor.indice === 0) {
@@ -666,8 +680,7 @@ export async function executarModelos({
   let priorizarGratuito = false;
 
   while (Date.now() - inicio < TEMPO_TOTAL_MODELOS_MS) {
-    const agora = Date.now();
-    const ordem = ordemDisponivelModelos(estado, agora);
+    const ordem = ordemDisponivelModelos(estado);
     const pendentes = ordem.filter(modelo => !tentados.has(modelo));
     const principalId = priorizarGratuito
       ? pendentes.find(ehGratuito) || pendentes[0]
@@ -725,6 +738,7 @@ export async function executarModelos({
       principalId,
       iniciarFallback,
       graceMs: Math.min(graceMs, restante),
+      decideMs: Math.min(HEDGE_DECIDE_MS, restante),
     });
 
     if (resultado.ok) {
@@ -816,6 +830,19 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
+    if (request.method === 'GET') {
+      const estado = await lerEstadoModelos(env);
+      const ordem = ordemDisponivelModelos(estado);
+
+      return json({
+        ok: true,
+        principal: ordem[0] || null,
+        ordem,
+        atualizadoEm: estado.atualizadoEm,
+        estatisticas: estado.estatisticas,
+      });
+    }
+
     if (request.method !== 'POST') {
       return erro('Método não permitido.', 405);
     }
@@ -897,6 +924,16 @@ export default {
       return erro('O provedor de IA recusou a chamada.', 502);
     }
 
-    return json(resultado.dados, 200);
+    const respostaHttp = json(resultado.dados, 200);
+    respostaHttp.headers.set(
+      'X-Anime-IA-Model',
+      String(resultado.modelo || ''),
+    );
+    respostaHttp.headers.set(
+      'X-Anime-IA-Origem',
+      String(resultado.origem || ''),
+    );
+
+    return respostaHttp;
   },
 };
