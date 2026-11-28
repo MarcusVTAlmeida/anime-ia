@@ -79,10 +79,31 @@ export const MODELOS_GRATUITOS = [
 
 const TODOS_MODELOS = [...MODELOS_PAGOS, ...MODELOS_GRATUITOS];
 
+/**
+ * @typedef {Object} EstatisticaModelo
+ * @property {number} falhas
+ * @property {number} lentidoes
+ * @property {boolean} rebaixado
+ * @property {string|null} ultimaFalha
+ * @property {string|null} ultimoSucesso
+ * @property {string|null} ultimoErro
+ */
+
+/**
+ * @typedef {Object} EstadoModelos
+ * @property {number} versao
+ * @property {string[]} ordem
+ * @property {Record<string, EstatisticaModelo>} estatisticas
+ * @property {string} atualizadoEm
+ */
+
 export function ehGratuito(modelo) {
   return MODELOS_GRATUITOS.includes(modelo);
 }
 
+/**
+ * @returns {EstadoModelos}
+ */
 export function estadoPadraoModelos() {
   return {
     versao: 1,
@@ -104,6 +125,10 @@ export function estadoPadraoModelos() {
   };
 }
 
+/**
+ * @param {any} bruto
+ * @returns {EstadoModelos}
+ */
 export function normalizarEstadoModelos(bruto) {
   const base = estadoPadraoModelos();
 
@@ -130,6 +155,7 @@ export function normalizarEstadoModelos(bruto) {
     }
   });
 
+  /** @type {Record<string, EstatisticaModelo>} */
   const estatisticas = {};
   TODOS_MODELOS.forEach(modelo => {
     const brutoStats =
@@ -261,7 +287,9 @@ export function registrarSucessoModelo(
   return normalizado;
 }
 
+/** @type {EstadoModelos} */
 let estadoMemoriaModelos = estadoPadraoModelos();
+/** @type {{ valor: EstadoModelos|null, expiraEm: number }} */
 let cacheEstadoModelos = {
   valor: null,
   expiraEm: 0,
@@ -436,6 +464,14 @@ async function validarIdToken(idToken, env) {
   return String(usuario.localId);
 }
 
+/**
+ * @param {any[]} mensagens
+ * @param {any} env
+ * @param {any} uid
+ * @param {string} modelo
+ * @param {number} [timeoutMs]
+ * @param {AbortController|null} [controllerExterno]
+ */
 async function chamarProvedor(
   mensagens,
   env,
@@ -514,13 +550,18 @@ async function chamarProvedor(
       modelo,
     };
   } catch (falha) {
+    const erroCapturado = /** @type {any} */ (falha);
     return {
       ok: false,
-      status: falha?.name === 'AbortError' ? 504 : 0,
+      status: erroCapturado?.name === 'AbortError' ? 504 : 0,
       motivo:
         motivoAbort ||
-        (falha?.name === 'AbortError' ? 'abortado' : 'erro de rede'),
-      abortado: Boolean(falha?.name === 'AbortError' && !motivoAbort),
+        (erroCapturado?.name === 'AbortError'
+          ? 'abortado'
+          : 'erro de rede'),
+      abortado: Boolean(
+        erroCapturado?.name === 'AbortError' && !motivoAbort,
+      ),
       modelo,
     };
   } finally {
@@ -596,12 +637,14 @@ export async function corridaComHedge({
   decideMs = graceMs,
 }) {
   const inicioHedge = Date.now();
+  /** @type {any} */
   let principalResultado = null;
   const principalPromise = principal.promessa.then(resultado => {
     principalResultado = resultado;
     return resultado;
   });
 
+  /** @type {ReturnType<typeof setTimeout>|null} */
   let timerId = null;
   const timerPromise = new Promise(resolve => {
     timerId = setTimeout(
@@ -614,7 +657,9 @@ export async function corridaComHedge({
     principalPromise.then(resultado => ({ tipo: 'principal', resultado })),
     timerPromise,
   ]);
-  clearTimeout(timerId);
+  if (timerId) {
+    clearTimeout(timerId);
+  }
 
   if (primeiro.tipo === 'principal') {
     return {
@@ -636,6 +681,7 @@ export async function corridaComHedge({
 
   // O free pode terminar antes dos 20s, mas só assume a resposta nesse
   // momento se o pago ainda não tiver vencido.
+  /** @type {ReturnType<typeof setTimeout>|null} */
   let fallbackDelayId = null;
   const fallbackPromise = fallback.promessa.then(resultado => {
     if (!resultado.ok) {
@@ -683,11 +729,12 @@ export async function corridaComHedge({
       principalLento: !principalFalhou,
     };
   } catch (falhas) {
+    const listaFalhas = /** @type {any[]} */ (falhas);
     return {
       ok: false,
       origem: 'ambos',
       fallbackIniciado: true,
-      falhas: falhas.filter(Boolean),
+      falhas: listaFalhas.filter(Boolean),
     };
   }
 }
@@ -917,9 +964,10 @@ export default {
     try {
       uid = await validarIdToken(token, env);
     } catch (falha) {
+      const erroCapturado = /** @type {any} */ (falha);
       console.error(
         '[worker/ia] erro ao validar token',
-        falha?.message || falha,
+        erroCapturado?.message || erroCapturado,
       );
       return erro('Não foi possível validar a autenticação.', 502);
     }
@@ -941,9 +989,12 @@ export default {
         estado,
       });
     } catch (falha) {
+      const erroCapturado = /** @type {any} */ (falha);
       console.error(
         '[worker/ia] erro ao executar modelos',
-        falha?.stack || falha?.message || falha,
+        erroCapturado?.stack ||
+          erroCapturado?.message ||
+          erroCapturado,
       );
       return erro('Não foi possível falar com o provedor de IA.', 502);
     }
