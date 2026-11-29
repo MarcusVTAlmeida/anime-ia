@@ -494,6 +494,7 @@ async function chamarProvedor(
     '',
   );
   const controller = controllerExterno || new AbortController();
+  const inicio = Date.now();
   let motivoAbort = null;
   const timer = setTimeout(() => {
     motivoAbort = 'timeout';
@@ -541,6 +542,7 @@ async function chamarProvedor(
         status: resposta.status,
         motivo: `HTTP ${resposta.status}${detalhe ? `: ${detalhe}` : ''}`,
         modelo,
+        ms: Date.now() - inicio,
       };
     }
 
@@ -548,6 +550,7 @@ async function chamarProvedor(
       ok: true,
       dados: await resposta.json(),
       modelo,
+      ms: Date.now() - inicio,
     };
   } catch (falha) {
     const erroCapturado = /** @type {any} */ (falha);
@@ -563,6 +566,7 @@ async function chamarProvedor(
         erroCapturado?.name === 'AbortError' && !motivoAbort,
       ),
       modelo,
+      ms: Date.now() - inicio,
     };
   } finally {
     clearTimeout(timer);
@@ -853,6 +857,7 @@ export async function executarModelos({
         origem: resultado.origem,
         tarefa,
         ms: Date.now() - inicio,
+        modeloMs: resultado.ms || null,
       });
       return {
         ok: true,
@@ -871,6 +876,7 @@ export async function executarModelos({
               modelo: principalId,
               status: resultado.status || 0,
               motivo: resultado.motivo || 'falha',
+              ms: resultado.ms || null,
             },
           ];
 

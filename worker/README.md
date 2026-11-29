@@ -156,6 +156,21 @@ Outros valores:
 - `OPENCODE_BASE_URL`: `https://opencode.ai/inference/go/openai/v1`
 - `MAX_PROMPT_CHARS`: `32000`
 
+## Diagnóstico de tempo do modelo
+
+O Worker registra `modeloMs` em cada sucesso e `ms` em cada falha. Para medir o
+tempo real do provedor sem passar pelo Worker nem pela Cloudflare, use o script
+na raiz do projeto:
+
+```powershell
+$env:OPENCODE_API_KEY="sua-chave"
+node scripts/testarModeloIA.js deepseek-v4.1-flash --chars=22000
+```
+
+Ele mostra status HTTP, segundos, tamanho do prompt e tamanho da resposta. Use
+`--arquivo=prompt.txt` para testar um prompt real. Não coloque a chave no
+repositório.
+
 ## Teste rápido
 
 Com um ID token válido do Firebase e a URL do Worker:
