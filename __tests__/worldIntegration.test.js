@@ -110,7 +110,12 @@ describe('integração do mundo com prompt e IA simulada', () => {
     expect(prompt).toContain('EVENTOS RECENTES E CAUSAS');
     expect(prompt).toContain('Foosha Village');
     expect(prompt).toContain('Monkey D. Luffy');
-    expect(prompt).not.toContain('Capitã Mara');
+
+    const blocoLocal =
+      prompt
+        .split('NPCS DISPONÍVEIS NESTE LOCAL')[1]
+        ?.split('NPCS CONHECIDOS')[0] || '';
+    expect(blocoLocal).not.toContain('Capitã Mara');
   });
 
   test('o prompt inclui estado canônico e os NPCs originais do local', () => {

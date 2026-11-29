@@ -186,6 +186,8 @@ describe('memória persistente da campanha', () => {
     expect(prompt).toContain('Gomu Gomu no Mi');
     expect(prompt).toContain('INÍCIO OBRIGATÓRIO');
     expect(prompt).toContain('INSTRUÇÃO DE ABERTURA');
+    expect(prompt).toContain('Laugh Tale');
+    expect(prompt).toContain('Exército Revolucionário');
     expect(prompt).toContain('Formato exato');
     expect(prompt).toContain('PONTOS DA TIMELINE ATÉ O MOMENTO ATUAL');
     expect(prompt).toContain('NPCS CONFIRMADOS NA CENA');

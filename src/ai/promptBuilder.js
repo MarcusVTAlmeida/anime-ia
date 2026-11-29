@@ -844,6 +844,10 @@ export function montarPrompt({
       ultraCompacto,
       essencial,
     });
+    const indiceBase =
+      ultraCompacto || essencial
+        ? ''
+        : formatarIndiceBase({ universo, compacto });
 
     const linhas = [
     promptUniverso.sistema ||
@@ -877,6 +881,8 @@ export function montarPrompt({
 - Ritmo obrigatório: cada resposta deve mudar o estado da cena. Não arraste o mesmo impasse, conversa ou obstáculo por mais de 2 turnos.
 - Resuma transições, viagens, esperas e negociações secundárias; corte para a próxima decisão, descoberta ou conflito relevante.
 - Saltos curtos de tempo são permitidos quando não houver decisão urgente; diga o que mudou no intervalo.
+- Mantenha o horizonte do One Piece e Laugh Tale, mas não apresse a chegada: cada avanço deve abrir novos obstáculos e elevar a escala de aliados e inimigos.
+- Use as facções (Marinha, Governo Mundial, Tenryuubito, Exército Revolucionário, piratas e caçadores) com agendas próprias; elas podem ajudar ou atrapalhar.
 - Use pistas graduais e não revele segredos internos diretamente. Não contradiga pistas ou segredos já persistidos.
 - Respeite objetivos pessoais do jogador; não o obrigue a perseguir o objetivo canônico de outro personagem.
 - O INÍCIO OBRIGATÓRIO desta campanha já aconteceu. Não o substitua, não recomece a história e não troque local, vínculo, tripulação ou época sem causa narrativa.
@@ -891,6 +897,7 @@ export function montarPrompt({
         }`,
     formatarInicio(inicio, campanha?.aberturaIA?.narrativa),
     memoriaPersistente,
+    indiceBase,
     `FICHA DO JOGADOR:\nNome: ${personagem.nome}\nEstilo: ${formatarEstilo(
       personagem,
       universo,
@@ -1016,6 +1023,41 @@ export function montarPrompt({
   }
 
   return prompt;
+}
+
+function formatarIndiceBase({ universo, compacto = false }) {
+  const knowledge = universo?.knowledge;
+  if (!knowledge) {
+    return '';
+  }
+
+  const personagens = [
+    ...(knowledge.getPersonagens?.() || []).map(item => item.nome || item.id),
+    ...(universo.npcs || []).map(item => item.nome || item.id),
+  ]
+    .filter(Boolean)
+    .filter((item, indice, lista) => lista.indexOf(item) === indice);
+
+  const ilhas = [
+    ...(knowledge.getIlhas?.() || []).map(item => item.nome || item.id),
+    ...(universo.locais || []).map(item => item.nome || item.id),
+  ]
+    .filter(Boolean)
+    .filter((item, indice, lista) => lista.indexOf(item) === indice);
+
+  const frutas = (knowledge.getFrutas?.() || [])
+    .map(item => item.nome || item.id)
+    .filter(Boolean);
+
+  const limitePersonagens = compacto ? 48 : 100;
+
+  return `ÍNDICE DA BASE (nomes disponíveis; não são presenças nem fatos novos):\n- Personagens: ${personagens
+    .slice(0, limitePersonagens)
+    .join(', ')}${
+    personagens.length > limitePersonagens
+      ? ` (+${personagens.length - limitePersonagens} na base)`
+      : ''
+  }\n- Ilhas: ${ilhas.join(', ')}\n- Frutas: ${frutas.join(', ')}`;
 }
 
 function textoCurto(valor, maximo) {
@@ -1418,6 +1460,7 @@ export function montarPromptAbertura({
 - Use a base completa para enriquecer a cena com detalhes coerentes do local e com no máximo 3 NPCs que realmente possam estar presentes. Não faça todos aparecerem.
 - Mostre o problema em ação, com um detalhe concreto e uma reação de NPC; não escreva um resumo da base.
 - Termine com um gancho que exija uma decisão imediata do jogador.
+- Esta campanha tem como horizonte encontrar o One Piece e chegar a Laugh Tale; não revele o final nem coloque o tesouro em cena na abertura.
 - Não decida a ação do jogador, não revele fatos posteriores ao ponto atual e não transforme registros INCERTOS em fatos.
 - "mundo.npcs" deve conter apenas os NPCs que aparecem ou agem na cena, com uma memória curta para cada um.
 - "mundo.evento" deve resumir factualmente a abertura; use eventoTipo "inicial" e eventoOrigem "inicial".
