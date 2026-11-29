@@ -105,6 +105,47 @@ describe('motor de regras e estado', () => {
     expect(resultado.avisos.length).toBeGreaterThan(0);
   });
 
+  test('cria campanha com objetivo criativo e histórico narrativo', () => {
+    const p = personagemValido();
+    const campanha = criarCampanha({
+      universo,
+      personagem: p,
+      modoCriativo: true,
+      objetivoCriativo: 'Derrotar um Almirante da Marinha',
+    });
+
+    expect(campanha.modoCriativo).toBe(true);
+    expect(campanha.objetivoCriativo).toBe(
+      'Derrotar um Almirante da Marinha',
+    );
+    expect(campanha.objetivoCentral).toBe(
+      'Derrotar um Almirante da Marinha',
+    );
+    expect(campanha.historicoNarrativo).toEqual([]);
+
+    const atualizada = atualizarCampanha(
+      campanha,
+      {
+        historicoNarrativo: [
+          {
+            numero: 1,
+            acao: 'Conversar com Luffy.',
+            narrativa: 'Luffy respondeu com um sorriso.',
+            escolhas: ['Seguir viagem.'],
+          },
+        ],
+      },
+      universo,
+    );
+
+    expect(atualizada.valido).toBe(true);
+    expect(atualizada.campanha.historicoNarrativo[0]).toMatchObject({
+      numero: 1,
+      acao: 'Conversar com Luffy.',
+      narrativa: 'Luffy respondeu com um sorriso.',
+    });
+  });
+
   test('cria campanha com cena, missões e memória vazia', () => {
     const personagem = personagemValido();
     const campanha = criarCampanha({ universo, personagem });

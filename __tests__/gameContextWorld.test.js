@@ -345,6 +345,108 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     expect(campanhaSalva.narrativaAtual).toBe(campanha.narrativaAtual);
   });
 
+  test('objetivo criativo concluído encerra a história sem apagar o save', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    campanha.modoCriativo = true;
+    campanha.objetivoCriativo = 'Conhecer Monkey D. Luffy';
+    campanha.objetivoCentral = 'Conhecer Monkey D. Luffy';
+    campanha.aberturaIA = {
+      status: 'local',
+      origem: 'local',
+      geradaEm: null,
+      narrativa: campanha.inicio.abertura,
+      escolhas: campanha.inicio.escolhas,
+      aviso: null,
+    };
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-objetivo-criativo',
+    });
+    mundo.jogador.localAtual = campanha.localAtual;
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+    await renderizarSessao(personagem.id);
+
+    const respostaObjetivo = {
+      narrativa:
+        'Luffy estende a mão e sorri. O objetivo que você tinha para esta história finalmente se cumpre.',
+      escolhas: ['Seguir com ele.'],
+      mudancas: { vida: 0, itens: [] },
+      mundo: {
+        localAtual: null,
+        npcs: [],
+        frutaComida: null,
+        haki: {},
+        recompensa: null,
+        objetivoAtual: null,
+        proximoPasso: null,
+        pistas: [],
+        segredoRevelado: null,
+        objetivoConcluido: true,
+        evento: 'O jogador conheceu Monkey D. Luffy no cais.',
+        eventoTipo: 'encontro',
+        eventoCausaId: null,
+        eventoOrigem: 'jogador',
+        eventoPersonagens: [],
+        eventoId: null,
+      },
+    };
+
+    global.fetch = jest.fn().mockImplementation((url, opcoes = {}) => {
+      if (opcoes.method !== 'POST') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            principal: 'modelo-status',
+            ordem: ['modelo-status'],
+          }),
+        });
+      }
+
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({
+          choices: [
+            { message: { content: JSON.stringify(respostaObjetivo) } },
+          ],
+        }),
+      });
+    });
+    configurarFirebase({
+      auth: () => ({
+        currentUser: {
+          getIdToken: jest.fn(async () => 'token-objetivo'),
+        },
+      }),
+    });
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+
+    let resultado;
+    await ReactTestRenderer.act(async () => {
+      resultado = await ultimoContexto.executarTurno('Conversar com Luffy.');
+    });
+
+    expect(resultado.ok).toBe(true);
+    expect(ultimoContexto.campanha.epilogo).toBeTruthy();
+    expect(ultimoContexto.campanha.objetivoConcluido).toBe(true);
+    expect(ultimoContexto.campanha.escolhasAtuais).toEqual([]);
+    expect(ultimoContexto.campanha.historicoNarrativo).toHaveLength(1);
+    expect(ultimoContexto.personagem).toBeTruthy();
+
+    expect(await carregarPersonagem(personagem.id)).toBeTruthy();
+    const campanhaSalva = await carregarCampanha(personagem.id);
+    expect(campanhaSalva.epilogo).toBeTruthy();
+    expect(campanhaSalva.objetivoConcluido).toBe(true);
+  });
+
   test('campanha nova recebe a abertura da IA com a base completa e mantém o turno zero', async () => {
     const { personagem, campanha } = criarSessaoBase();
     const mundo = criarEstadoInicial('romance-dawn', AGORA, {

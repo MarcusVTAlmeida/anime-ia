@@ -404,6 +404,7 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     proximoPasso: null,
     pistas: [],
     segredoRevelado: null,
+    objetivoConcluido: false,
     evento: null,
   };
 
@@ -491,6 +492,20 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
   const idEventoBruto = mudancasMundo.eventoId || eventoObjeto.id || null;
   const personagensEventoBrutos =
     mudancasMundo.eventoPersonagens || eventoObjeto.personagens || [];
+
+  if (mudancasMundo.objetivoConcluido === true) {
+    if (!contexto?.objetivoCriativo) {
+      avisos.push(
+        'Conclusão de objetivo ignorada: a campanha não tem objetivo criativo.',
+      );
+    } else if (!resumoEvento) {
+      avisos.push(
+        'Conclusão de objetivo ignorada: nenhum evento foi descrito.',
+      );
+    } else {
+      alteracoes.objetivoConcluido = true;
+    }
+  }
 
   if (
     eventoBruto !== undefined &&

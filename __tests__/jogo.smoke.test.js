@@ -65,4 +65,5 @@ test('abre a sessão de jogo com a campanha salva', async () => {
   expect(textos.join(' ')).toContain('VIDA');
   expect(textos.join(' ')).toContain('AKUMA NO MI');
   expect(textos.join(' ')).toContain('ITENS');
+  expect(textos.join(' ')).toContain('Inícios');
 });

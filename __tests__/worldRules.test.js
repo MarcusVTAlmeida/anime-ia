@@ -32,6 +32,45 @@ function descrever(resultado) {
 }
 
 describe('validarMundo — regras do cânone', () => {
+  test('só aceita objetivoConcluido com objetivo criativo e evento', () => {
+    const mundo = mundoInicial();
+
+    const semObjetivo = validarMundo(
+      mundo,
+      {
+        objetivoConcluido: true,
+        evento: 'O jogador cumpriu o objetivo.',
+      },
+      { agora: AGORA, acao: 'Conversar com Luffy.' },
+    );
+    expect(semObjetivo.alteracoes.objetivoConcluido).toBe(false);
+
+    const semEvento = validarMundo(
+      mundo,
+      { objetivoConcluido: true },
+      {
+        agora: AGORA,
+        acao: 'Conversar com Luffy.',
+        objetivoCriativo: 'Conhecer Monkey D. Luffy',
+      },
+    );
+    expect(semEvento.alteracoes.objetivoConcluido).toBe(false);
+
+    const valido = validarMundo(
+      mundo,
+      {
+        objetivoConcluido: true,
+        evento: 'O jogador conheceu Monkey D. Luffy no cais.',
+      },
+      {
+        agora: AGORA,
+        acao: 'Conversar com Luffy.',
+        objetivoCriativo: 'Conhecer Monkey D. Luffy',
+      },
+    );
+    expect(valido.alteracoes.objetivoConcluido).toBe(true);
+  });
+
   test('rejeita fruta indisponível (Mera Mera com Ace vivo)', () => {
     const mundo = mundoInicial();
     const resultado = validarMundo(

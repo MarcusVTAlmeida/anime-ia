@@ -36,9 +36,16 @@ export default function CriacaoScreen({ navigation, route }) {
   const config = universo?.config;
   const tema = obterTema(universo);
 
+  const inicioCompartilhado = route.params?.inicioCompartilhado || null;
   const [nome, setNome] = useState('');
   const [erro, setErro] = useState(null);
   const [salvando, setSalvando] = useState(false);
+  const [modoCriativo, setModoCriativo] = useState(
+    Boolean(inicioCompartilhado?.modoCriativo),
+  );
+  const [objetivoCriativo, setObjetivoCriativo] = useState(
+    inicioCompartilhado?.objetivoCriativo || '',
+  );
 
   if (!config) {
     return (
@@ -67,6 +74,21 @@ export default function CriacaoScreen({ navigation, route }) {
     }
 
     setErro(null);
+
+    const modoFinal = inicioCompartilhado
+      ? Boolean(inicioCompartilhado.modoCriativo)
+      : modoCriativo;
+    const objetivoFinal = (
+      inicioCompartilhado
+        ? inicioCompartilhado.objetivoCriativo || ''
+        : objetivoCriativo
+    ).trim();
+
+    if (modoFinal && objetivoFinal.length < 3) {
+      setErro(['Escreva ou escolha um objetivo para a história criativa.']);
+      return;
+    }
+
     setSalvando(true);
 
     try {
@@ -78,7 +100,13 @@ export default function CriacaoScreen({ navigation, route }) {
         },
         universo,
       );
-      const campanha = criarCampanha({ universo, personagem });
+      const campanha = criarCampanha({
+        universo,
+        personagem,
+        inicio: inicioCompartilhado?.inicio || null,
+        modoCriativo: modoFinal,
+        objetivoCriativo: modoFinal ? objetivoFinal : '',
+      });
 
       await Promise.all([
         salvarPersonagem(personagem),
@@ -150,6 +178,110 @@ export default function CriacaoScreen({ navigation, route }) {
             </Text>
           </Cartao>
 
+          {inicioCompartilhado ? (
+            <Cartao tema={tema} style={estilos.bloco}>
+              <Rotulo tema={tema}>INÍCIO COMPARTILHADO</Rotulo>
+              <Text style={[estilos.inicioTitulo, { color: tema.texto }]}>
+                {inicioCompartilhado.titulo}
+              </Text>
+              <Text
+                style={[estilos.inicioTexto, { color: tema.textoSecundario }]}
+              >
+                {inicioCompartilhado.contexto}
+              </Text>
+              {inicioCompartilhado.modoCriativo ? (
+                <Text style={[estilos.inicioObjetivo, { color: tema.primaria }]}>
+                  Objetivo: {inicioCompartilhado.objetivoCriativo}
+                </Text>
+              ) : null}
+              <Text style={[estilos.ajuda, { color: tema.textoSecundario }]}>
+                Você começa do mesmo ponto que outra pessoa; apenas o seu
+                personagem é novo.
+              </Text>
+            </Cartao>
+          ) : (
+            <Cartao tema={tema} style={estilos.bloco}>
+              <TituloSecao tema={tema}>Modo da história</TituloSecao>
+              <View style={estilos.modos}>
+                <Botao
+                  titulo="História normal"
+                  tema={tema}
+                  tipo={modoCriativo ? 'secundario' : 'destaque'}
+                  onPress={() => {
+                    setModoCriativo(false);
+                    setErro(null);
+                  }}
+                  style={estilos.modoBotao}
+                  textoStyle={estilos.textoModo}
+                />
+                <Botao
+                  titulo="Objetivo personalizado"
+                  tema={tema}
+                  tipo={modoCriativo ? 'destaque' : 'secundario'}
+                  onPress={() => {
+                    setModoCriativo(true);
+                    setErro(null);
+                  }}
+                  style={estilos.modoBotao}
+                  textoStyle={estilos.textoModo}
+                />
+              </View>
+
+              {modoCriativo ? (
+                <>
+                  <TextInput
+                    value={objetivoCriativo}
+                    onChangeText={valor => {
+                      setObjetivoCriativo(valor);
+                      setErro(null);
+                    }}
+                    placeholder="Ex.: Conhecer Monkey D. Luffy"
+                    placeholderTextColor={tema.textoSecundario}
+                    maxLength={300}
+                    multiline
+                    style={[
+                      estilos.entrada,
+                      estilos.entradaObjetivo,
+                      {
+                        color: tema.texto,
+                        borderColor: tema.borda,
+                        backgroundColor: comAlfa(tema.primaria, 0.03),
+                      },
+                    ]}
+                  />
+                  <Text
+                    style={[estilos.contador, { color: tema.textoSecundario }]}
+                  >
+                    {objetivoCriativo.trim().length}/300 caracteres
+                  </Text>
+                  <Text style={[estilos.ajuda, { color: tema.textoSecundario }]}>
+                    A história termina quando esse objetivo for realmente
+                    cumprido.
+                  </Text>
+                  <Text style={[estilos.ajuda, { color: tema.textoSecundario }]}>
+                    Sugestões:
+                  </Text>
+                  <View style={estilos.sugestoes}>
+                    {(config.objetivosCriativos || []).map(sugestao => (
+                      <Botao
+                        key={sugestao}
+                        titulo={sugestao}
+                        tema={tema}
+                        tipo="fantasma"
+                        onPress={() => {
+                          setObjetivoCriativo(sugestao);
+                          setErro(null);
+                        }}
+                        style={estilos.sugestao}
+                        textoStyle={estilos.textoSugestao}
+                      />
+                    ))}
+                  </View>
+                </>
+              ) : null}
+            </Cartao>
+          )}
+
           {erro ? (
             <View
               style={[
@@ -179,7 +311,13 @@ export default function CriacaoScreen({ navigation, route }) {
             tema={tema}
             tipo="destaque"
             onPress={criar}
-            desabilitado={salvando || nome.trim().length < 2}
+            desabilitado={
+              salvando ||
+              nome.trim().length < 2 ||
+              (!inicioCompartilhado &&
+                modoCriativo &&
+                objetivoCriativo.trim().length < 3)
+            }
             style={estilos.botaoCriar}
           />
           <Text style={[estilos.rodape, { color: tema.textoSecundario }]}>
@@ -223,6 +361,49 @@ const estilos = StyleSheet.create({
   },
   bloco: {
     marginTop: ESPACO.md,
+  },
+  inicioTitulo: {
+    fontSize: FONTE.media,
+    fontWeight: '900',
+    marginTop: ESPACO.xs,
+  },
+  inicioTexto: {
+    fontSize: FONTE.pequena,
+    lineHeight: 19,
+    marginTop: ESPACO.sm,
+  },
+  inicioObjetivo: {
+    fontSize: FONTE.pequena,
+    fontWeight: '800',
+    lineHeight: 19,
+    marginTop: ESPACO.sm,
+  },
+  modos: {
+    flexDirection: 'row',
+    gap: ESPACO.sm,
+    marginTop: ESPACO.md,
+  },
+  modoBotao: {
+    flex: 1,
+  },
+  textoModo: {
+    fontSize: 11,
+  },
+  entradaObjetivo: {
+    minHeight: 84,
+    textAlignVertical: 'top',
+  },
+  sugestoes: {
+    gap: ESPACO.xs,
+    marginTop: ESPACO.xs,
+  },
+  sugestao: {
+    alignItems: 'flex-start',
+    paddingHorizontal: 0,
+  },
+  textoSugestao: {
+    fontSize: FONTE.pequena,
+    textAlign: 'left',
   },
   entrada: {
     borderWidth: 1,

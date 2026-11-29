@@ -1,7 +1,9 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Linking,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -9,7 +11,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { normalizarEventos } from '../engine/eventLog';
 import { useGame } from '../navigation/GameContext';
-import { Cartao, Etiqueta, Rotulo, TituloSecao } from '../ui/components';
+import { tituloDoInicio } from '../services/sharedStarts';
+import {
+  Botao,
+  Cartao,
+  Etiqueta,
+  Rotulo,
+  TituloSecao,
+} from '../ui/components';
 import { ESPACO, FONTE, comAlfa } from '../ui/tema';
 
 function nomeDoPersonagem(universo, id) {
@@ -18,8 +27,57 @@ function nomeDoPersonagem(universo, id) {
   return canonico?.nome || original?.nome || id;
 }
 
+function montarTextoCompartilhamento({
+  universo,
+  personagem,
+  campanha,
+  titulo,
+  abertura,
+  historico,
+  epilogo,
+}) {
+  const config = universo?.config?.compartilhamento || {};
+  const link = String(config.downloadUrl || '').trim();
+  const amostra = [
+    historico[0],
+    ...historico.slice(-5),
+  ].filter((item, indice, lista) => {
+    if (!item) {
+      return false;
+    }
+    return lista.findIndex(outro => outro?.numero === item.numero) === indice;
+  });
+  const linhas = [
+    `🏴‍☠️ ${titulo}`,
+    `Uma história de ${personagem?.nome || 'um navegante'} em ${
+      universo?.config?.nome || 'One Piece'
+    }.`,
+    abertura ? `ABERTURA\n${String(abertura).slice(0, 900)}` : '',
+    epilogo ? `FIM\n${String(epilogo).slice(0, 700)}` : '',
+    amostra.length
+      ? `ESCOLHAS\n${amostra
+          .map(turno => `• ${turno.acao}`)
+          .join('\n')}`
+      : '',
+    link
+      ? `${config.textoConvite || 'Baixe o app e jogue também.'}\n${link}`
+      : config.textoConvite ||
+        'Baixe o AnimeIA e comece sua própria história.',
+  ];
+
+  return linhas.filter(Boolean).join('\n\n').slice(0, 12000);
+}
+
 export default function HistoricoScreen() {
-  const { universo, tema, carregando, erroCarga, mundo } = useGame();
+  const {
+    universo,
+    tema,
+    carregando,
+    erroCarga,
+    mundo,
+    campanha,
+    personagem,
+  } = useGame();
 
   if (carregando) {
     return (
@@ -53,6 +111,64 @@ export default function HistoricoScreen() {
         </View>
       </SafeAreaView>
     );
+  }
+
+  const inicio = campanha?.inicio || {};
+  const abertura =
+    campanha?.aberturaIA?.narrativa ||
+    inicio.abertura ||
+    campanha?.narrativaAtual ||
+    '';
+  const historico = campanha?.historicoNarrativo?.length
+    ? campanha.historicoNarrativo
+    : (campanha?.memoria?.turnos || []).map(turno => ({
+        numero: turno.numero,
+        acao: turno.acao,
+        narrativa: turno.narrativa,
+        escolhas: [],
+      }));
+  const epilogo = campanha?.epilogo || '';
+  const escolhasIniciais =
+    campanha?.aberturaIA?.escolhas?.length
+      ? campanha.aberturaIA.escolhas
+      : inicio.escolhas || [];
+  const titulo = tituloDoInicio(inicio);
+  const textoCompartilhavel = montarTextoCompartilhamento({
+    universo,
+    personagem,
+    campanha,
+    titulo,
+    abertura,
+    historico,
+    epilogo,
+  });
+
+  async function compartilharGeral() {
+    try {
+      await Share.share({
+        title: titulo,
+        message: textoCompartilhavel,
+      });
+    } catch {
+      // O usuário pode cancelar o compartilhamento.
+    }
+  }
+
+  async function compartilharWhatsApp() {
+    const url = `whatsapp://send?text=${encodeURIComponent(
+      textoCompartilhavel,
+    )}`;
+
+    try {
+      if (await Linking.canOpenURL(url)) {
+        await Linking.openURL(url);
+        return;
+      }
+    } catch {
+      // Cai no compartilhamento nativo.
+    }
+
+    await compartilharGeral();
   }
 
   const eventos = normalizarEventos(mundo?.eventos).sort(
@@ -89,10 +205,107 @@ export default function HistoricoScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Rotulo tema={tema}>DIÁRIO DE BORDO</Rotulo>
-        <Text style={[estilos.titulo, { color: tema.texto }]}>Histórico</Text>
-        <Text style={[estilos.subtitulo, { color: tema.textoSecundario }]}>
-          Eventos e memórias somente desta aventura. Tela apenas para leitura.
+        <Text style={[estilos.titulo, { color: tema.texto }]}>
+          História completa
         </Text>
+        <Text style={[estilos.subtitulo, { color: tema.textoSecundario }]}>
+          {titulo}
+        </Text>
+
+        <View style={estilos.linhaCompartilhar}>
+          <Botao
+            titulo="Compartilhar"
+            tema={tema}
+            tipo="secundario"
+            onPress={compartilharGeral}
+            style={estilos.botaoCompartilhar}
+          />
+          <Botao
+            titulo="WhatsApp"
+            tema={tema}
+            tipo="destaque"
+            onPress={compartilharWhatsApp}
+            style={estilos.botaoCompartilhar}
+          />
+        </View>
+
+        <TituloSecao tema={tema}>Abertura</TituloSecao>
+        <Cartao tema={tema} style={estilos.abertura}>
+          <Text style={[estilos.textoAbertura, { color: tema.texto }]}>
+            {abertura || 'A abertura desta aventura ainda não foi registrada.'}
+          </Text>
+          {escolhasIniciais.length ? (
+            <Text
+              style={[
+                estilos.escolhasOferecidas,
+                { color: tema.textoSecundario },
+              ]}
+            >
+              Primeiras escolhas: {escolhasIniciais.join(' · ')}
+            </Text>
+          ) : null}
+        </Cartao>
+
+        <TituloSecao tema={tema}>Sua jornada</TituloSecao>
+        {historico.length === 0 ? (
+          <Cartao tema={tema} style={estilos.vazio}>
+            <Text style={[estilos.vazioTexto, { color: tema.textoSecundario }]}>
+              Nenhum turno registrado ainda.
+            </Text>
+          </Cartao>
+        ) : (
+          <View style={estilos.lista}>
+            {historico.map(turno => (
+              <Cartao key={`turno-${turno.numero}`} tema={tema}>
+                <View style={estilos.linhaEvento}>
+                  <Etiqueta
+                    texto={`TURNO ${turno.numero}`}
+                    cor={tema.primaria}
+                    fundo={comAlfa(tema.primaria, 0.1)}
+                  />
+                </View>
+                <Text style={[estilos.rotuloTurno, { color: tema.textoSecundario }]}>
+                  VOCÊ
+                </Text>
+                <Text style={[estilos.acaoTurno, { color: tema.texto }]}>
+                  {turno.acao}
+                </Text>
+                <Text style={[estilos.rotuloTurno, { color: tema.textoSecundario }]}>
+                  NARRADOR
+                </Text>
+                <Text style={[estilos.narrativaTurno, { color: tema.texto }]}>
+                  {turno.narrativa}
+                </Text>
+                {turno.escolhas?.length ? (
+                  <Text
+                    style={[
+                      estilos.escolhasOferecidas,
+                      { color: tema.textoSecundario },
+                    ]}
+                  >
+                    Escolhas oferecidas: {turno.escolhas.join(' · ')}
+                  </Text>
+                ) : null}
+              </Cartao>
+            ))}
+          </View>
+        )}
+
+        {epilogo ? (
+          <>
+            <TituloSecao tema={tema}>Fim</TituloSecao>
+            <Cartao tema={tema} style={estilos.epilogo}>
+              <Text style={[estilos.textoEpilogo, { color: tema.texto }]}>
+                {epilogo}
+              </Text>
+              <Text
+                style={[estilos.assinaturaEpilogo, { color: tema.textoSecundario }]}
+              >
+                {campanha?.causaMorte || 'A jornada chegou ao fim.'}
+              </Text>
+            </Cartao>
+          </>
+        ) : null}
 
         <TituloSecao tema={tema}>Eventos do mundo</TituloSecao>
         {eventos.length === 0 ? (
@@ -200,34 +413,48 @@ const estilos = StyleSheet.create({
     fontSize: FONTE.grande,
     fontWeight: '900',
     marginTop: ESPACO.xs,
-    letterSpacing: -0.4,
   },
   subtitulo: {
     fontSize: FONTE.corpo,
-    lineHeight: 22,
+    lineHeight: 21,
     marginTop: ESPACO.sm,
-    marginBottom: ESPACO.lg,
+  },
+  linhaCompartilhar: {
+    flexDirection: 'row',
+    gap: ESPACO.sm,
+    marginTop: ESPACO.lg,
+  },
+  botaoCompartilhar: {
+    flex: 1,
+  },
+  abertura: {
+    marginTop: ESPACO.sm,
+  },
+  textoAbertura: {
+    fontSize: FONTE.corpo,
+    lineHeight: 24,
   },
   lista: {
     gap: ESPACO.md,
+    marginTop: ESPACO.sm,
   },
   vazio: {
-    paddingVertical: ESPACO.lg,
+    marginTop: ESPACO.sm,
   },
   vazioTexto: {
-    fontSize: FONTE.corpo,
-    lineHeight: 20,
-    fontStyle: 'italic',
+    fontSize: FONTE.pequena,
+    lineHeight: 19,
+    textAlign: 'center',
   },
   linhaEvento: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: ESPACO.sm,
+    gap: ESPACO.xs,
+    flexWrap: 'wrap',
   },
   resumo: {
     fontSize: FONTE.corpo,
-    lineHeight: 21,
+    lineHeight: 22,
     marginTop: ESPACO.sm,
   },
   detalhe: {
@@ -236,12 +463,48 @@ const estilos = StyleSheet.create({
   },
   nome: {
     flex: 1,
-    fontSize: FONTE.media,
+    fontSize: FONTE.corpo,
     fontWeight: '800',
   },
   memoria: {
     fontSize: FONTE.pequena,
     lineHeight: 19,
     marginTop: ESPACO.xs,
+  },
+  rotuloTurno: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.6,
+    marginTop: ESPACO.sm,
+  },
+  acaoTurno: {
+    fontSize: FONTE.corpo,
+    fontWeight: '800',
+    lineHeight: 21,
+    marginTop: 2,
+  },
+  narrativaTurno: {
+    fontSize: FONTE.corpo,
+    lineHeight: 23,
+    marginTop: 2,
+  },
+  escolhasOferecidas: {
+    fontSize: FONTE.pequena,
+    lineHeight: 18,
+    marginTop: ESPACO.sm,
+    fontStyle: 'italic',
+  },
+  epilogo: {
+    marginTop: ESPACO.sm,
+  },
+  textoEpilogo: {
+    fontSize: FONTE.corpo,
+    lineHeight: 24,
+  },
+  assinaturaEpilogo: {
+    fontSize: FONTE.pequena,
+    lineHeight: 18,
+    marginTop: ESPACO.md,
+    fontStyle: 'italic',
   },
 });

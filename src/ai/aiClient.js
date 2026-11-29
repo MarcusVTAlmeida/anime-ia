@@ -263,6 +263,10 @@ export function normalizarMundoResposta(bruto) {
         : null;
   }
 
+  if (Object.prototype.hasOwnProperty.call(bruto, 'objetivoConcluido')) {
+    mundo.objetivoConcluido = bruto.objetivoConcluido === true;
+  }
+
   if (Object.prototype.hasOwnProperty.call(bruto, 'evento')) {
     const eventoBruto = bruto.evento;
     const eventoObjeto =

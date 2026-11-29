@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HistoriaScreen from '../screens/HistoriaScreen';
 import HistoricoScreen from '../screens/HistoricoScreen';
+import SharedStoriesScreen from '../screens/SharedStoriesScreen';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
 import { obterTema } from '../ui/tema';
 import { GameProvider } from './GameContext';
@@ -87,6 +88,15 @@ export default function JogoTabs({ navigation, route }) {
           options={{
             title: 'Histórico',
             tabBarIcon: icone('🕰️'),
+          }}
+        />
+        <Tabs.Screen
+          name="Inicios"
+          component={SharedStoriesScreen}
+          initialParams={params}
+          options={{
+            title: 'Inícios',
+            tabBarIcon: icone('🧭'),
           }}
         />
       </Tabs.Navigator>

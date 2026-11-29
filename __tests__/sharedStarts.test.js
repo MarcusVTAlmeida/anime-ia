@@ -1,0 +1,82 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { criarCampanha, criarPersonagem } from '../src/engine/estado';
+import {
+  criarRegistroInicio,
+  listarIniciosCompartilhados,
+  publicarInicioCompartilhado,
+  tituloDoInicio,
+} from '../src/services/sharedStarts';
+import { getUniverso } from '../src/universes';
+
+const universo = getUniverso('onepiece');
+
+function sessao() {
+  const personagem = criarPersonagem(
+    {
+      nome: 'Rina Maré-Baixa',
+      estiloLutaId: 'passo-da-nevoa',
+      atributos: {
+        forca: 4,
+        agilidade: 6,
+        resistencia: 4,
+        percepcao: 6,
+        carisma: 5,
+      },
+    },
+    universo,
+  );
+  const campanha = criarCampanha({ universo, personagem });
+  return { personagem, campanha };
+}
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+
+describe('inícios compartilhados', () => {
+  test('o título usa o início, não as escolhas do jogador', () => {
+    const { personagem, campanha } = sessao();
+    campanha.historicoNarrativo = [
+      {
+        numero: 1,
+        acao: 'Escolha secreta do jogador.',
+        narrativa: 'Resposta da IA.',
+        escolhas: [],
+      },
+    ];
+
+    const registro = criarRegistroInicio({
+      universo,
+      personagem,
+      campanha,
+    });
+
+    expect(registro).toBeTruthy();
+    expect(registro.titulo).toContain(campanha.inicio.localNome);
+    expect(JSON.stringify(registro)).not.toContain('Escolha secreta');
+    expect(registro.inicio.escolhas.length).toBeGreaterThan(0);
+    expect(registro.inicio.abertura.length).toBeGreaterThan(0);
+    expect(registro.inicio.abertura).toBe(
+      campanha.inicio.abertura.replace(/\s+/g, ' ').trim(),
+    );
+  });
+
+  test('publica e lista o início localmente', async () => {
+    const { personagem, campanha } = sessao();
+    const registro = criarRegistroInicio({
+      universo,
+      personagem,
+      campanha,
+    });
+
+    const publicado = await publicarInicioCompartilhado(registro);
+    expect(publicado.ok).toBe(true);
+
+    const lista = await listarIniciosCompartilhados('onepiece');
+    expect(lista).toHaveLength(1);
+    expect(lista[0]).toMatchObject({
+      id: registro.id,
+      titulo: tituloDoInicio(campanha.inicio),
+    });
+  });
+});

@@ -25,6 +25,7 @@ import {
 import {
   MAX_DIARIO,
   MAX_HISTORICO_ACOES,
+  MAX_HISTORICO_NARRATIVO,
   aplicarMudancas,
   atualizarCampanha,
   criarCampanha,
@@ -335,6 +336,54 @@ function limitarMudancasDaAbertura(mundoResposta) {
   };
 }
 
+async function gerarTextoEpilogo({
+  universo,
+  universoId,
+  personagem,
+  campanha,
+  mundo,
+  causa,
+}) {
+  if (iaRemotaDisponivel()) {
+    try {
+      const promptEpilogo = montarPromptEpilogo({
+        universo,
+        personagem,
+        campanha,
+        mundo,
+        causa,
+      });
+      const respostaEpilogo = await gerarTurno({
+        prompt: promptEpilogo,
+        universoId,
+        limites: universo.config.limites,
+        contexto: {
+          universo,
+          personagem,
+          memoria: campanha?.memoria,
+          acao: 'epilogo',
+          localAtual: mundo?.jogador?.localAtual,
+          mundo,
+          inicio: campanha?.inicio,
+        },
+      });
+
+      if (!respostaEpilogo.aviso && respostaEpilogo.narrativa) {
+        return respostaEpilogo.narrativa;
+      }
+    } catch {
+      // Usa o epílogo local abaixo.
+    }
+  }
+
+  return construirEpilogoLocal({
+    universo,
+    personagem,
+    mundo,
+    causa,
+  });
+}
+
 /**
  * Gera a primeira cena com a base completa. Se qualquer etapa falhar, mantém
  * a abertura local já salva e marca a campanha para não repetir a tentativa.
@@ -392,6 +441,10 @@ async function gerarAberturaComIA({
           geradaEm: new Date().toISOString(),
           narrativa:
             campanha?.inicio?.abertura || campanha.narrativaAtual || '',
+          escolhas:
+            campanha?.escolhasAtuais?.length
+              ? campanha.escolhasAtuais
+              : campanha?.inicio?.escolhas || [],
           aviso,
         },
       },
@@ -520,6 +573,7 @@ async function gerarAberturaComIA({
         origem: 'ia',
         geradaEm: new Date().toISOString(),
         narrativa: resposta.narrativa,
+        escolhas: resposta.escolhas,
         aviso: null,
       },
     },
@@ -841,6 +895,7 @@ export function GameProvider({ universoId, personagemId, children }) {
           ],
           pistas: campanha.pistas || [],
           segredos: campanha.segredos || [],
+          objetivoCriativo: campanha.objetivoCriativo || '',
           sugestaoProcedural,
         };
 
@@ -988,6 +1043,18 @@ export function GameProvider({ universoId, personagemId, children }) {
           resultadoMundo.alteracoes?.proximoPasso ||
           campanha.proximoPasso ||
           '';
+        const historicoNarrativo = [
+          ...(Array.isArray(campanha.historicoNarrativo)
+            ? campanha.historicoNarrativo
+            : []),
+          {
+            numero: memoriaDoTurno.totalTurnos,
+            acao,
+            narrativa: resposta.narrativa,
+            escolhas: resposta.escolhas,
+            em: new Date().toISOString(),
+          },
+        ].slice(-MAX_HISTORICO_NARRATIVO);
 
         const localDoMundo = mundoFinal?.jogador?.localAtual;
         const localValidoNoUniverso =
@@ -1008,6 +1075,7 @@ export function GameProvider({ universoId, personagemId, children }) {
             pistas,
             segredos,
             historicoAcoes,
+            historicoNarrativo,
             ...(localValidoNoUniverso ? { localAtual: localDoMundo } : {}),
           },
           universo,
@@ -1018,9 +1086,68 @@ export function GameProvider({ universoId, personagemId, children }) {
         }
 
         const morreu = aplicado.personagem.vida <= 0;
+        const objetivoConcluido =
+          Boolean(campanha.modoCriativo) &&
+          Boolean(resultadoMundo.alteracoes?.objetivoConcluido);
 
         if (resposta.aviso) {
           setErroTurno(resposta.aviso);
+        }
+
+        if (!morreu && objetivoConcluido) {
+          const causaObjetivo = `Objetivo concluído: ${campanha.objetivoCriativo}`;
+          const textoEpilogo = await gerarTextoEpilogo({
+            universo,
+            universoId,
+            personagem: aplicado.personagem,
+            campanha: campanhaAtualizada.campanha,
+            mundo: mundoFinal,
+            causa: causaObjetivo,
+          });
+          const campanhaEncerrada = campanhaComEpilogo(
+            campanhaAtualizada.campanha,
+            textoEpilogo,
+            causaObjetivo,
+          );
+          const comObjetivo = atualizarCampanha(
+            campanhaEncerrada,
+            { objetivoConcluido: true },
+            universo,
+          );
+          const campanhaFinal = comObjetivo.valido
+            ? comObjetivo.campanha
+            : campanhaEncerrada;
+          const salvamentos = [
+            salvarPersonagem(aplicado.personagem),
+            salvarCampanha(campanhaFinal),
+          ];
+
+          if (mundoFinal) {
+            salvamentos.push(
+              salvarMundo(universoId, personagem.id, mundoFinal),
+            );
+          }
+
+          await Promise.all(salvamentos);
+          setPersonagem(aplicado.personagem);
+          setCampanha(campanhaFinal);
+          if (mundoFinal) {
+            setMundo(mundoFinal);
+          }
+
+          return {
+            ok: true,
+            narrativa: textoEpilogo,
+            escolhas: [],
+            aviso: resposta.aviso || null,
+            avisos: [
+              ...(resposta.aviso ? [resposta.aviso] : []),
+              ...aplicado.avisos,
+              ...campanhaAtualizada.avisos,
+              ...avisosMundo,
+              'Objetivo da campanha concluído. A história foi encerrada.',
+            ],
+          };
         }
 
         if (!morreu) {
@@ -1058,55 +1185,14 @@ export function GameProvider({ universoId, personagemId, children }) {
         }
 
         const causa = `Ação final: ${acao}`;
-        let textoEpilogo = '';
-
-        if (iaRemotaDisponivel()) {
-          try {
-            const promptEpilogo = montarPromptEpilogo({
-              universo,
-              personagem: aplicado.personagem,
-              campanha: campanhaAtualizada.campanha,
-              mundo: mundoFinal,
-              causa,
-            });
-            const respostaEpilogo = await gerarTurno({
-              prompt: promptEpilogo,
-              universoId,
-              limites: universo.config.limites,
-              contexto: {
-                universo,
-                personagem: aplicado.personagem,
-                memoria: memoriaDoTurno,
-                acao: 'epilogo',
-                localAtual: mundoFinal?.jogador?.localAtual,
-                mundo: mundoFinal,
-                inicio: campanha.inicio,
-              },
-            });
-            textoEpilogo = respostaEpilogo.aviso
-              ? construirEpilogoLocal({
-                  universo,
-                  personagem: aplicado.personagem,
-                  mundo: mundoFinal,
-                  causa,
-                })
-              : respostaEpilogo.narrativa;
-          } catch {
-            textoEpilogo = construirEpilogoLocal({
-              universo,
-              personagem: aplicado.personagem,
-              mundo: mundoFinal,
-              causa,
-            });
-          }
-        } else {
-          textoEpilogo = construirEpilogoLocal({
-            universo,
-            personagem: aplicado.personagem,
-            mundo: mundoFinal,
-            causa,
-          });
-        }
+        const textoEpilogo = await gerarTextoEpilogo({
+          universo,
+          universoId,
+          personagem: aplicado.personagem,
+          campanha: campanhaAtualizada.campanha,
+          mundo: mundoFinal,
+          causa,
+        });
 
         await salvarEpilogoPendente({
           universoId,

@@ -38,6 +38,20 @@ nativas não existirem, o login mostra o aviso e o app continua no modo local/mo
 O `google-services.json` e o `GoogleService-Info.plist` não são versionados (`.gitignore`).
 Nenhuma chave de IA é criada, versionada ou embutida no app.
 
+## Inícios compartilhados
+
+A aba **Inícios** publica apenas a abertura da campanha na coleção pública
+`sharedStarts` (leitura pública, escrita/remoção pelo autor autenticado). As
+escolhas feitas durante a história não são publicadas.
+
+Depois de alterar `firestore.rules`, implante:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+Sem Firestore, o app mantém os inícios apenas no `AsyncStorage` local.
+
 ## Dependências nativas (já instaladas)
 
 ```bash

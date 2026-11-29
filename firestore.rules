@@ -12,7 +12,16 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Nenhum acesso público ou fora de users/{uid}.
+    // Inícios compartilhados: leitura pública, escrita/remoção pelo autor.
+    match /sharedStarts/{storyId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if request.auth != null
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Nenhum outro acesso público ou fora de users/{uid}.
     match /{document=**} {
       allow read, write: if false;
     }

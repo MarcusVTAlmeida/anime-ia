@@ -31,6 +31,8 @@ export const MAX_DECISOES_MEMORIA = 200;
 export const MAX_CARACTERES_FATO = 280;
 export const MAX_CARACTERES_DECISAO = 320;
 export const MAX_CARACTERES_ABERTURA_IA = 4000;
+export const MAX_HISTORICO_NARRATIVO = 300;
+export const MAX_CARACTERES_NARRATIVA_HISTORICO = 2000;
 
 const STATUS_ABERTURA_IA = new Set([
   'pendente',
@@ -695,8 +697,53 @@ function normalizarAberturaIA(abertura) {
       abertura.narrativa,
       MAX_CARACTERES_ABERTURA_IA,
     ),
+    escolhas: Array.isArray(abertura.escolhas)
+      ? abertura.escolhas
+          .slice(0, 4)
+          .map(escolha => limparTexto(escolha, 160))
+          .filter(Boolean)
+      : [],
     aviso: limparTexto(abertura.aviso, 300) || null,
   };
+}
+
+function normalizarHistoricoNarrativo(historico) {
+  if (!Array.isArray(historico)) {
+    return [];
+  }
+
+  return historico
+    .map((item, indice) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        return null;
+      }
+
+      const numero = Math.max(1, numeroInteiro(item.numero, indice + 1));
+      const acao = limparTexto(item.acao, 300);
+      const narrativa = limparTexto(
+        item.narrativa,
+        MAX_CARACTERES_NARRATIVA_HISTORICO,
+      );
+
+      if (!acao && !narrativa) {
+        return null;
+      }
+
+      return {
+        numero,
+        acao,
+        narrativa,
+        escolhas: Array.isArray(item.escolhas)
+          ? item.escolhas
+              .slice(0, 4)
+              .map(escolha => limparTexto(escolha, 160))
+              .filter(Boolean)
+          : [],
+        em: typeof item.em === 'string' ? item.em : '',
+      };
+    })
+    .filter(Boolean)
+    .slice(-MAX_HISTORICO_NARRATIVO);
 }
 
 function criarInicioPadrao({
@@ -744,10 +791,18 @@ export function criarCampanha({
   personagem,
   agora = Date.now(),
   inicio: inicioForcado = null,
+  modoCriativo = false,
+  objetivoCriativo = '',
 }) {
   const regras = obterRegrasUniverso(universo);
   const agoraIso = new Date(agora).toISOString();
   const cena = regras.cena;
+  const objetivoCriativoFinal = limparTexto(
+    objetivoCriativo,
+    MAX_OBJETIVO,
+  );
+  const modoCriativoFinal =
+    Boolean(modoCriativo) && Boolean(objetivoCriativoFinal);
   const localIdValido =
     cena.localId && regras.locais.some(local => local.id === cena.localId)
       ? cena.localId
@@ -781,6 +836,9 @@ export function criarCampanha({
   const inicioNormalizado = normalizarInicio(inicio);
   if (inicioNormalizado && !inicioNormalizado.seed) {
     inicioNormalizado.seed = gerarSeed(agora);
+  }
+  if (inicioNormalizado && personagem?.id) {
+    inicioNormalizado.personagemId = personagem.id;
   }
   const localDoInicio = inicioNormalizado?.localId;
   const localValido =
@@ -840,16 +898,23 @@ export function criarCampanha({
     diario: [],
     resumoDaHistoria: '',
     objetivoAtual: objetivoPadrao,
-    objetivoCentral: limparTexto(regras.config.objetivoCentral, MAX_OBJETIVO),
+    objetivoCentral: modoCriativoFinal
+      ? objetivoCriativoFinal
+      : limparTexto(regras.config.objetivoCentral, MAX_OBJETIVO),
+    modoCriativo: modoCriativoFinal,
+    objetivoCriativo: objetivoCriativoFinal,
+    objetivoConcluido: false,
     proximoPasso: inicioNormalizado?.primeiroPasso || '',
     pistas: [],
     segredos,
     historicoAcoes: [],
+    historicoNarrativo: [],
     aberturaIA: {
       status: 'pendente',
       origem: null,
       geradaEm: null,
       narrativa: '',
+      escolhas: [],
       aviso: null,
     },
     criadoEm: agoraIso,
@@ -952,10 +1017,19 @@ export function validarCampanha(campanha, universo) {
         campanha.objetivoCentral,
         MAX_OBJETIVO,
       ),
+      modoCriativo: Boolean(campanha.modoCriativo),
+      objetivoCriativo: limparTexto(
+        campanha.objetivoCriativo,
+        MAX_OBJETIVO,
+      ),
+      objetivoConcluido: Boolean(campanha.objetivoConcluido),
       proximoPasso: limparTexto(campanha.proximoPasso, MAX_OBJETIVO),
       pistas: normalizarPistas(campanha.pistas),
       segredos: normalizarSegredos(campanha.segredos),
       historicoAcoes: normalizarHistoricoAcoes(campanha.historicoAcoes),
+      historicoNarrativo: normalizarHistoricoNarrativo(
+        campanha.historicoNarrativo,
+      ),
       aberturaIA: normalizarAberturaIA(campanha.aberturaIA),
       criadoEm: campanha.criadoEm || new Date().toISOString(),
       atualizadoEm: campanha.atualizadoEm || new Date().toISOString(),
@@ -1073,6 +1147,25 @@ export function atualizarCampanha(
     }
   }
 
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'modoCriativo')) {
+    nova.modoCriativo = Boolean(alteracoes.modoCriativo);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'objetivoCriativo')) {
+    if (typeof alteracoes.objetivoCriativo === 'string') {
+      nova.objetivoCriativo = limparTexto(
+        alteracoes.objetivoCriativo,
+        MAX_OBJETIVO,
+      );
+    } else {
+      avisos.push('O objetivo criativo recebido era inválido.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'objetivoConcluido')) {
+    nova.objetivoConcluido = Boolean(alteracoes.objetivoConcluido);
+  }
+
   if (Object.prototype.hasOwnProperty.call(alteracoes, 'pistas')) {
     if (Array.isArray(alteracoes.pistas)) {
       nova.pistas = normalizarPistas(alteracoes.pistas);
@@ -1096,6 +1189,16 @@ export function atualizarCampanha(
       );
     } else {
       avisos.push('O histórico de ações recebido era inválido.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'historicoNarrativo')) {
+    if (Array.isArray(alteracoes.historicoNarrativo)) {
+      nova.historicoNarrativo = normalizarHistoricoNarrativo(
+        alteracoes.historicoNarrativo,
+      );
+    } else {
+      avisos.push('O histórico narrativo recebido era inválido.');
     }
   }
 

@@ -25,7 +25,7 @@ const LIMITE_RELACOES_PROMPT = 12;
 const LIMITE_PROMPT_CHARS = 30000;
 const LIMITE_NARRATIVA_TURNO_PROMPT = 1200;
 const FORMATO_RESPOSTA_JSON =
-  '{"narrativa": string, "escolhas": string[], "mudancas": {"vida": number, "itens": string[]}, "mundo": {"localAtual": string|null, "npcs": [{"id": string, "nome": string|null, "procedural": boolean|null, "papel": string|null, "essencia": string|null, "hostil": boolean, "hostilMotivo": string, "aliado": boolean, "vivo": boolean, "memoria": string}], "frutaComida": string|null, "haki": {"observacao": number|string, "armamento": number|string, "rei": number|string}, "recompensa": number|null, "objetivoAtual": string|null, "proximoPasso": string|null, "pistas": string[], "segredoRevelado": string|null, "evento": string|null, "eventoTipo": string|null, "eventoCausaId": string|null, "eventoOrigem": string|null, "eventoPersonagens": string[], "eventoId": string|null}}';
+  '{"narrativa": string, "escolhas": string[], "mudancas": {"vida": number, "itens": string[]}, "mundo": {"localAtual": string|null, "npcs": [{"id": string, "nome": string|null, "procedural": boolean|null, "papel": string|null, "essencia": string|null, "hostil": boolean, "hostilMotivo": string, "aliado": boolean, "vivo": boolean, "memoria": string}], "frutaComida": string|null, "haki": {"observacao": number|string, "armamento": number|string, "rei": number|string}, "recompensa": number|null, "objetivoAtual": string|null, "proximoPasso": string|null, "pistas": string[], "segredoRevelado": string|null, "objetivoConcluido": boolean, "evento": string|null, "eventoTipo": string|null, "eventoCausaId": string|null, "eventoOrigem": string|null, "eventoPersonagens": string[], "eventoId": string|null}}';
 
 function selecionarComPrioridade(itens, limite, iniciais = 4) {
   const lista = Array.isArray(itens) ? itens : [];
@@ -950,6 +950,12 @@ export function montarPrompt({
       historicoAcoes,
       limiteAcoes,
     )}`,
+    campanha?.modoCriativo
+      ? `MODO CRIATIVO — OBJETIVO DA CAMPANHA: ${campanha.objetivoCriativo}
+- A história termina quando esse objetivo for realmente cumprido.
+- Conduza a trama para ele sem pressa, mas reconheça o momento exato da conclusão.
+- No JSON, use "mundo.objetivoConcluido": true apenas no turno em que o objetivo for alcançado; caso contrário, false.`
+      : '',
     `OBJETIVO CENTRAL DA CAMPANHA: ${
       objetivoCentral || 'Não definido; trate o destino final como mistério.'
     }`,
@@ -993,6 +999,7 @@ export function montarPrompt({
 - "mundo.proximoPasso": uma pista ou ação concreta que abre o próximo passo; curto, ou null se não mudou.
 - "mundo.pistas": novas pistas concretas realmente descobertas neste turno, no máximo 3; [] se nenhuma. Não repita pistas já listadas.
 - "mundo.segredoRevelado": id exato de um segredo interno somente se o turno o revelar claramente; caso contrário null. Não revele segredos sem preparação dramática.
+- "mundo.objetivoConcluido": true somente se o MODO CRIATIVO estiver ativo e o objetivo da campanha tiver sido cumprido neste turno; caso contrário, false. Exija um evento concreto que comprove a conclusão.
 - "mundo.evento": uma linha curta e factual com o fato relevante do turno. Obrigatório quando mudar hostil/aliado/vivo ou quando uma consequência importante ocorrer.
 - "mundo.eventoTipo": combate, social, investigacao, viagem, fruta, morte, ambiente, oportunidade, encontro, conflito, consequencia ou outro.
 - "mundo.eventoCausaId": id de um evento anterior ou da sugestão procedural usada; null quando a causa é a própria ação do jogador.
@@ -1610,6 +1617,7 @@ export function montarPromptAbertura({
 - Mostre o problema em ação, com um detalhe concreto e uma reação de NPC; não escreva um resumo da base.
 - Termine com um gancho que exija uma decisão imediata do jogador.
 - Esta campanha tem como horizonte encontrar o One Piece e chegar a Laugh Tale; não revele o final nem coloque o tesouro em cena na abertura.
+- Se a campanha tiver um objetivo criativo, não o conclua na abertura; apenas apresente o problema inicial e o caminho para começar.
 - Não decida a ação do jogador, não revele fatos posteriores ao ponto atual e não transforme registros INCERTOS em fatos.
 - "mundo.npcs" deve conter apenas os NPCs que aparecem ou agem na cena, com uma memória curta para cada um.
 - "mundo.evento" deve resumir factualmente a abertura; use eventoTipo "inicial" e eventoOrigem "inicial".
@@ -1622,7 +1630,7 @@ export function montarPromptAbertura({
 - "escolhas": de 1 a 3 opções curtas, distintas e coerentes com a cena.
 - "mudancas.vida": 0. "mudancas.itens": [].
 - "mundo.localAtual": null; não viaje nesta cena.
-- "mundo.frutaComida": null; "mundo.haki": {}; "mundo.recompensa": null; "mundo.segredoRevelado": null.
+- "mundo.frutaComida": null; "mundo.haki": {}; "mundo.recompensa": null; "mundo.segredoRevelado": null; "mundo.objetivoConcluido": false.
 - "mundo.pistas": no máximo 1 pista realmente apresentada na cena; [] se nenhuma.
 - "mundo.evento": obrigatório; "eventoTipo": "inicial"; "eventoOrigem": "inicial"; "eventoPersonagens" com os ids dos NPCs presentes.
 - Use apenas ids existentes na base ou NPCs procedurais com "procedural": true, id curto, nome, papel e essência.
@@ -1723,7 +1731,10 @@ export function montarPromptEpilogo({
       : '',
     `UNIVERSO: ${config.nome || 'One Piece'}`,
     `PERSONAGEM: ${personagem?.nome || 'o navegante'}`,
-    `CAUSA DA MORTE: ${causa || 'a jornada chegou ao fim'}`,
+    campanha?.modoCriativo
+      ? `OBJETIVO CRIATIVO DA CAMPANHA: ${campanha.objetivoCriativo}`
+      : '',
+    `CAUSA DO ENCERRAMENTO: ${causa || 'a jornada chegou ao fim'}`,
     `EVENTOS DA AVENTURA:\n${eventosTexto}`,
     `RESUMO DA MEMÓRIA:\n${resumoMemoria || 'Sem resumo registrado.'}`,
     fatosMemoria.length
@@ -1744,10 +1755,10 @@ export function montarPromptEpilogo({
     }`,
     `ESCREVA UM EPÍLOGO:
 - De 3 a 5 parágrafos curtos, em segunda pessoa ou como crônica do mar.
-- Use os eventos, vínculos, feitos e a causa da morte acima.
+- Use os eventos, vínculos, feitos e a causa do encerramento acima.
 - Deixe claro que a jornada deste personagem terminou, mas que o mar de One Piece continua.
 - Não invente um final para o cânone, não crie personagens, frutas, ilhas ou poderes novos.
-- Não proponha novas ações para o personagem morto.
+- Não proponha novas ações para o personagem.
 - Responda APENAS um objeto JSON no formato: {"narrativa": "epílogo", "escolhas": [], "mudancas": {"vida": 0, "itens": []}}`,
   ]
     .filter(Boolean)

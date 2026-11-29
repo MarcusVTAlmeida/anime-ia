@@ -111,6 +111,24 @@
     "itensMaximos": 20,
     "tamanhoMaximoItem": 48
   },
+  "objetivosCriativos": [
+    "Conhecer Monkey D. Luffy",
+    "Derrotar Monkey D. Luffy",
+    "Derrotar um Almirante da Marinha",
+    "Entrar para o Exército Revolucionário",
+    "Encontrar o One Piece e chegar a Laugh Tale",
+    "Derrotar um Yonko",
+    "Escapar de Impel Down",
+    "Salvar uma ilha da destruição",
+    "Ser reconhecido como o pirata mais forte do East Blue",
+    "Matar Marshall D. Teach",
+    "Matar um Tenryuubito",
+    "Encontrar a tripulação dos Chapéus de Palha"
+  ],
+  "compartilhamento": {
+    "downloadUrl": "",
+    "textoConvite": "Baixe o AnimeIA e comece sua própria história."
+  },
   "textos": {
     "boasVindas": "O mar não perdoa quem navega sem história. A sua começa agora.",
     "placeholderAcao": "Descreva o que seu personagem faz...",
