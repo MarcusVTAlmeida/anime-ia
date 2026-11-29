@@ -81,8 +81,12 @@ describe('motor de regras e estado', () => {
       1700000000001,
     );
 
+    const limiteVida = universo.config.limites.variacaoVidaPorTurno;
+
     expect(resultado.valido).toBe(true);
-    expect(resultado.personagem.vida).toBe(35);
+    expect(resultado.personagem.vida).toBe(
+      Math.max(0, personagem.vida - limiteVida),
+    );
     expect(resultado.personagem.inventario).toContain('Fita vermelha');
     expect(resultado.mudancasAplicadas.itens).toHaveLength(2);
     expect(resultado.avisos.length).toBeGreaterThan(0);

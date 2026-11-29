@@ -15,7 +15,14 @@ import { useGame } from '../navigation/GameContext';
 import { removerPersonagem } from '../services/gameStorage';
 import { removerEpilogoPendente } from '../services/firebaseSync';
 import { removerMundo } from '../services/worldStorage';
-import { Botao, Cartao, Etiqueta, Rotulo, TituloSecao } from '../ui/components';
+import {
+  BarraVida,
+  Botao,
+  Cartao,
+  Etiqueta,
+  Rotulo,
+  TituloSecao,
+} from '../ui/components';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 
 function TelaStatus({ tema, children }) {
@@ -76,6 +83,18 @@ export default function HistoriaScreen({ navigation }) {
   const nomeLocal = ilha?.nome || local?.nome || 'Em alto-mar';
   const turnoAtual = campanha?.memoria?.totalTurnos || 0;
   const escolhasSugeridas = (campanha?.escolhasAtuais || []).slice(0, 3);
+  const frutaId = mundo?.jogador?.fruta;
+  const fruta = frutaId ? universo?.knowledge?.getFruta?.(frutaId) : null;
+  const inventario = Array.isArray(personagem?.inventario)
+    ? personagem.inventario
+    : [];
+  const itensResumo = inventario.length
+    ? `${inventario.slice(0, 6).join(' · ')}${
+        inventario.length > 6
+          ? ` · +${inventario.length - 6}`
+          : ''
+      }`
+    : 'Nenhum item';
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -245,6 +264,7 @@ export default function HistoriaScreen({ navigation }) {
           ref={scrollRef}
           style={estilos.rolagem}
           contentContainerStyle={estilos.conteudo}
+          stickyHeaderIndices={[1]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -264,6 +284,69 @@ export default function HistoriaScreen({ navigation }) {
               cor={tema.primaria}
               fundo={comAlfa(tema.primaria, 0.1)}
             />
+          </View>
+
+          <View
+            style={[
+              estilos.statusPersonagem,
+              {
+                backgroundColor: tema.superficie,
+                borderColor: tema.borda,
+              },
+            ]}
+          >
+            <View style={estilos.statusVidaLinha}>
+              <View style={estilos.statusVidaInfo}>
+                <Rotulo tema={tema}>VIDA</Rotulo>
+                <Text
+                  style={[estilos.statusVidaValor, { color: tema.texto }]}
+                >
+                  {personagem.vida}
+                  <Text
+                    style={[
+                      estilos.statusVidaMaxima,
+                      { color: tema.textoSecundario },
+                    ]}
+                  >
+                    {' '}
+                    / {personagem.vidaMaxima}
+                  </Text>
+                </Text>
+              </View>
+              <View style={estilos.statusFruta}>
+                <Rotulo tema={tema}>AKUMA NO MI</Rotulo>
+                <Text
+                  numberOfLines={1}
+                  style={[estilos.statusFrutaNome, { color: tema.texto }]}
+                >
+                  {fruta?.nome || 'Nenhuma'}
+                </Text>
+              </View>
+            </View>
+
+            <BarraVida
+              vida={personagem.vida}
+              vidaMaxima={personagem.vidaMaxima}
+              tema={tema}
+              altura={8}
+            />
+
+            <View style={estilos.statusItens}>
+              <Text
+                style={[
+                  estilos.statusItensRotulo,
+                  { color: tema.textoSecundario },
+                ]}
+              >
+                ITENS ({inventario.length})
+              </Text>
+              <Text
+                numberOfLines={2}
+                style={[estilos.statusItensLista, { color: tema.texto }]}
+              >
+                {itensResumo}
+              </Text>
+            </View>
           </View>
 
           <Cartao tema={tema} style={estilos.narrativa}>
@@ -472,6 +555,54 @@ const estilos = StyleSheet.create({
     justifyContent: 'space-between',
     gap: ESPACO.md,
     marginBottom: ESPACO.md,
+  },
+  statusPersonagem: {
+    borderWidth: 1,
+    borderRadius: RAIO.md,
+    padding: ESPACO.md,
+    marginBottom: ESPACO.md,
+    gap: ESPACO.sm,
+  },
+  statusVidaLinha: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: ESPACO.md,
+  },
+  statusVidaInfo: {
+    flex: 1,
+  },
+  statusVidaValor: {
+    fontSize: FONTE.media,
+    fontWeight: '900',
+    marginTop: 2,
+  },
+  statusVidaMaxima: {
+    fontSize: FONTE.pequena,
+    fontWeight: '600',
+  },
+  statusFruta: {
+    flex: 1,
+    alignItems: 'flex-end',
+  },
+  statusFrutaNome: {
+    fontSize: FONTE.pequena,
+    fontWeight: '700',
+    marginTop: 2,
+    textAlign: 'right',
+  },
+  statusItens: {
+    marginTop: ESPACO.xs,
+  },
+  statusItensRotulo: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  statusItensLista: {
+    fontSize: FONTE.pequena,
+    lineHeight: 18,
+    marginTop: 2,
   },
   cabecalhoInfo: {
     flex: 1,

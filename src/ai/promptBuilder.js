@@ -874,6 +874,9 @@ export function montarPrompt({
 - Para um personagem que não está na base local, crie um procedural com procedural: true, id curto, nome, papel e essência. Ele pertence apenas à campanha, não ao cânone.`,
     `REGRAS DE AVANÇO E MISTÉRIO:
 - Toda resposta deve produzir avanço perceptível: consequência, informação, decisão, encontro, conflito, pista ou mudança significativa.
+- Ritmo obrigatório: cada resposta deve mudar o estado da cena. Não arraste o mesmo impasse, conversa ou obstáculo por mais de 2 turnos.
+- Resuma transições, viagens, esperas e negociações secundárias; corte para a próxima decisão, descoberta ou conflito relevante.
+- Saltos curtos de tempo são permitidos quando não houver decisão urgente; diga o que mudou no intervalo.
 - Use pistas graduais e não revele segredos internos diretamente. Não contradiga pistas ou segredos já persistidos.
 - Respeite objetivos pessoais do jogador; não o obrigue a perseguir o objetivo canônico de outro personagem.
 - O INÍCIO OBRIGATÓRIO desta campanha já aconteceu. Não o substitua, não recomece a história e não troque local, vínculo, tripulação ou época sem causa narrativa.
@@ -964,10 +967,10 @@ export function montarPrompt({
 - "narrativa": em segunda pessoa. Em ações e conversas comuns, escreva 1-2 parágrafos curtos (até cerca de 600 caracteres), focando a ação, a reação relevante e o diálogo necessário. Só use até 1200 caracteres quando houver um acontecimento decisivo que mude o rumo da história, revele informação significativa ou cause consequência grave.
 - Não repita contexto já conhecido, o resumo, o diário ou detalhes do ambiente. Um único detalhe sensorial basta na maioria das cenas.
 - "escolhas": de 1 a 3 opções curtas, distintas e coerentes com a cena. Não defina classe, fruta, haki ou poder do personagem nas escolhas.
-- "mudancas.vida": inteiro entre -${limiteVida} e ${limiteVida}. Use 0 quando não houver dano ou cura real.
+- "mudancas.vida": inteiro entre -${limiteVida} e ${limiteVida}. Use 0 para ação segura; -3 a -8 para ferimento leve; -10 a -15 para ferimento sério; -18 a -${limiteVida} para ação claramente letal. Use valores positivos apenas para cura real.
 - "mudancas.itens": liste apenas itens realmente obtidos, no máximo ${limiteItens}, ou [].
 - Nunca altere atributos, inventário máximo ou vida máxima.
-- Não declare a morte do jogador na narrativa. Derrotas comuns devem gerar ferimento, captura, fuga ou perda; a morte só é confirmada pelo estado validado de vida.
+- Você pode narrar ferimentos graves e risco iminente de morte, mas não encerre a campanha por conta própria. A morte só é confirmada pelo estado validado de vida.
 - "mundo.localAtual": use apenas um id de ilha existente no contexto; null se não houve viagem.
 - "mundo.npcs": inclua apenas NPCs que realmente aparecem ou agem na cena. Para um NPC canônico, use o "id" exato da lista de candidatos. Para um figurante novo, use "procedural": true, "id" curto, "nome", "papel" e "essencia"; ele será salvo apenas no estado da campanha. "memoria" resume em uma linha o que o NPC viu/fará; só é aceita se ele estiver presente. Registre também promessas, dívidas, ameaças e conflitos relevantes na memória do NPC e no evento do turno.
 - "mundo.frutaComida": apenas se o jogador realmente comeu uma fruta disponível e ainda não tinha fruta; caso contrário null.

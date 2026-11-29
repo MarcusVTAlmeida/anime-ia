@@ -106,7 +106,7 @@
   },
   "limites": {
     "vidaMaxima": 200,
-    "variacaoVidaPorTurno": 20,
+    "variacaoVidaPorTurno": 30,
     "itensPorTurno": 3,
     "itensMaximos": 20,
     "tamanhoMaximoItem": 48
