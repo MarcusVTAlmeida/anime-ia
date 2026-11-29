@@ -268,7 +268,7 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     expect(salva.objetivoCentral).toBeTruthy();
   });
 
-  test('falha remota após retry cai no mock com aviso e preserva o mundo', async () => {
+  test('falha remota após retry não avança a história e preserva o mundo', async () => {
     const { personagem, campanha } = criarSessaoBase();
     const mundo = criarEstadoInicial('romance-dawn', AGORA, {
       seed: 'seed-falha-remota',
@@ -321,19 +321,28 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
       ([, opcoes]) => opcoes?.method === 'POST',
     );
     expect(chamadasIA).toHaveLength(2);
-    expect(resultado.ok).toBe(true);
-    expect(resultado.aviso).toMatch(/IA real indisponível/i);
-    expect(resultado.narrativa).toBeTruthy();
-    expect(ultimoContexto.erroTurno).toMatch(/IA real indisponível/i);
+    expect(resultado.ok).toBe(false);
+    expect(resultado.aviso).toMatch(/indisponível/i);
+    expect(ultimoContexto.erroTurno).toMatch(/indisponível/i);
     expect(ultimoContexto.mundo.jogador.localAtual).toBe(
       mundoAntes.jogador.localAtual,
     );
     expect(ultimoContexto.mundo.eventos).toEqual(mundoAntes.eventos);
-    expect(ultimoContexto.campanha.memoria.totalTurnos).toBe(1);
+    expect(ultimoContexto.campanha.memoria.totalTurnos).toBe(0);
+    expect(ultimoContexto.campanha.narrativaAtual).toBe(
+      campanha.narrativaAtual,
+    );
+    expect(ultimoContexto.campanha.historicoAcoes).toEqual(
+      campanha.historicoAcoes,
+    );
 
     const salvo = await carregarMundo('onepiece', personagem.id);
     expect(salvo.jogador.localAtual).toBe(mundoAntes.jogador.localAtual);
     expect(salvo.eventos).toEqual(mundoAntes.eventos);
+
+    const campanhaSalva = await carregarCampanha(personagem.id);
+    expect(campanhaSalva.memoria.totalTurnos).toBe(0);
+    expect(campanhaSalva.narrativaAtual).toBe(campanha.narrativaAtual);
   });
 
   test('campanha nova recebe a abertura da IA com a base completa e mantém o turno zero', async () => {

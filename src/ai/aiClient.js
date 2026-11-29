@@ -8,7 +8,8 @@ import { obterAuth } from '../services/firebase';
  * - Em modo "mock", retorna uma resposta simulada local.
  * - Em modo "remoto", autentica no Firebase e chama o Worker proxy; o app
  *   nunca embute chave de provedor de IA.
- * - Se o proxy falhar, a resposta simulada mantém o jogo funcionando.
+ * - Se o proxy falhar, o turno NÃO avança: nenhuma narrativa aleatória é
+ *   gravada e o jogador pode tentar de novo.
  * - Independentemente da origem, a resposta passa por validarRespostaIA.
  *
  * O projeto roda no plano Spark e não usa Cloud Functions.
@@ -16,22 +17,16 @@ import { obterAuth } from '../services/firebase';
 
 const TIMEOUT_PADRAO_MS = 30000;
 const MAX_TENTATIVAS_REMOTAS = 2;
-const AVISO_FALLBACK_IA =
-  'IA real indisponível agora. A cena continuou em modo simulado.';
-const AVISO_PROXY_AUSENTE =
-  'IA real ainda não configurada. A cena continuou em modo simulado.';
-const AVISO_AUTH_IA =
-  'Entre na sua conta para usar a IA real. A cena continuou em modo simulado.';
 
-let avisoFallbackEmitido = false;
+let falhaRemotaEmitida = false;
 
-function avisarFallbackRemoto(motivo) {
-  if (avisoFallbackEmitido) {
+function avisarFalhaRemota(motivo) {
+  if (falhaRemotaEmitida) {
     return;
   }
-  avisoFallbackEmitido = true;
+  falhaRemotaEmitida = true;
   // Nunca inclua chave, headers ou corpo da requisição neste aviso.
-  console.warn(`[IA] ${motivo} Usando modo mock.`);
+  console.warn(`[IA] ${motivo}`);
 }
 
 export class ErroIA extends Error {
@@ -698,29 +693,11 @@ async function chamarRemoto(payload, config) {
   );
 }
 
-function respostaMock(payload, aviso = null) {
-  const resposta = validarRespostaIA(respostaSimulada(payload), {
+function respostaMock(payload) {
+  return validarRespostaIA(respostaSimulada(payload), {
     limiteVida: payload.limites?.variacaoVidaPorTurno,
     limiteItens: payload.limites?.itensPorTurno,
   });
-
-  return aviso ? { ...resposta, aviso } : resposta;
-}
-
-/**
- * Fallback seguro quando o proxy falha: mantém a narrativa/escolhas do mock,
- * mas não aplica dano, item ou mudança de mundo causados por uma chamada que
- * não chegou à IA real.
- */
-function respostaFallbackMock(payload, aviso) {
-  const resposta = respostaMock(payload);
-
-  return {
-    ...resposta,
-    mudancas: { vida: 0, itens: [] },
-    mundo: {},
-    aviso,
-  };
 }
 
 export async function gerarTurno(payload = {}) {
@@ -733,8 +710,13 @@ export async function gerarTurno(payload = {}) {
   }
 
   if (!proxyUrl) {
-    avisarFallbackRemoto('proxyUrl ausente em src/ai/config.json.');
-    return respostaFallbackMock(payload, AVISO_PROXY_AUSENTE);
+    const erro = new ErroIA(
+      'A IA real não está configurada. Verifique a URL do proxy.',
+    );
+    erro.remoto = true;
+    erro.codigo = 'config';
+    avisarFalhaRemota(erro.message);
+    throw erro;
   }
 
   if (!payload.prompt) {
@@ -744,12 +726,9 @@ export async function gerarTurno(payload = {}) {
   try {
     return await chamarRemoto(payload, { ...config, proxyUrl });
   } catch (erro) {
-    avisarFallbackRemoto(
+    avisarFalhaRemota(
       erro?.message || 'Não foi possível concluir a chamada de IA real.',
     );
-    return respostaFallbackMock(
-      payload,
-      erro?.codigo === 'auth' ? AVISO_AUTH_IA : AVISO_FALLBACK_IA,
-    );
+    throw erro;
   }
 }

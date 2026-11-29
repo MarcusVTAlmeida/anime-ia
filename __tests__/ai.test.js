@@ -429,7 +429,7 @@ describe('modo remoto com fetch simulado', () => {
     expect(corpo.messages[1].content).toBe('prompt remoto');
   });
 
-  test('após duas falhas cai no mock com aviso amigável', async () => {
+  test('após duas falhas lança erro sem criar história falsa', async () => {
     const fetchMock = jest.fn().mockResolvedValue({
       ok: false,
       status: 503,
@@ -443,27 +443,25 @@ describe('modo remoto com fetch simulado', () => {
       timeoutMs: 30000,
     });
 
-    const resultado = await gerarTurno({
-      universoId: 'onepiece',
-      prompt: 'prompt remoto',
-      limites: universo.config.limites,
-      contexto: {
-        universo,
-        personagem: personagem(),
-        memoria: criarMemoria(),
-        acao: 'Observar o porto.',
-        localAtual: 'porto-brisa-cadente',
-      },
-    });
+    await expect(
+      gerarTurno({
+        universoId: 'onepiece',
+        prompt: 'prompt remoto',
+        limites: universo.config.limites,
+        contexto: {
+          universo,
+          personagem: personagem(),
+          memoria: criarMemoria(),
+          acao: 'Observar o porto.',
+          localAtual: 'porto-brisa-cadente',
+        },
+      }),
+    ).rejects.toThrow(/indisponível/i);
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(resultado.aviso).toMatch(/IA real indisponível/i);
-    expect(resultado.narrativa).toBeTruthy();
-    expect(resultado.mudancas).toEqual({ vida: 0, itens: [] });
-    expect(resultado.mundo).toEqual({});
   });
 
-  test('sem proxy configurado cai no mock e não chama fetch', async () => {
+  test('sem proxy configurado lança erro e não chama fetch', async () => {
     const fetchMock = jest.fn();
     global.fetch = fetchMock;
 
@@ -473,21 +471,21 @@ describe('modo remoto com fetch simulado', () => {
       timeoutMs: 30000,
     });
 
-    const resultado = await gerarTurno({
-      universoId: 'onepiece',
-      prompt: 'prompt remoto',
-      limites: universo.config.limites,
-      contexto: {
-        universo,
-        personagem: personagem(),
-        memoria: criarMemoria(),
-        acao: 'Observar o porto.',
-        localAtual: 'porto-brisa-cadente',
-      },
-    });
+    await expect(
+      gerarTurno({
+        universoId: 'onepiece',
+        prompt: 'prompt remoto',
+        limites: universo.config.limites,
+        contexto: {
+          universo,
+          personagem: personagem(),
+          memoria: criarMemoria(),
+          acao: 'Observar o porto.',
+          localAtual: 'porto-brisa-cadente',
+        },
+      }),
+    ).rejects.toThrow(/não está configurada/i);
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(resultado.aviso).toMatch(/IA real ainda não configurada/i);
-    expect(resultado.narrativa).toBeTruthy();
   });
 });

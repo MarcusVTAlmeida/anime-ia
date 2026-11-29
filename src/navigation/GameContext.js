@@ -1146,69 +1146,13 @@ export function GameProvider({ universoId, personagemId, children }) {
           ],
         };
       } catch (erro) {
-        if (erro?.remoto) {
-          try {
-            const escolhasSeguras = [
-              'Observar ao redor com atenção.',
-              'Seguir em frente.',
-            ];
-            const novaMemoria = registrarTurno(campanha.memoria, {
-              acao,
-              narrativa: NARRATIVA_SEGURA,
-            });
-            const diarioSeguro = diarioDoMundo(mundo);
-            const historicoSeguro = [
-              ...(Array.isArray(campanha.historicoAcoes)
-                ? campanha.historicoAcoes
-                : []),
-              acao,
-            ].slice(-MAX_HISTORICO_ACOES);
-            const campanhaSegura = atualizarCampanha(
-              campanha,
-              {
-                narrativaAtual: NARRATIVA_SEGURA,
-                escolhasAtuais: escolhasSeguras,
-                memoria: novaMemoria,
-                diario: diarioSeguro,
-                resumoDaHistoria: atualizarResumoDaHistoria({
-                  resumoAtual: campanha.resumoDaHistoria,
-                  diario: diarioSeguro,
-                  historicoAcoes: historicoSeguro,
-                  totalTurnos: novaMemoria.totalTurnos,
-                }),
-                historicoAcoes: historicoSeguro,
-              },
-              universo,
-            );
-
-            if (campanhaSegura.valido) {
-              await salvarCampanha(campanhaSegura.campanha);
-              setCampanha(campanhaSegura.campanha);
-              const mensagem = mensagemDeErro(
-                erro,
-                'A IA não respondeu. O mundo foi mantido e a cena segura foi exibida.',
-              );
-              setErroTurno(mensagem);
-
-              return {
-                ok: true,
-                narrativa: NARRATIVA_SEGURA,
-                escolhas: escolhasSeguras,
-                avisos: [mensagem],
-              };
-            }
-          } catch {
-            // Sem narrativa segura, cai no tratamento de erro padrão.
-          }
-        }
-
-        setErroTurno(
-          mensagemDeErro(
-            erro,
-            'A maré virou. Não foi possível concluir este turno.',
-          ),
+        const mensagem = mensagemDeErro(
+          erro,
+          'A IA não respondeu. Nenhuma mudança foi feita; tente novamente.',
         );
-        return { ok: false };
+
+        setErroTurno(mensagem);
+        return { ok: false, aviso: mensagem };
       } finally {
         turnoEmAndamento.current = false;
         setPensando(false);
