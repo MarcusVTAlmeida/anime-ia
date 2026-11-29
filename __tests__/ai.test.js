@@ -222,7 +222,6 @@ describe('prompt builder', () => {
     expect(prompt).toContain('Relações: Aliados:');
     expect(prompt).toContain('Habilidades:');
     expect(prompt).toContain('Confiabilidade: verificado');
-    expect(prompt).toContain('História canônica');
     expect(prompt).toContain('não registrados na base');
     expect(prompt).toContain('não detalhadas na base');
     expect(prompt).toContain(

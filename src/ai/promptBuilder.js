@@ -671,12 +671,12 @@ function formatarMemoriaPersistente({
   essencial = false,
 }) {
   const limiteFatos = essencial
-    ? 12
+    ? 10
     : ultraCompacto
       ? 16
       : LIMITE_FATOS_PROMPT;
   const limiteDecisoes = essencial
-    ? 8
+    ? 7
     : ultraCompacto
       ? 8
       : LIMITE_DECISOES_PROMPT;
@@ -688,12 +688,12 @@ function formatarMemoriaPersistente({
         : texto;
     });
   const fatos = selecionarComPrioridade(
-    preparar(contexto.fatos, essencial ? 160 : 280),
+    preparar(contexto.fatos, essencial ? 150 : 280),
     limiteFatos,
     4,
   );
   const decisoes = selecionarComPrioridade(
-    preparar(contexto.decisoes, essencial ? 200 : 320),
+    preparar(contexto.decisoes, essencial ? 180 : 320),
     limiteDecisoes,
     2,
   );
@@ -844,10 +844,16 @@ export function montarPrompt({
       ultraCompacto,
       essencial,
     });
-    const indiceBase =
-      ultraCompacto || essencial
-        ? ''
-        : formatarIndiceBase({ universo, compacto });
+    const baseParaPrompt = essencial
+      ? ''
+      : ultraCompacto
+        ? formatarIndiceBase({ universo, compacto })
+        : formatarBaseCompletaCompacta({
+            universo,
+            mundo,
+            localId: mundo?.jogador?.localAtual,
+            compacto: true,
+          });
 
     const linhas = [
     promptUniverso.sistema ||
@@ -897,7 +903,7 @@ export function montarPrompt({
         }`,
     formatarInicio(inicio, campanha?.aberturaIA?.narrativa),
     memoriaPersistente,
-    indiceBase,
+    baseParaPrompt,
     `FICHA DO JOGADOR:\nNome: ${personagem.nome}\nEstilo: ${formatarEstilo(
       personagem,
       universo,
@@ -1058,6 +1064,149 @@ function formatarIndiceBase({ universo, compacto = false }) {
       ? ` (+${personagens.length - limitePersonagens} na base)`
       : ''
   }\n- Ilhas: ${ilhas.join(', ')}\n- Frutas: ${frutas.join(', ')}`;
+}
+
+function formatarBaseCompletaCompacta({
+  universo,
+  mundo,
+  localId,
+  compacto = false,
+}) {
+  const knowledge = universo?.knowledge;
+  if (!knowledge) {
+    return '';
+  }
+
+  const personagens = knowledge.getPersonagens?.() || [];
+  const ilhas = knowledge.getIlhas?.() || [];
+  const frutas = knowledge.getFrutas?.() || [];
+  const pontos = knowledge.getTimeline?.() || [];
+  const pontoAtual = knowledge.getPontoDaTimeline?.(
+    mundo?.pontoDaTimeline,
+  );
+  const ordemAtual = Number(pontoAtual?.ordem) || 0;
+  const linhas = [
+    'BASE COMPLETA COMPACTA DA CAMPANHA (todos os registros; nomes não são presenças):',
+    'PERSONAGENS:',
+  ];
+
+  personagens.forEach(personagem => {
+    const estado = mundo?.personagens?.[personagem.id];
+    const local = estado?.local ?? personagem.local ?? null;
+    const vivo = estado
+      ? estado.vivo !== false
+      : personagem.status !== 'morto';
+    const presente = Boolean(localId && local === localId);
+    const partes = [
+      `${personagem.nome} [${personagem.id}]`,
+      textoCurto(personagem.papel || 'papel não registrado', 70),
+      local || 'local não definido',
+      vivo ? 'vivo' : 'morto',
+    ];
+    if (presente) {
+      partes.push('PRESENTE');
+    }
+    if (!compacto) {
+      const essencia = textoCurto(
+        personagem.essencia || personagem.personalidade || '',
+        90,
+      );
+      if (essencia) {
+        partes.push(essencia);
+      }
+    }
+    linhas.push(`- ${partes.join(' | ')}`);
+  });
+
+  const originais = universo?.npcs || [];
+  if (originais.length) {
+    linhas.push('NPCs ORIGINAIS:');
+    originais.forEach(npc => {
+      const presente = Boolean(localId && npc.localId === localId);
+      const partes = [
+        `${npc.nome || npc.id} [${npc.id}]`,
+        textoCurto(npc.papel || 'personagem local', 70),
+        npc.localId || 'local não definido',
+      ];
+      if (presente) {
+        partes.push('PRESENTE');
+      }
+      if (!compacto) {
+        const essencia = textoCurto(
+          npc.essencia || npc.descricao || '',
+          90,
+        );
+        if (essencia) {
+          partes.push(essencia);
+        }
+      }
+      linhas.push(`- ${partes.join(' | ')}`);
+    });
+  }
+
+  linhas.push('ILHAS E LOCAIS:');
+  const locaisOriginais = (universo?.locais || []).map(local => ({
+    ...local,
+    original: true,
+  }));
+  [...ilhas, ...locaisOriginais].forEach(ilha => {
+    const partes = [
+      `${ilha.nome} [${ilha.id}]`,
+      ilha.mar || 'mar não definido',
+      ilha.tipo || 'tipo não definido',
+    ];
+    if (localId && ilha.id === localId) {
+      partes.push('LOCAL ATUAL');
+    }
+    if (!compacto) {
+      const descricao = textoCurto(ilha.descricao || '', 100);
+      if (descricao) {
+        partes.push(descricao);
+      }
+    }
+    linhas.push(`- ${partes.join(' | ')}`);
+  });
+
+  linhas.push('FRUTAS:');
+  frutas.forEach(fruta => {
+    const estado = mundo?.frutas?.[fruta.id];
+    const dono = estado?.dono || fruta.usuarioAtualId || null;
+    const donoNome =
+      dono === 'jogador'
+        ? 'o jogador'
+        : dono
+          ? nomeDoPersonagem(universo, dono)
+          : 'ninguém';
+    const partes = [
+      `${fruta.nome} [${fruta.id}]`,
+      fruta.tipo || 'tipo não definido',
+      `dono: ${donoNome}`,
+    ];
+    if (!compacto) {
+      const poder = textoCurto(fruta.poder || '', 90);
+      if (poder) {
+        partes.push(poder);
+      }
+    }
+    linhas.push(`- ${partes.join(' | ')}`);
+  });
+
+  const pontosAteAgora = ordemAtual
+    ? pontos.filter(ponto => (Number(ponto.ordem) || 0) <= ordemAtual)
+    : pontos.slice(0, 1);
+  if (pontosAteAgora.length) {
+    linhas.push('PONTOS DA TIMELINE ATÉ AGORA:');
+    pontosAteAgora.forEach(ponto => {
+      linhas.push(
+        `- ${ponto.nome} [${ponto.id}]: ${textoCurto(
+          ponto.contexto || 'sem contexto',
+          compacto ? 120 : 200,
+        )}`,
+      );
+    });
+  }
+
+  return linhas.join('\n');
 }
 
 function textoCurto(valor, maximo) {
