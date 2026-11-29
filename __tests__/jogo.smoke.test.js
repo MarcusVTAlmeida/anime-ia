@@ -62,4 +62,7 @@ test('abre a sessão de jogo com a campanha salva', async () => {
 
   expect(textos.join(' ')).toContain('Tomas Vento-Oco');
   expect(textos.join(' ')).toContain(campanha.inicio.localNome);
+  expect(textos.join(' ')).toContain('VIDA');
+  expect(textos.join(' ')).toContain('AKUMA NO MI');
+  expect(textos.join(' ')).toContain('ITENS');
 });
