@@ -194,6 +194,31 @@ describe('memória persistente da campanha', () => {
     expect(prompt.length).toBeLessThanOrEqual(30000);
   });
 
+  test('modo criativo exige dificuldade com caminho possível e etapas próprias', () => {
+    const p = personagem();
+    const campanha = criarCampanha({
+      universo,
+      personagem: p,
+      modoCriativo: true,
+      objetivoCriativo: 'Derrotar um Almirante da Marinha',
+    });
+
+    const prompt = montarPrompt({
+      universo,
+      personagem: p,
+      memoria: campanha.memoria,
+      acao: 'Treinar antes de enfrentar a Marinha.',
+      localAtual: campanha.localAtual,
+      missoes: campanha.missoes,
+      campanha,
+    });
+
+    expect(prompt).toContain('MODO CRIATIVO');
+    expect(prompt).toContain('Derrotar um Almirante da Marinha');
+    expect(prompt).toContain('nunca impossível');
+    expect(prompt).toContain('etapas próprias');
+  });
+
   test('mantém o prompt abaixo do limite sem descartar fatos e decisões prioritários', () => {
     const p = personagem();
     const campanha = criarCampanha({ universo, personagem: p });

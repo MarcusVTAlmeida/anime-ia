@@ -887,7 +887,7 @@ export function montarPrompt({
 - Ritmo obrigatório: cada resposta deve mudar o estado da cena. Não arraste o mesmo impasse, conversa ou obstáculo por mais de 2 turnos.
 - Resuma transições, viagens, esperas e negociações secundárias; corte para a próxima decisão, descoberta ou conflito relevante.
 - Saltos curtos de tempo são permitidos quando não houver decisão urgente; diga o que mudou no intervalo.
-- Mantenha o horizonte do One Piece e Laugh Tale, mas não apresse a chegada: cada avanço deve abrir novos obstáculos e elevar a escala de aliados e inimigos.
+- Na campanha normal, mantenha o horizonte do One Piece e Laugh Tale, mas não apresse a chegada: cada avanço deve abrir novos obstáculos e elevar a escala de aliados e inimigos. No modo criativo, siga o objetivo personalizado como critério de vitória.
 - Use as facções (Marinha, Governo Mundial, Tenryuubito, Exército Revolucionário, piratas e caçadores) com agendas próprias; elas podem ajudar ou atrapalhar.
 - Use pistas graduais e não revele segredos internos diretamente. Não contradiga pistas ou segredos já persistidos.
 - Respeite objetivos pessoais do jogador; não o obrigue a perseguir o objetivo canônico de outro personagem.
@@ -952,9 +952,14 @@ export function montarPrompt({
     )}`,
     campanha?.modoCriativo
       ? `MODO CRIATIVO — OBJETIVO DA CAMPANHA: ${campanha.objetivoCriativo}
+- Este objetivo é o critério de vitória e substitui o roteiro padrão de One Piece/Laugh Tale. Organize a campanha em etapas próprias para cumpri-lo, usando o mundo de One Piece como cenário.
 - A história termina quando esse objetivo for realmente cumprido.
-- Conduza a trama para ele sem pressa, mas reconheça o momento exato da conclusão.
-- No JSON, use "mundo.objetivoConcluido": true apenas no turno em que o objetivo for alcançado; caso contrário, false.`
+- A jornada deve ser difícil, com custos, riscos, preparação e consequências, mas nunca impossível. Sempre mantenha um caminho plausível: aliados, recursos, informações, treino, negociação ou uma rota alternativa.
+- Se o jogador falhar ou perder uma oportunidade, avance com um custo e abra outra possibilidade. Não crie bloqueios definitivos nem declare o objetivo impossível.
+- Objetivos extremos exigem preparação e várias etapas; não os resolva em um turno, mas também não os negue para sempre.
+- O objetivo pode ser moralmente difícil ou exigir sacrifícios, mas deve ser alcançável dentro da campanha.
+- Use "proximoPasso" e "pistas" para acumular o progresso concreto do objetivo.
+- No JSON, use "mundo.objetivoConcluido": true apenas no turno em que o objetivo for realmente alcançado; caso contrário, false.`
       : '',
     `OBJETIVO CENTRAL DA CAMPANHA: ${
       objetivoCentral || 'Não definido; trate o destino final como mistério.'

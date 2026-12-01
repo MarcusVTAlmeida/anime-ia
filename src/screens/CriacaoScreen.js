@@ -46,6 +46,7 @@ export default function CriacaoScreen({ navigation, route }) {
   const [objetivoCriativo, setObjetivoCriativo] = useState(
     inicioCompartilhado?.objetivoCriativo || '',
   );
+  const [sugestoesAbertas, setSugestoesAbertas] = useState(false);
 
   if (!config) {
     return (
@@ -239,6 +240,10 @@ export default function CriacaoScreen({ navigation, route }) {
                     placeholderTextColor={tema.textoSecundario}
                     maxLength={300}
                     multiline
+                    onFocus={() => setSugestoesAbertas(true)}
+                    onBlur={() => {
+                      setTimeout(() => setSugestoesAbertas(false), 250);
+                    }}
                     style={[
                       estilos.entrada,
                       estilos.entradaObjetivo,
@@ -258,25 +263,44 @@ export default function CriacaoScreen({ navigation, route }) {
                     A história termina quando esse objetivo for realmente
                     cumprido.
                   </Text>
-                  <Text style={[estilos.ajuda, { color: tema.textoSecundario }]}>
-                    Sugestões:
-                  </Text>
-                  <View style={estilos.sugestoes}>
-                    {(config.objetivosCriativos || []).map(sugestao => (
-                      <Botao
-                        key={sugestao}
-                        titulo={sugestao}
-                        tema={tema}
-                        tipo="fantasma"
-                        onPress={() => {
-                          setObjetivoCriativo(sugestao);
-                          setErro(null);
-                        }}
-                        style={estilos.sugestao}
-                        textoStyle={estilos.textoSugestao}
-                      />
-                    ))}
-                  </View>
+                  {sugestoesAbertas ? (
+                    <>
+                      <Text
+                        style={[
+                          estilos.ajuda,
+                          { color: tema.textoSecundario },
+                        ]}
+                      >
+                        Sugestões:
+                      </Text>
+                      <View style={estilos.sugestoes}>
+                        {(config.objetivosCriativos || []).map(sugestao => (
+                          <Botao
+                            key={sugestao}
+                            titulo={sugestao}
+                            tema={tema}
+                            tipo="fantasma"
+                            onPress={() => {
+                              setObjetivoCriativo(sugestao);
+                              setErro(null);
+                              setSugestoesAbertas(false);
+                            }}
+                            style={estilos.sugestao}
+                            textoStyle={estilos.textoSugestao}
+                          />
+                        ))}
+                      </View>
+                    </>
+                  ) : (
+                    <Text
+                      style={[
+                        estilos.ajuda,
+                        { color: tema.textoSecundario },
+                      ]}
+                    >
+                      Toque no campo acima para ver sugestões de objetivo.
+                    </Text>
+                  )}
                 </>
               ) : null}
             </Cartao>
