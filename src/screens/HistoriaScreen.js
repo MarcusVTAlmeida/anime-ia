@@ -3,7 +3,9 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
+  Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -59,6 +61,7 @@ export default function HistoriaScreen({ navigation }) {
   const [campoAcaoAberto, setCampoAcaoAberto] = useState(false);
   const [reiniciando, setReiniciando] = useState(false);
   const [segundos, setSegundos] = useState(0);
+  const [itensModalAberto, setItensModalAberto] = useState(false);
   const scrollRef = useRef(null);
   const respostaEmAndamento = pensando || preparandoAbertura;
 
@@ -89,9 +92,9 @@ export default function HistoriaScreen({ navigation }) {
     ? personagem.inventario
     : [];
   const itensResumo = inventario.length
-    ? `${inventario.slice(0, 6).join(' · ')}${
-        inventario.length > 6
-          ? ` · +${inventario.length - 6}`
+    ? `${inventario.slice(0, 4).join(' · ')}${
+        inventario.length > 4
+          ? ` · +${inventario.length - 4}`
           : ''
       }`
     : 'Nenhum item';
@@ -332,20 +335,54 @@ export default function HistoriaScreen({ navigation }) {
             />
 
             <View style={estilos.statusItens}>
-              <Text
-                style={[
-                  estilos.statusItensRotulo,
-                  { color: tema.textoSecundario },
-                ]}
+              <View style={estilos.statusItensCabecalho}>
+                <Text
+                  style={[
+                    estilos.statusItensRotulo,
+                    { color: tema.textoSecundario },
+                  ]}
+                >
+                  ITENS ({inventario.length})
+                </Text>
+                {inventario.length > 3 ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Ver inventário completo"
+                    onPress={() => setItensModalAberto(true)}
+                    hitSlop={8}
+                  >
+                    <Text
+                      style={[
+                        estilos.statusItensAbrir,
+                        { color: tema.primaria },
+                      ]}
+                    >
+                      Ver todos
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+              <Pressable
+                accessibilityRole={inventario.length ? 'button' : undefined}
+                accessibilityLabel={
+                  inventario.length
+                    ? 'Abrir inventário completo'
+                    : undefined
+                }
+                disabled={!inventario.length}
+                onPress={() => {
+                  if (inventario.length) {
+                    setItensModalAberto(true);
+                  }
+                }}
               >
-                ITENS ({inventario.length})
-              </Text>
-              <Text
-                numberOfLines={2}
-                style={[estilos.statusItensLista, { color: tema.texto }]}
-              >
-                {itensResumo}
-              </Text>
+                <Text
+                  numberOfLines={2}
+                  style={[estilos.statusItensLista, { color: tema.texto }]}
+                >
+                  {itensResumo}
+                </Text>
+              </Pressable>
             </View>
           </View>
 
@@ -501,6 +538,112 @@ export default function HistoriaScreen({ navigation }) {
           </View>
         ) : null}
       </KeyboardAvoidingView>
+
+      <Modal
+        visible={itensModalAberto}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setItensModalAberto(false)}
+      >
+        <View style={estilos.modalFundo}>
+          <View
+            style={[
+              estilos.modalCartao,
+              { backgroundColor: tema.superficie },
+            ]}
+          >
+            <View style={estilos.modalCabecalho}>
+              <View style={estilos.modalCabecalhoInfo}>
+                <Rotulo tema={tema}>INVENTÁRIO</Rotulo>
+                <Text style={[estilos.modalTitulo, { color: tema.texto }]}>
+                  Itens de {personagem.nome}
+                </Text>
+                <Text
+                  style={[
+                    estilos.modalContagem,
+                    { color: tema.textoSecundario },
+                  ]}
+                >
+                  {inventario.length} itens
+                  {fruta ? ' · 1 Akuma no Mi' : ''}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Fechar inventário"
+                onPress={() => setItensModalAberto(false)}
+                hitSlop={10}
+              >
+                <Text
+                  style={[estilos.modalFechar, { color: tema.primaria }]}
+                >
+                  Fechar
+                </Text>
+              </Pressable>
+            </View>
+
+            <ScrollView
+              style={estilos.modalLista}
+              showsVerticalScrollIndicator={false}
+            >
+              {fruta ? (
+                <View
+                  style={[
+                    estilos.modalItem,
+                    {
+                      borderColor: tema.borda,
+                      backgroundColor: comAlfa(tema.primaria, 0.06),
+                    },
+                  ]}
+                >
+                  <Text style={estilos.modalItemEmoji}>🍎</Text>
+                  <View style={estilos.modalItemInfo}>
+                    <Text
+                      style={[estilos.modalItemNome, { color: tema.primaria }]}
+                    >
+                      Akuma no Mi
+                    </Text>
+                    <Text
+                      style={[estilos.modalItemDetalhe, { color: tema.texto }]}
+                    >
+                      {fruta.nome}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+
+              {inventario.length ? (
+                inventario.map((item, indice) => (
+                  <View
+                    key={`${item}-${indice}`}
+                    style={[estilos.modalItem, { borderColor: tema.borda }]}
+                  >
+                    <Text
+                      style={[
+                        estilos.modalItemIndice,
+                        { color: tema.textoSecundario },
+                      ]}
+                    >
+                      {indice + 1}
+                    </Text>
+                    <Text
+                      style={[estilos.modalItemDetalhe, { color: tema.texto }]}
+                    >
+                      {item}
+                    </Text>
+                  </View>
+                ))
+              ) : !fruta ? (
+                <Text
+                  style={[estilos.modalVazio, { color: tema.textoSecundario }]}
+                >
+                  Nenhum item no inventário.
+                </Text>
+              ) : null}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -594,15 +737,98 @@ const estilos = StyleSheet.create({
   statusItens: {
     marginTop: ESPACO.xs,
   },
+  statusItensCabecalho: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: ESPACO.sm,
+  },
   statusItensRotulo: {
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 0.5,
   },
+  statusItensAbrir: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
   statusItensLista: {
     fontSize: FONTE.pequena,
     lineHeight: 18,
     marginTop: 2,
+  },
+  modalFundo: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    padding: ESPACO.lg,
+  },
+  modalCartao: {
+    borderRadius: RAIO.md,
+    padding: ESPACO.lg,
+    maxHeight: '80%',
+  },
+  modalCabecalho: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: ESPACO.md,
+  },
+  modalCabecalhoInfo: {
+    flex: 1,
+  },
+  modalTitulo: {
+    fontSize: FONTE.media,
+    fontWeight: '900',
+    marginTop: 2,
+  },
+  modalContagem: {
+    fontSize: FONTE.pequena,
+    marginTop: 2,
+  },
+  modalFechar: {
+    fontSize: FONTE.pequena,
+    fontWeight: '800',
+  },
+  modalLista: {
+    marginTop: ESPACO.md,
+  },
+  modalItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ESPACO.sm,
+    paddingVertical: ESPACO.sm,
+    borderBottomWidth: 1,
+  },
+  modalItemEmoji: {
+    width: 26,
+    fontSize: 18,
+    textAlign: 'center',
+  },
+  modalItemIndice: {
+    width: 26,
+    fontSize: FONTE.pequena,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  modalItemInfo: {
+    flex: 1,
+  },
+  modalItemNome: {
+    fontSize: FONTE.pequena,
+    fontWeight: '800',
+  },
+  modalItemDetalhe: {
+    flex: 1,
+    fontSize: FONTE.corpo,
+    lineHeight: 20,
+  },
+  modalVazio: {
+    fontSize: FONTE.pequena,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginTop: ESPACO.lg,
   },
   cabecalhoInfo: {
     flex: 1,
