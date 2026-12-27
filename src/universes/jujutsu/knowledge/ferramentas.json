@@ -1,0 +1,524 @@
+{
+  "versaoBase": "1.0.0",
+  "ferramentas": [
+    {
+      "id": "inverted-spear-of-heaven",
+      "idApi": 1,
+      "nome": "Inverted Spear of Heaven",
+      "tipo": "Cursed Tool",
+      "descricao": "Nullifies any cursed technique upon impalement.",
+      "donos": [
+        "toji-fushiguro"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/1.webp",
+      "verificar": false
+    },
+    {
+      "id": "chain-of-a-thousand-miles",
+      "idApi": 2,
+      "nome": "Chain of a Thousand Miles",
+      "tipo": "Cursed Tool",
+      "descricao": "Infinite-length chain capable of long-range attacks and grappling.",
+      "donos": [
+        "toji-fushiguro"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/2.webp",
+      "verificar": false
+    },
+    {
+      "id": "black-rope",
+      "idApi": 3,
+      "nome": "Black Rope",
+      "tipo": "Cursed Tool",
+      "descricao": "Disrupts cursed energy techniques upon contact.",
+      "donos": [
+        "miguel-oduol"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/3.webp",
+      "verificar": false
+    },
+    {
+      "id": "split-soul-katana",
+      "idApi": 4,
+      "nome": "Split Soul Katana",
+      "tipo": "Cursed Tool",
+      "descricao": "It is a katana that bypasses all resistance and cuts directly at the soul.",
+      "donos": [
+        "maki-zenin",
+        "toji-fushiguro",
+        "hagane-daido"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/4.webp",
+      "verificar": false
+    },
+    {
+      "id": "dragon-bone",
+      "idApi": 5,
+      "nome": "Dragon-Bone",
+      "tipo": "Cursed Tool",
+      "descricao": "A thick single-edged cursed blade with engine vents that stores and ejects kinetic and cursed energy, massively boosting its cutting power.",
+      "donos": [
+        "maki-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/5.webp",
+      "verificar": false
+    },
+    {
+      "id": "kunai",
+      "idApi": 6,
+      "nome": "Kunai",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Small dagger that can be imbued for throwing or stabbing.",
+      "donos": [
+        "maki-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/6.webp",
+      "verificar": false
+    },
+    {
+      "id": "demon-slayer",
+      "idApi": 7,
+      "nome": "Demon Slayer",
+      "tipo": "Cursed Tool",
+      "descricao": "Short sword of unknown full capability, effective against low-level curses.",
+      "donos": [
+        "yuji-itadori",
+        "maki-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/7.webp",
+      "verificar": false
+    },
+    {
+      "id": "naginata",
+      "idApi": 8,
+      "nome": "Naginata",
+      "tipo": "Cursed Tool",
+      "descricao": "Polearm with curved blade for extended reach in melee combat.",
+      "donos": [
+        "maki-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/8.webp",
+      "verificar": false
+    },
+    {
+      "id": "playful-cloud",
+      "idApi": 9,
+      "nome": "Playful Cloud",
+      "tipo": "Cursed Tool",
+      "descricao": "Three-section staff that amplifies user’s physical strength.",
+      "donos": [
+        "megumi-fushiguro",
+        "maki-zenin",
+        "suguru-geto",
+        "toji-fushiguro",
+        "aoi-todo"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/9.webp",
+      "verificar": false
+    },
+    {
+      "id": "357-magnum-revolver",
+      "idApi": 10,
+      "nome": ".357 Magnum Revolver",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Magnum revolver that fires hex-infused bullets with an extra charged round.",
+      "donos": [
+        "mai-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/10.webp",
+      "verificar": false
+    },
+    {
+      "id": "marksmans-sniper-rifle",
+      "idApi": 11,
+      "nome": "Marksman's Sniper Rifle",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Long-range rifle that fires enhanced cursed bullets.",
+      "donos": [
+        "mai-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/11.webp",
+      "verificar": false
+    },
+    {
+      "id": "katana",
+      "idApi": 12,
+      "nome": "Katana",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Blade becomes fully cursed after years of energy infusion.",
+      "donos": [
+        "megumi-fushiguro",
+        "yuta-okkotsu",
+        "maki-zenin",
+        "atsuya-kusakabe",
+        "kasumi-miwa",
+        "ogi-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/12.webp",
+      "verificar": false
+    },
+    {
+      "id": "tonfas",
+      "idApi": 13,
+      "nome": "Tonfas",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Wooden tonfas that can be momentarily imbued for strikes.",
+      "donos": [
+        "megumi-fushiguro"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/13.webp",
+      "verificar": false
+    },
+    {
+      "id": "nails",
+      "idApi": 14,
+      "nome": "Nails",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Single-use nails powered for piercing and voodoo-like damage.",
+      "donos": [
+        "nobara-kugisaki"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/14.webp",
+      "verificar": false
+    },
+    {
+      "id": "arrows",
+      "idApi": 15,
+      "nome": "Arrows",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "High-pressure blood-infused arrows for powerful ranged attacks.",
+      "donos": [
+        "noritoshi-kamo"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/15.webp",
+      "verificar": false
+    },
+    {
+      "id": "jiros-knife",
+      "idApi": 16,
+      "nome": "Jiro's Knife",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Hidden knife used to attack in close combat, imbued with cursed energy.",
+      "donos": [
+        "jiro-awasaka"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/16.webp",
+      "verificar": false
+    },
+    {
+      "id": "nanakos-cell-phone",
+      "idApi": 17,
+      "nome": "Nanako’s Cell Phone",
+      "tipo": "Cursed Tool",
+      "descricao": "Controls targets via photographs taken by the phone.",
+      "donos": [
+        "naoya-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/17.webp",
+      "verificar": false
+    },
+    {
+      "id": "momos-broom",
+      "idApi": 18,
+      "nome": "Momo’s Broom",
+      "tipo": "Cursed Tool",
+      "descricao": "Flying broom that generates slashing wind attacks.",
+      "donos": [
+        "momo-nishimiya"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/18.webp",
+      "verificar": false
+    },
+    {
+      "id": "festering-life-sword",
+      "idApi": 19,
+      "nome": "Festering Life Sword",
+      "tipo": "Cursed Tool",
+      "descricao": "A blade infused with life and death; its six barrels fire cursed insect eggs that hatch inside victims, causing swarms to burst out.",
+      "donos": [
+        "kurourushi"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/19.webp",
+      "verificar": false
+    },
+    {
+      "id": "hand-shaped-sword",
+      "idApi": 20,
+      "nome": "Hand-Shaped Sword",
+      "tipo": "Cursed Tool",
+      "descricao": "Self-moving sword that can strike or be thrown.",
+      "donos": [
+        "haruta-shigemo",
+        "juzo-kumiya"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/20.webp",
+      "verificar": false
+    },
+    {
+      "id": "sheathed-sword",
+      "idApi": 21,
+      "nome": "Sheathed Sword",
+      "tipo": "Cursed Tool",
+      "descricao": "Sword used with Ratio Technique for guaranteed critical hits.",
+      "donos": [
+        "kento-nanami",
+        "takuma-ino"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/21.webp",
+      "verificar": false
+    },
+    {
+      "id": "electric-guitar",
+      "idApi": 22,
+      "nome": "Electric Guitar",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Converts guitar sound into cursed energy shockwaves.",
+      "donos": [
+        "yoshinobu-gakuganji"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/22.webp",
+      "verificar": false
+    },
+    {
+      "id": "juzos-axe",
+      "idApi": 23,
+      "nome": "Juzo’s Axe",
+      "tipo": "Cursed Tool",
+      "descricao": "Large axe with unspecified cursed enhancements.",
+      "donos": [
+        "juzo-kumiya"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/23.webp",
+      "verificar": false
+    },
+    {
+      "id": "meis-axe",
+      "idApi": 24,
+      "nome": "Mei’s Axe",
+      "tipo": "Cursed Tool",
+      "descricao": "Heavy battle axe wielded with supernatural strength.",
+      "donos": [
+        "mei-mei"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/24.webp",
+      "verificar": false
+    },
+    {
+      "id": "ogamis-prayer-beads",
+      "idApi": 25,
+      "nome": "Ogami’s Prayer Beads",
+      "tipo": "Cursed Tool",
+      "descricao": "Rosary used for necromantic summons and soul transfer.",
+      "donos": [
+        "ogami"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/25.webp",
+      "verificar": false
+    },
+    {
+      "id": "nobaras-hammer",
+      "idApi": 26,
+      "nome": "Nobara’s Hammer",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Hammer used to drive nails for doll technique.",
+      "donos": [
+        "nobara-kugisaki"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/26.webp",
+      "verificar": false
+    },
+    {
+      "id": "rubber-hammer",
+      "idApi": 27,
+      "nome": "Rubber Hammer",
+      "tipo": "Disposable Tool",
+      "descricao": "Toy hammer for low-level curses; disposable.",
+      "donos": [
+        "nobara-kugisaki"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/27.webp",
+      "verificar": false
+    },
+    {
+      "id": "mimikos-doll",
+      "idApi": 28,
+      "nome": "Mimiko’s Doll",
+      "tipo": "Cursed Tool",
+      "descricao": "Voodoo doll for remote cursing effects.",
+      "donos": [
+        "mimiko-hasaba"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/28.webp",
+      "verificar": false
+    },
+    {
+      "id": "straw-doll",
+      "idApi": 29,
+      "nome": "Straw Doll",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Doll used for straw doll technique to harm target remotely.",
+      "donos": [
+        "nobara-kugisaki"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/29.webp",
+      "verificar": false
+    },
+    {
+      "id": "tanto",
+      "idApi": 30,
+      "nome": "Tantō",
+      "tipo": "Common weapon with cursed energy",
+      "descricao": "Short blade for high-speed lethal strikes.",
+      "donos": [
+        "naoya-zenin",
+        "jiro-awasaka"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/30.webp",
+      "verificar": false
+    },
+    {
+      "id": "kamutoke",
+      "idApi": 31,
+      "nome": "Kamutoke",
+      "tipo": "Cursed Tool",
+      "descricao": "A powerful cursed tool which is capable of discharging electricity.",
+      "donos": [
+        "ryomen-sukuna-true-form"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/31.webp",
+      "verificar": false
+    },
+    {
+      "id": "hiten",
+      "idApi": 32,
+      "nome": "Hiten",
+      "tipo": "Cursed Tool",
+      "descricao": "A trishula-like trident cursed tool that Sukuna wielded a thousand years ago. Its capabilities are unknown.",
+      "donos": [
+        "ryomen-sukuna-true-form"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/32.webp",
+      "verificar": false
+    },
+    {
+      "id": "steel-arm",
+      "idApi": 33,
+      "nome": "Steel Arm",
+      "tipo": "Cursed Tool",
+      "descricao": "The cursed tool covers entire arm in a metal shell and further reinforces his punches.",
+      "donos": [
+        "yuta-okkotsu"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/33.webp",
+      "verificar": false
+    },
+    {
+      "id": "makis-glasses",
+      "idApi": 34,
+      "nome": "Maki's glasses",
+      "tipo": "Cursed Tool",
+      "descricao": "They allow users who do not possess cursed energy to see curses.",
+      "donos": [
+        "maki-zenin"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/34.webp",
+      "verificar": false
+    },
+    {
+      "id": "megumis-black-sword",
+      "idApi": 35,
+      "nome": "Megumi's black sword",
+      "tipo": "Cursed Tool",
+      "descricao": "Megumi's primary cursed tool was a sword with a jet-black blade.",
+      "donos": [
+        "megumi-fushiguro"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/35.webp",
+      "verificar": false
+    },
+    {
+      "id": "megumis-double-edged-sword",
+      "idApi": 36,
+      "nome": "Megumi's double-edged sword",
+      "tipo": "Cursed Tool",
+      "descricao": "One-handed, lightweight weapon with a double-edged sword with a cylinder-shaped handle. Megumi currently carries in his shadow.",
+      "donos": [
+        "megumi-fushiguro"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/36.webp",
+      "verificar": false
+    },
+    {
+      "id": "prison-realm",
+      "idApi": 37,
+      "nome": "Prison Realm",
+      "tipo": "Cursed Object",
+      "descricao": "Containing a barrier capable of sealing absolutely anything or anyone inside of an inescapable pocket dimension.",
+      "donos": [
+        "kenjaku-geto-body"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/37.webp",
+      "verificar": false
+    },
+    {
+      "id": "inventory-curse",
+      "idApi": 38,
+      "nome": "Inventory Curse",
+      "tipo": "Cursed Spirit",
+      "descricao": "A cursed spirit that stores his entire arsenal within its body, enabling rapid weapon swaps.",
+      "donos": [
+        "toji-fushiguro"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/38.webp",
+      "verificar": false
+    },
+    {
+      "id": "nyoi-staff",
+      "idApi": 39,
+      "nome": "Nyoi Staff",
+      "tipo": "Cursed Tool",
+      "descricao": "Conducts his cursed energy like a lightning rod, enabling precise polearm attacks in close combat.",
+      "donos": [
+        "hajime-kashimo"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/39.webp",
+      "verificar": false
+    },
+    {
+      "id": "gavel",
+      "idApi": 40,
+      "nome": "Gavel",
+      "tipo": "Cursed Tool",
+      "descricao": "Hiromi’s gavel is a shape-shifting cursed tool that can turn into various weapons, becoming the Executioner’s Sword for Death Penalty.",
+      "donos": [
+        "hiromi-higuruma"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/40.webp",
+      "verificar": false
+    },
+    {
+      "id": "executioners-sword",
+      "idApi": 41,
+      "nome": "Executioner’s Sword",
+      "tipo": "Cursed Technique Weapon",
+      "descricao": "A giant black blade that manifests during Death Penalty, capable of instantly executing cursed spirits or sorcerers once found guilty by Judgeman.",
+      "donos": [
+        "hiromi-higuruma"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/41.webp",
+      "verificar": false
+    },
+    {
+      "id": "sword-of-extermination",
+      "idApi": 42,
+      "nome": "Sword of Extermination",
+      "tipo": "Shikigami Weapon",
+      "descricao": "A forearm-mounted blade imbued with positive energy, highly effective against curses and humans.",
+      "donos": [
+        "finger-bearers"
+      ],
+      "imagem": "https://raw.githubusercontent.com/Remojs/JJK-API-Images/refs/heads/master/CursedTools/42.webp",
+      "verificar": false
+    }
+  ]
+}

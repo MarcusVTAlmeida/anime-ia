@@ -1,0 +1,526 @@
+{
+  "id": "hunterxhunter",
+  "nome": "Hunter x Hunter",
+  "subtitulo": "Caçadores e Nen",
+  "descricao": "Entre no mundo de Hunter x Hunter: o Exame Hunter, o Nen, os Hatsu, a Associação Hunter, a Trupe Fantasma, as Formigas Quimera e o Continente Escuro. Torne-se um Hunter lendário e descubra o que espera no fim do mapa.",
+  "objetivoCentral": "Tornar-se um Hunter lendário e alcançar o Continente Escuro — pelo caminho que escolher: como Hunter da Associação, criminoso, membro da Trupe Fantasma, príncipe de Kakin ou aventureiro independente. O destino é o Continente Escuro; a moral do caminho fica em aberto.",
+  "objetivoEtapas": [
+    {
+      "id": "exame-e-rival",
+      "titulo": "Prova de valor e rival",
+      "descricao": "Durante o Exame Hunter ou uma missão equivalente, uma expedição rival sabotou a prova para ficar com um mapa do Continente Escuro. Reúna aliados, supere o sabotador em cena e conquiste sua licença ou feito equivalente."
+    },
+    {
+      "id": "nen-e-travessia",
+      "titulo": "Nen, aliados e preparação",
+      "descricao": "Aprenda ou aperfeiçoe um Hatsu viajando com aliados e consiga um meio concreto de atravessar (patrocínio, mapa, nave ou guia). O rival ou a Trupe Fantasma cruza seu caminho e cobra um preço."
+    },
+    {
+      "id": "cerco-a-expedicao",
+      "titulo": "O cerco à expedição",
+      "descricao": "A expedição rival tenta roubar seus recursos ou bloquear a travessia. Reúna o que preparou, enfrente ou negocie com o antagonista em uma cena decisiva e garanta a passagem para o Continente Escuro."
+    },
+    {
+      "id": "continente-escuro",
+      "titulo": "O Continente Escuro em cena",
+      "descricao": "No clímax jogável, o líder da expedição rival fica frente a frente com você na travessia: apresente uma escolha decisiva, faça o confronto final e a chegada ao Continente Escuro acontecerem em cena (resuma só a preparação), mostre o preço de firmar-se como Hunter lendário.",
+      "requisitoConclusao": {
+        "descricao": "chegar ao Continente Escuro e firmar-se como Hunter lendário em cena",
+        "grupos": [
+          [
+            "continente escuro",
+            "dark continent",
+            "continente oscuro"
+          ],
+          [
+            "chegou",
+            "chegaram",
+            "chegado",
+            "chegada",
+            "alcançou",
+            "alcançaram",
+            "alcançado",
+            "atravessou",
+            "atravessaram",
+            "cruzou",
+            "cruzaram",
+            "pisou",
+            "adentrou",
+            "entrou",
+            "aportou",
+            "reached",
+            "arrived",
+            "crossed",
+            "set foot",
+            "llegó",
+            "llego",
+            "llegaron",
+            "alcanzó",
+            "alcanzaron",
+            "cruzó",
+            "cruzaron",
+            "pisó",
+            "entró",
+            "entro",
+            "llegada"
+          ]
+        ]
+      }
+    }
+  ],
+  "emoji": "🎯",
+  "cena": "cidade",
+  "rotulos": {
+    "fruta": "Técnica",
+    "frutaLongo": "Técnica de Nen",
+    "haki": "Nen",
+    "arma": "Arma",
+    "moeda": "Jenny",
+    "unidadeRecompensa": "jenny",
+    "grupo": "grupo",
+    "hakiTipos": {
+      "observacao": "Percepção",
+      "armamento": "Ren",
+      "rei": "Aura Especial"
+    },
+    "inimigoPadrao": "Criminoso",
+    "navegante": "Caçador",
+    "semPoder": "Sem Hatsu",
+    "semEnergia": "Sem aptidão para o Nen",
+    "maestria": "Maestria"
+  },
+  "tema": {
+    "primaria": "#1F4D3A",
+    "secundaria": "#2E8B57",
+    "destaque": "#C9A227",
+    "fundo": "#F3F8F4",
+    "superficie": "#FFFFFF",
+    "texto": "#1B2620",
+    "textoSecundario": "#5C6B62",
+    "borda": "#D9E6DD",
+    "vida": "#C0392B",
+    "sucesso": "#2E8B57",
+    "aviso": "#D98E04",
+    "dourado": "#D4A017"
+  },
+  "atributos": [
+    {
+      "chave": "forca",
+      "nome": "Força",
+      "descricao": "Potência dos golpes e do corpo reforçado por aura."
+    },
+    {
+      "chave": "agilidade",
+      "nome": "Agilidade",
+      "descricao": "Velocidade, reflexos e esquiva para sobreviver a caçadas e emboscadas."
+    },
+    {
+      "chave": "resistencia",
+      "nome": "Resistência",
+      "descricao": "Vitalidade, fôlego e pontos de vida para suportar treinos e batalhas longas."
+    },
+    {
+      "chave": "percepcao",
+      "nome": "Percepção",
+      "descricao": "Ler intenções, sentir aura e notar armadilhas antes que seja tarde."
+    },
+    {
+      "chave": "carisma",
+      "nome": "Carisma",
+      "descricao": "Negociação, blefe e liderança em leilões, exames e grupos."
+    }
+  ],
+  "estilosDeLuta": [
+    {
+      "id": "punho-do-cacador",
+      "nome": "Punho do Caçador",
+      "descricao": "Combate corpo a corpo direto e explosivo, usando a aura para reforçar cada golpe.",
+      "atributoPrincipal": "forca",
+      "armaInicial": "Luvas de treino"
+    },
+    {
+      "id": "lamina-do-assassino",
+      "nome": "Lâmina do Assassino",
+      "descricao": "Golpes rápidos e precisos com arma, no estilo dos assassinos da Família Zoldyck.",
+      "atributoPrincipal": "agilidade",
+      "armaInicial": "Faca de arremesso"
+    },
+    {
+      "id": "passos-da-sombra",
+      "nome": "Passos da Sombra",
+      "descricao": "Movimento silencioso, leitura de aura e ataques surpresa com corrente e furtividade.",
+      "atributoPrincipal": "percepcao",
+      "armaInicial": "Corrente de treino"
+    },
+    {
+      "id": "voz-do-cacador",
+      "nome": "Voz do Caçador",
+      "descricao": "Negociação, blefe e presença para virar uma caçada ou um leilão antes do primeiro golpe.",
+      "atributoPrincipal": "carisma",
+      "armaInicial": "Bastão de treino"
+    },
+    {
+      "id": "muralha-de-aura",
+      "nome": "Muralha de Aura",
+      "descricao": "Defesa paciente e contra-ataques. Aguenta o cerco e devolve o impacto no momento certo.",
+      "atributoPrincipal": "resistencia",
+      "armaInicial": "Manoplas de treino"
+    }
+  ],
+  "criacao": {
+    "pontosAtributos": 10,
+    "atributoMin": 3,
+    "atributoMax": 8,
+    "vidaBase": 7,
+    "vidaPorResistencia": 1,
+    "inventarioInicial": [],
+    "inventarioPorEstilo": {
+      "punho-do-cacador": [
+        "Ração de viagem",
+        "Bandagem",
+        "Cantil de água"
+      ],
+      "lamina-do-assassino": [
+        "Cantil de água",
+        "Pedra de amolar",
+        "Ração de viagem"
+      ],
+      "passos-da-sombra": [
+        "Cantil de água",
+        "Amuleto da sorte",
+        "Chá verde"
+      ],
+      "voz-do-cacador": [
+        "Cantil de água",
+        "Caderno de anotações",
+        "Ração de viagem"
+      ],
+      "muralha-de-aura": [
+        "Kit de curativos",
+        "Ração de viagem",
+        "Cantil de água"
+      ]
+    },
+    "moedaInicial": 30000,
+    "nomeMoeda": "Jenny"
+  },
+  "combate": {
+    "defesaBase": 10,
+    "danoBase": 4,
+    "vidaInimigoPadrao": 16,
+    "defesaInimigoPadrao": 10,
+    "ataqueInimigoPadrao": 1,
+    "danoInimigoPadrao": 2,
+    "nomeInimigoPadrao": "Criminoso"
+  },
+  "limites": {
+    "vidaMaxima": 200,
+    "variacaoVidaPorTurno": 10,
+    "itensPorTurno": 3,
+    "itensMaximos": 20,
+    "tamanhoMaximoItem": 48
+  },
+  "nascimento": {
+    "origens": [
+      {
+        "id": "comum",
+        "nome": "Pessoa comum",
+        "peso": 40,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.25,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "descricao": "Nascido em uma cidade ou vilarejo comum. Você não nasceu com Nen, mas um encontro ou treino pode abrir seus nós de aura."
+      },
+      {
+        "id": "aprendiz-nen",
+        "nome": "Aprendiz de Nen",
+        "peso": 25,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.55,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "descricao": "Você já foi apresentado ao Nen por um mestre e treina Ten, Zetsu e Ren; seu Hatsu ainda está em formação."
+      },
+      {
+        "id": "zoldyck",
+        "nome": "Família Zoldyck",
+        "peso": 6,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.4,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 2,
+          "armamento": 2,
+          "rei": 0
+        },
+        "descricao": "Nascido na família de assassinos mais famosa do mundo. Treinamento brutal desde criança, resistência à dor e instinto para matar."
+      },
+      {
+        "id": "kurta",
+        "nome": "Clã Kurta",
+        "peso": 5,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.4,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 2,
+          "rei": 1
+        },
+        "descricao": "Descendente do clã Kurta, conhecido pelos olhos escarlates que brilham quando a aura se intensifica."
+      },
+      {
+        "id": "quimera",
+        "nome": "Formiga Quimera",
+        "peso": 5,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.6,
+        "podeTerFerramenta": false,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 2,
+          "rei": 0
+        },
+        "descricao": "Você nasceu como uma formiga quimera: instinto de sobrevivência, apetite por evolução e uma aura que cresce ao devorar."
+      },
+      {
+        "id": "herdeiro",
+        "nome": "Herdeiro de família tradicional",
+        "peso": 9,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.35,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "descricao": "Sua família tem dinheiro, contatos ou poder: você cresceu com recursos raros e uma reputação para sustentar."
+      },
+      {
+        "id": "sem-nen",
+        "nome": "Sem aptidão para o Nen",
+        "peso": 10,
+        "podeUsarEnergia": false,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": true,
+        "chanceFerramenta": 0.85,
+        "chanceFerramentaDeNome": 0.08,
+        "descricao": "Você não consegue abrir seus nós de aura nem usar Nen. Compensa com inteligência, preparo físico, tecnologia e ferramentas."
+      }
+    ],
+    "chanceEnergia": 0.5,
+    "chanceEnergiaReforco": 0.4,
+    "chanceDominio": 0.04,
+    "chanceFerramenta": 0.35,
+    "chanceFerramentaDeNome": 0.03,
+    "tracosRaros": [
+      {
+        "id": "olhos-escarlates",
+        "nome": "Olhos Escarlates",
+        "chance": 0.35,
+        "apenasOrigens": [
+          "kurta"
+        ],
+        "descricao": "Seus olhos ficam escarlates quando a aura se intensifica; o traço é temido e cobiçado por colecionadores de partes do corpo."
+      },
+      {
+        "id": "treinamento-assassino",
+        "nome": "Treinamento de Assassino",
+        "chance": 0.4,
+        "apenasOrigens": [
+          "zoldyck"
+        ],
+        "descricao": "Você foi criado para matar: resiste à dor, esconde a presença e avalia alvos com frieza."
+      },
+      {
+        "id": "instinto-quimera",
+        "nome": "Instinto Quimera",
+        "chance": 0.4,
+        "apenasOrigens": [
+          "quimera"
+        ],
+        "descricao": "Você sente o cheiro do medo e da aura alheia; sua força e resistência crescem quando a sobrevivência está em jogo."
+      },
+      {
+        "id": "abertura-natural",
+        "nome": "Abertura Natural de Aura",
+        "chance": 0.1,
+        "apenasOrigens": [
+          "comum",
+          "herdeiro"
+        ],
+        "descricao": "Seus nós de aura se abrem com facilidade incomum; qualquer treino rende mais que o normal."
+      },
+      {
+        "id": "genio-nen",
+        "nome": "Gênio do Nen",
+        "chance": 0.05,
+        "apenasOrigens": [
+          "aprendiz-nen",
+          "comum",
+          "herdeiro"
+        ],
+        "descricao": "Você aprende princípios e técnicas de Nen com uma velocidade assustadora, mesmo sem mestre."
+      }
+    ]
+  },
+  "objetivosCriativos": [
+    "Tornar-se um Hunter lendário",
+    "Obter a licença de Hunter",
+    "Alcançar o Continente Escuro",
+    "Dominar o Nen e criar um Hatsu próprio",
+    "Passar no Exame Hunter",
+    "Entrar para a Associação Hunter",
+    "Entrar para a Trupe Fantasma",
+    "Sobreviver à Guerra de Sucessão de Kakin",
+    "Explorar Greed Island",
+    "Enfrentar as Formigas Quimera",
+    "Derrotar a Trupe Fantasma",
+    "Descobrir o plano da Associação Hunter",
+    "Tornar-se Presidente da Associação Hunter",
+    "Vencer o leilão de Yorknew City",
+    "Encontrar as relíquias de Greed Island",
+    "Voltar do Continente Escuro vivo"
+  ],
+  "compartilhamento": {
+    "downloadUrl": "",
+    "textoConvite": "Baixe o AnimeIA e comece sua própria história."
+  },
+  "textos": {
+    "criacaoIntroducao": "Você acaba de entrar no mundo de Hunter x Hunter. A história começa agora e muda conforme suas ações e escolhas.",
+    "poderesAjuda": "Você pode nascer como pessoa comum, aprendiz de Nen, membro da Família Zoldyck, clã Kurta, formiga quimera, herdeiro de família tradicional ou sem aptidão para o Nen. Técnicas de Nen, aura e ferramentas variam conforme a origem.",
+    "boasVindas": "O Exame Hunter está aberto, o Continente Escuro espera e cada aura esconde um segredo. A sua história começa agora.",
+    "placeholderAcao": "Descreva o que seu personagem faz...",
+    "acaoLivreTitulo": "Ação livre",
+    "narrativaInicialTitulo": "Prólogo",
+    "missaoVazia": "Nenhuma missão anotada no seu diário.",
+    "escolhasTitulo": "O que você faz?",
+    "historicoTitulo": "Diário de missões",
+    "dica": "Suas escolhas mudam o mundo dos caçadores. Você pode ser herói, anti-herói ou criminoso — não existe caminho errado, apenas consequências."
+  },
+  "cenaInicial": {
+    "localId": "ilha-da-baleia",
+    "narrativa": "O mar bate nas rochas da Ilha da Baleia enquanto o vento balança as folhas da árvore gigante no alto do morro. No porto, pescadores comentam que o Exame Hunter deste ano abriu inscrições, e um barco está prestes a partir. Perto do cais, Gon Freecss observa o horizonte com uma vara de pesca no ombro enquanto Killua Zoldyck ajusta o skate; os dois discutem se vale a pena pegar o atalho pela floresta. Você tem uma mochila leve, nenhuma licença de Hunter e uma carta de recomendação que ainda não sabe se vale alguma coisa. Ainda.",
+    "escolhas": [
+      "Perguntar a Gon e Killua sobre o Exame Hunter.",
+      "Ajudar os pescadores a preparar o barco para a viagem.",
+      "Seguir sozinho pela trilha da floresta em direção ao cais."
+    ]
+  },
+  "missoesIniciais": [
+    {
+      "id": "licenca-hunter",
+      "titulo": "A primeira etapa do Exame Hunter",
+      "descricao": "Seguir o barco até o local do Exame e sobreviver aos primeiros desafios para conquistar a licença.",
+      "recompensa": "10000 Jenny",
+      "status": "pendente"
+    },
+    {
+      "id": "licao-de-nen",
+      "titulo": "A primeira lição de Nen",
+      "descricao": "Encontrar um mestre disposto a ensinar Ten, Zetsu e Ren sem cobrar uma fortuna.",
+      "recompensa": "5000 Jenny",
+      "status": "pendente"
+    },
+    {
+      "id": "leilao-de-yorknew",
+      "titulo": "O leilão de Yorknew",
+      "descricao": "Investigar o leilão subterrâneo e descobrir quem está comprando relíquias e informações sobre Nen.",
+      "recompensa": "8000 Jenny",
+      "status": "pendente"
+    }
+  ],
+  "arcoInicial": {
+    "antagonista": "Uma expedição rival sem escrúpulos, liderada por um Hunter ambicioso, que quer lucrar com o Continente Escuro e eliminar quem ameaçar seus planos.",
+    "ganchos": [
+      {
+        "id": "mapa-do-hunter",
+        "titulo": "O mapa do Hunter moribundo",
+        "vinculos": [
+          "candidato-exame",
+          "associacao",
+          "equipe-original"
+        ],
+        "aberturas": [
+          "Em {local}, um Hunter ferido tropeça na sua frente durante o Exame e deixa cair um fragmento de mapa com uma rota de travessia. \"Uma expedição rival está atrás disso\", ele consegue dizer. Na esquina, homens armados com emblemas da expedição já perguntam por um ferido com um mapa. O fragmento aponta para uma rota que, segundo ele, leva ao Continente Escuro."
+        ],
+        "problemas": [
+          "A expedição rival quer o mapa e o Hunter ferido; a licença de vocês dois pode ser conquistada — ou perdida — nesta mesma noite."
+        ],
+        "objetivos": [
+          "Proteger o Hunter e o mapa, superar os sabotadores e conquistar a licença ou um feito equivalente que abra caminho para a travessia."
+        ],
+        "escolhas": [
+          "Esconder o Hunter e enfrentar os caçadores da expedição quando chegarem.",
+          "Propor ao Hunter uma parceria: você o protege e ele ensina a rota e o básico do Nen.",
+          "Entregar um pedaço falso do mapa e seguir os homens até o líder da expedição.",
+          "Atravessar a área de prova pela rota do mapa antes que os sabotadores fechem o caminho."
+        ]
+      },
+      {
+        "id": "leilao-da-reliquia",
+        "titulo": "O leilão da relíquia",
+        "vinculos": [
+          "associacao",
+          "equipe-original",
+          "independente"
+        ],
+        "aberturas": [
+          "Em {local}, um leilão clandestino vende um diário de navegação que descreve uma rota segura até o Continente Escuro. A expedição rival está disputando o mesmo lote e já comprou metade da segurança do prédio. Quando o leiloeiro abre o pregão, o líder rival olha para você e sorri."
+        ],
+        "problemas": [
+          "A expedição rival quer o diário para monopolizar a travessia e está disposta a tudo para sair do leilão com ele."
+        ],
+        "objetivos": [
+          "Conseguir o diário ou uma cópia, aliar-se a quem também quer atravessar e escapar do cerco da expedição."
+        ],
+        "escolhas": [
+          "Disfarçar-se de comprador e roubar o diário no meio do leilão.",
+          "Negociar com um mafioso local para leiloar contra a expedição rival.",
+          "Invadir o cofre nos fundos enquanto o pregão distrai os seguranças.",
+          "Seguir o líder rival depois do leilão e emboscá-lo na saída."
+        ]
+      },
+      {
+        "id": "trupe-no-caminho",
+        "titulo": "A Trupe Fantasma no caminho",
+        "vinculos": [
+          "independente",
+          "associacao",
+          "trupe-fantasma"
+        ],
+        "aberturas": [
+          "A caminho de {local}, sua equipe cruza com a Trupe Fantasma num armazém abandonado. Eles também foram contratados para roubar um mapa de travessia de uma expedição rival. A expedição está chegando, e a Trupe não costuma deixar testemunhas. O líder deles lança uma moeda no ar: \"Cara, vocês ajudam; coroa, vocês somem.\""
+        ],
+        "problemas": [
+          "A expedição rival vai chegar ao armazém; a Trupe Fantasma e sua equipe querem o mesmo mapa e não há tempo para lutar contra todos."
+        ],
+        "objetivos": [
+          "Conseguir o mapa da travessia, seja com a Trupe, contra a expedição ou enganando os dois, e manter sua equipe viva."
+        ],
+        "escolhas": [
+          "Aceitar a aliança temporária com a Trupe Fantasma contra a expedição.",
+          "Desafiar o líder da Trupe numa disputa de Nen ou habilidade pelo mapa.",
+          "Esperar os dois lados se enfrentarem e roubar o mapa no meio do caos.",
+          "Avisar a expedição sobre a Trupe e usar a confusão para garantir o mapa e seus aliados."
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "versaoBase": "1.0.0",
+  "tipos": [
+    {
+      "id": "observacao",
+      "nome": "Sensor",
+      "descricao": "Perceber assinaturas de chakra, intenções e armadilhas ao redor."
+    },
+    {
+      "id": "armamento",
+      "nome": "Controle",
+      "descricao": "Moldar o chakra para reforçar o corpo, usar ninjutsu e controlar técnicas."
+    },
+    {
+      "id": "rei",
+      "nome": "Reserva",
+      "descricao": "Reserva excepcional de chakra, capaz de sustentar técnicas enormes e modos especiais."
+    }
+  ],
+  "niveis": [
+    {
+      "nivel": 0,
+      "id": "nenhum",
+      "nome": "Nenhum"
+    },
+    {
+      "nivel": 1,
+      "id": "desperto",
+      "nome": "Desperto"
+    },
+    {
+      "nivel": 2,
+      "id": "iniciante",
+      "nome": "Iniciante"
+    },
+    {
+      "nivel": 3,
+      "id": "intermediario",
+      "nome": "Intermediário"
+    },
+    {
+      "nivel": 4,
+      "id": "avancado",
+      "nome": "Avançado"
+    },
+    {
+      "nivel": 5,
+      "id": "mestre",
+      "nome": "Mestre"
+    }
+  ]
+}

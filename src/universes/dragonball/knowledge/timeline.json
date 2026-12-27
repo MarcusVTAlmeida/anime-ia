@@ -1,0 +1,381 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Dragon Ball API",
+  "pontos": [
+    {
+      "id": "inicio",
+      "nome": "Caçada às Esferas do Dragão",
+      "ordem": 1,
+      "contexto": "Você começa na Terra, na era em que Goku ainda explora o mundo em busca das Esferas do Dragão. O Exército Red Ribbon, o Mestre Kame, os torneios de artes marciais e as primeiras grandes ameaças movem o mundo — e as sete Esferas do Dragão podem realizar qualquer desejo.",
+      "localInicial": "terra",
+      "personagens": {
+        "master-roshi": {
+          "local": "ilha-kame-house"
+        },
+        "piccolo": {
+          "local": "terra"
+        },
+        "babidi": {
+          "local": null
+        },
+        "majin-buu": {
+          "local": null
+        },
+        "celula": {
+          "local": null
+        },
+        "android-16": {
+          "local": null
+        },
+        "android-19": {
+          "local": null
+        },
+        "android-20-dr-gero": {
+          "local": null
+        },
+        "android-13": {
+          "local": null
+        },
+        "android-14": {
+          "local": null
+        },
+        "android-15": {
+          "local": null
+        },
+        "android-17": {
+          "local": null
+        },
+        "android-18": {
+          "local": null
+        },
+        "trunks": {
+          "local": null
+        },
+        "gotenks": {
+          "local": null
+        },
+        "gogeta": {
+          "local": null
+        },
+        "vegetto": {
+          "local": null
+        },
+        "janemba": {
+          "local": null
+        }
+      },
+      "frutas": {
+        "ultra-instinto": "goku",
+        "ultra-ego": "vegeta",
+        "super-saiyajin-lendario": "broly",
+        "forma-dourada": "freezer",
+        "piccolo-laranja": "piccolo",
+        "gohan-beast": "gohan",
+        "super-janemba": "janemba",
+        "super-buu": "majin-buu",
+        "buu-puro": "majin-buu",
+        "super-saiajin-deus": "goku",
+        "super-saiajin-rose": "goku-black"
+      }
+    },
+    {
+      "id": "saga-saiyajin",
+      "nome": "Saga dos Saiyajins",
+      "ordem": 2,
+      "contexto": "Os Saiyajins chegam à Terra: Raditz, Vegeta e os guerreiros do Exército de Freeza descobrem o poder de Goku e dos defensores do planeta. A batalha pela Terra decide se o mundo continuará de pé.",
+      "localInicial": "terra",
+      "personagens": {
+        "master-roshi": {
+          "local": "ilha-kame-house"
+        },
+        "piccolo": {
+          "local": "terra"
+        },
+        "vegeta": {
+          "local": "terra"
+        },
+        "raditz": {
+          "local": "terra"
+        },
+        "babidi": {
+          "local": null
+        },
+        "majin-buu": {
+          "local": null
+        },
+        "celula": {
+          "local": null
+        },
+        "android-16": {
+          "local": null
+        },
+        "android-19": {
+          "local": null
+        },
+        "android-20-dr-gero": {
+          "local": null
+        },
+        "android-13": {
+          "local": null
+        },
+        "android-14": {
+          "local": null
+        },
+        "android-15": {
+          "local": null
+        },
+        "android-17": {
+          "local": null
+        },
+        "android-18": {
+          "local": null
+        },
+        "trunks": {
+          "local": null
+        },
+        "gotenks": {
+          "local": null
+        },
+        "gogeta": {
+          "local": null
+        },
+        "vegetto": {
+          "local": null
+        },
+        "janemba": {
+          "local": null
+        }
+      },
+      "frutas": {
+        "ultra-instinto": "goku",
+        "ultra-ego": "vegeta",
+        "super-saiyajin-lendario": "broly",
+        "forma-dourada": "freezer",
+        "piccolo-laranja": "piccolo",
+        "gohan-beast": "gohan",
+        "super-janemba": "janemba",
+        "super-buu": "majin-buu",
+        "buu-puro": "majin-buu",
+        "super-saiajin-deus": "goku",
+        "super-saiajin-rose": "goku-black"
+      }
+    },
+    {
+      "id": "saga-freeza",
+      "nome": "Batalha em Namek",
+      "ordem": 3,
+      "contexto": "A batalha se transfere para Namek. Freeza e seu exército caçam as Esferas do Dragão do planeta enquanto Goku, Vegeta, Gohan, Krillin e Piccolo tentam impedir que o tirano alcance a imortalidade.",
+      "localInicial": "namek",
+      "personagens": {
+        "goku": {
+          "local": "namek"
+        },
+        "bulma": {
+          "local": "namek"
+        },
+        "krillin": {
+          "local": "namek"
+        },
+        "master-roshi": {
+          "local": "ilha-kame-house"
+        },
+        "gohan": {
+          "local": "namek"
+        },
+        "vegeta": {
+          "local": "namek"
+        },
+        "raditz": {
+          "vivo": false,
+          "local": null
+        },
+        "freezer": {
+          "local": "namek"
+        },
+        "zarbon": {
+          "local": "namek"
+        },
+        "dodoria": {
+          "local": "namek"
+        },
+        "babidi": {
+          "local": null
+        },
+        "majin-buu": {
+          "local": null
+        },
+        "celula": {
+          "local": null
+        },
+        "android-16": {
+          "local": null
+        },
+        "android-19": {
+          "local": null
+        },
+        "android-20-dr-gero": {
+          "local": null
+        },
+        "android-13": {
+          "local": null
+        },
+        "android-14": {
+          "local": null
+        },
+        "android-15": {
+          "local": null
+        },
+        "android-17": {
+          "local": null
+        },
+        "android-18": {
+          "local": null
+        },
+        "trunks": {
+          "local": null
+        },
+        "gotenks": {
+          "local": null
+        },
+        "gogeta": {
+          "local": null
+        },
+        "vegetto": {
+          "local": null
+        },
+        "janemba": {
+          "local": null
+        }
+      },
+      "frutas": {
+        "ultra-instinto": "goku",
+        "ultra-ego": "vegeta",
+        "super-saiyajin-lendario": "broly",
+        "forma-dourada": "freezer",
+        "piccolo-laranja": "piccolo",
+        "gohan-beast": "gohan",
+        "super-janemba": "janemba",
+        "super-buu": "majin-buu",
+        "buu-puro": "majin-buu",
+        "super-saiajin-deus": "goku",
+        "super-saiajin-rose": "goku-black"
+      }
+    },
+    {
+      "id": "torneio-do-poder",
+      "nome": "Torneio do Poder",
+      "ordem": 4,
+      "contexto": "O Torneio do Poder reúne lutadores de vários universos diante do Rei de Tudo e do Grande Sacerdote. O universo perdedor será apagado — e cada guerreiro escolhe por que luta: salvar o seu universo ou seus próprios interesses.",
+      "localInicial": "universo-11",
+      "personagens": {
+        "goku": {
+          "local": "universo-11"
+        },
+        "vegeta": {
+          "local": "universo-11"
+        },
+        "gohan": {
+          "local": "universo-11"
+        },
+        "piccolo": {
+          "local": "universo-11"
+        },
+        "android-17": {
+          "local": "universo-11"
+        },
+        "android-18": {
+          "local": "universo-11"
+        },
+        "krillin": {
+          "local": "universo-11"
+        },
+        "tenshinhan": {
+          "local": "universo-11"
+        },
+        "master-roshi": {
+          "local": "universo-11"
+        },
+        "freezer": {
+          "local": "universo-11"
+        },
+        "bills": {
+          "local": "templo-movel-do-rei-de-tudo"
+        },
+        "whis": {
+          "local": "templo-movel-do-rei-de-tudo"
+        },
+        "dende": {
+          "local": "terra"
+        },
+        "babidi": {
+          "vivo": false,
+          "local": null
+        },
+        "celula": {
+          "vivo": false,
+          "local": null
+        },
+        "raditz": {
+          "vivo": false,
+          "local": null
+        },
+        "zarbon": {
+          "vivo": false,
+          "local": null
+        },
+        "dodoria": {
+          "vivo": false,
+          "local": null
+        },
+        "ginyu": {
+          "vivo": false,
+          "local": null
+        },
+        "janemba": {
+          "vivo": false,
+          "local": null
+        },
+        "android-16": {
+          "vivo": false,
+          "local": null
+        },
+        "android-19": {
+          "vivo": false,
+          "local": null
+        },
+        "android-20-dr-gero": {
+          "vivo": false,
+          "local": null
+        },
+        "android-13": {
+          "vivo": false,
+          "local": null
+        },
+        "android-14": {
+          "vivo": false,
+          "local": null
+        },
+        "android-15": {
+          "vivo": false,
+          "local": null
+        },
+        "broly": {
+          "local": null
+        }
+      },
+      "frutas": {
+        "ultra-instinto": "goku",
+        "ultra-ego": "vegeta",
+        "super-saiyajin-lendario": "broly",
+        "forma-dourada": "freezer",
+        "piccolo-laranja": "piccolo",
+        "gohan-beast": "gohan",
+        "super-janemba": "janemba",
+        "super-buu": "majin-buu",
+        "buu-puro": "majin-buu",
+        "super-saiajin-deus": "goku",
+        "super-saiajin-rose": "goku-black"
+      }
+    }
+  ]
+}

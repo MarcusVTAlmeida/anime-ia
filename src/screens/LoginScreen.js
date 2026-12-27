@@ -5,13 +5,17 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import Text from '../ui/Texto';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MENSAGENS_LOGIN } from '../mocks';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import {
+  ativarAcessoRapido,
+  desativarAcessoRapido,
+} from '../services/acessoRapido';
 import {
   authDisponivel,
   criarConta,
@@ -19,7 +23,10 @@ import {
   inicializarAuth,
   sair,
 } from '../services/authService';
-import { Botao, Etiqueta } from '../ui/components';
+import { registrarEvento } from '../services/telemetria';
+import { useIdioma } from '../i18n';
+import { Botao, BotaoConfig, Emblema, Etiqueta } from '../ui/components';
+import CenaMar from '../ui/CenaMar';
 import { ESPACO, FONTE, RAIO, comAlfa, obterTema } from '../ui/tema';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
 
@@ -27,6 +34,7 @@ export default function LoginScreen({ navigation, route }) {
   const universoId = route.params?.universoId || UNIVERSO_PADRAO;
   const universo = getUniverso(universoId);
   const tema = obterTema(universo);
+  const { t } = useIdioma();
   const firebaseAtivo = authDisponivel();
 
   const [email, setEmail] = useState('');
@@ -47,8 +55,24 @@ export default function LoginScreen({ navigation, route }) {
     }, []),
   );
 
-  function entrarLocal() {
-    navigation.navigate('Home', { universoId });
+  function irParaInicio() {
+    const cena = { screen: 'Home', params: { universoId } };
+    if (typeof navigation.reset === 'function') {
+      navigation.reset({
+        index: 0,
+        routes: [
+          { name: 'Principal', params: { screen: 'Inicio', params: cena } },
+        ],
+      });
+      return;
+    }
+    navigation.navigate('Principal', { screen: 'Inicio', params: cena });
+  }
+
+  async function entrarLocal() {
+    await ativarAcessoRapido();
+    registrarEvento('guest_started');
+    irParaInicio();
   }
 
   async function autenticar(criar = false) {
@@ -59,7 +83,7 @@ export default function LoginScreen({ navigation, route }) {
     setErro(null);
 
     if (!String(email).trim() || !String(senha)) {
-      setErro('Informe e-mail e senha.');
+      setErro(t('login.need'));
       return;
     }
 
@@ -75,8 +99,12 @@ export default function LoginScreen({ navigation, route }) {
         return;
       }
 
+      await ativarAcessoRapido();
+      registrarEvento('login', {
+        tipo: criar ? 'cadastro' : 'entrada',
+      });
       setSenha('');
-      navigation.navigate('Home', { universoId });
+      irParaInicio();
     } finally {
       setAutenticando(false);
     }
@@ -84,6 +112,7 @@ export default function LoginScreen({ navigation, route }) {
 
   async function sairConta() {
     await sair();
+    await desativarAcessoRapido();
     setUsuario(null);
     setSenha('');
     setErro(null);
@@ -94,17 +123,33 @@ export default function LoginScreen({ navigation, route }) {
       style={[estilos.tela, { backgroundColor: tema.primaria }]}
       edges={['top', 'bottom', 'left', 'right']}
     >
-      <View
-        style={[
-          estilos.circuloGrande,
-          { backgroundColor: comAlfa(tema.secundaria, 0.45) },
-        ]}
-      />
-      <View
-        style={[
-          estilos.circuloPequeno,
-          { backgroundColor: comAlfa(tema.destaque, 0.35) },
-        ]}
+      <CenaMar tema={tema} altura={560} estilo={estilos.cenaFundo} />
+
+      {navigation?.canGoBack?.() ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('nav.back')}
+          hitSlop={8}
+          onPress={() => navigation.goBack()}
+          style={({ pressed }) => [
+            estilos.voltarFlutuante,
+            { opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
+          <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
+        </Pressable>
+      ) : null}
+
+      <BotaoConfig
+        tema={tema}
+        label={t('config.title')}
+        onPress={() =>
+          navigation.navigate('Principal', {
+            screen: 'Config',
+            params: { universoId },
+          })
+        }
+        style={estilos.botaoConfigFlutuante}
       />
 
       <ScrollView
@@ -112,17 +157,21 @@ export default function LoginScreen({ navigation, route }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={estilos.marca}>
-          <Text style={estilos.emoji}>🏴‍☠️</Text>
+          <Emblema
+            tema={tema}
+            icone="compass"
+            corIcone="#FFFFFF"
+            tamanho={70}
+            style={estilos.emblemaMarca}
+          />
           <Etiqueta
-            texto="RPG NARRATIVO"
+            texto={t('login.badge')}
             cor="#FFFFFF"
-            fundo={comAlfa('#FFFFFF', 0.18)}
+            fundo={comAlfa('#FFFFFF', 0.16)}
             style={estilos.etiquetaMarca}
           />
           <Text style={estilos.titulo}>ANIME IA</Text>
-          <Text style={estilos.subtitulo}>
-            O mar escreve a história. Você decide o rumo.
-          </Text>
+          <Text style={estilos.subtitulo}>{t('login.tagline')}</Text>
         </View>
 
         <View
@@ -130,12 +179,13 @@ export default function LoginScreen({ navigation, route }) {
             estilos.cartao,
             {
               backgroundColor: tema.superficie,
-              borderColor: comAlfa('#FFFFFF', 0.5),
+              borderColor: comAlfa(tema.dourado, 0.35),
             },
           ]}
         >
+          <View style={[estilos.linhaOuro, { backgroundColor: tema.dourado }]} />
           <Text style={[estilos.rotulo, { color: tema.textoSecundario }]}>
-            {firebaseAtivo ? 'SUA CONTA' : 'MODO LOCAL'}
+            {firebaseAtivo ? t('login.account') : t('login.localMode')}
           </Text>
 
           {firebaseAtivo ? (
@@ -145,18 +195,18 @@ export default function LoginScreen({ navigation, route }) {
                   <View
                     style={[
                       estilos.avatar,
-                      { backgroundColor: comAlfa(tema.primaria, 0.12) },
+                      { backgroundColor: comAlfa(tema.acento || tema.primaria, 0.12) },
                     ]}
                   >
                     <Text
-                      style={[estilos.avatarTexto, { color: tema.primaria }]}
+                      style={[estilos.avatarTexto, { color: tema.acento || tema.primaria }]}
                     >
                       {(usuario.email || 'U').slice(0, 1).toUpperCase()}
                     </Text>
                   </View>
                   <View style={estilos.dadosUsuario}>
                     <Text style={[estilos.nomeUsuario, { color: tema.texto }]}>
-                      {usuario.email || 'Conta conectada'}
+                      {usuario.email || t('login.connected')}
                     </Text>
                     <Text
                       style={[
@@ -164,7 +214,7 @@ export default function LoginScreen({ navigation, route }) {
                         { color: tema.textoSecundario },
                       ]}
                     >
-                      Sessão sincronizada com o Firebase.
+                      {t('login.synced')}
                     </Text>
                   </View>
                 </View>
@@ -174,14 +224,14 @@ export default function LoginScreen({ navigation, route }) {
                 />
 
                 <Botao
-                  titulo="Continuar"
+                  titulo={t('login.continue')}
                   onPress={entrarLocal}
                   tema={tema}
                   style={estilos.botaoEntrar}
                 />
                 <Pressable onPress={sairConta} accessibilityRole="button">
                   <Text style={[estilos.link, { color: tema.textoSecundario }]}>
-                    Sair desta conta
+                    {t('login.logout')}
                   </Text>
                 </Pressable>
               </>
@@ -197,7 +247,7 @@ export default function LoginScreen({ navigation, route }) {
                     setEmail(valor);
                     setErro(null);
                   }}
-                  placeholder="E-mail"
+                  placeholder={t('login.email')}
                   placeholderTextColor={tema.textoSecundario}
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -207,7 +257,7 @@ export default function LoginScreen({ navigation, route }) {
                     {
                       color: tema.texto,
                       borderColor: tema.borda,
-                      backgroundColor: comAlfa(tema.primaria, 0.03),
+                      backgroundColor: comAlfa(tema.acento || tema.primaria, 0.03),
                     },
                   ]}
                 />
@@ -218,7 +268,7 @@ export default function LoginScreen({ navigation, route }) {
                     setSenha(valor);
                     setErro(null);
                   }}
-                  placeholder="Senha"
+                  placeholder={t('login.password')}
                   placeholderTextColor={tema.textoSecundario}
                   secureTextEntry
                   editable={!autenticando}
@@ -227,7 +277,7 @@ export default function LoginScreen({ navigation, route }) {
                     {
                       color: tema.texto,
                       borderColor: tema.borda,
-                      backgroundColor: comAlfa(tema.primaria, 0.03),
+                      backgroundColor: comAlfa(tema.acento || tema.primaria, 0.03),
                     },
                   ]}
                 />
@@ -250,14 +300,16 @@ export default function LoginScreen({ navigation, route }) {
 
                 <View style={estilos.acoesAuth}>
                   <Botao
-                    titulo={autenticando ? 'Entrando...' : 'Entrar'}
+                    titulo={
+                      autenticando ? t('login.entering') : t('login.enter')
+                    }
                     onPress={() => autenticar(false)}
                     tema={tema}
                     desabilitado={autenticando}
                     style={estilos.botaoAuth}
                   />
                   <Botao
-                    titulo="Criar conta"
+                    titulo={t('login.create')}
                     onPress={() => autenticar(true)}
                     tema={tema}
                     tipo="secundario"
@@ -268,21 +320,39 @@ export default function LoginScreen({ navigation, route }) {
 
                 {autenticando ? (
                   <ActivityIndicator
-                    color={tema.primaria}
+                    color={tema.acento || tema.primaria}
                     style={estilos.indicador}
                   />
                 ) : null}
+
+                <View
+                  style={[estilos.divisor, { backgroundColor: tema.borda }]}
+                />
+
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={entrarLocal}
+                  style={estilos.linkSemConta}
+                >
+                  <Text style={[estilos.linkSemContaTexto, { color: tema.acento || tema.primaria }]}>
+                    {t('login.guest')}
+                  </Text>
+                  <Text
+                    style={[estilos.textoApoio, { color: tema.textoSecundario }]}
+                  >
+                    {t('login.guestHint')}
+                  </Text>
+                </Pressable>
               </>
             )
           ) : (
             <>
               <Text style={[estilos.descricao, { color: tema.texto }]}>
-                Firebase ainda não está configurado neste build. O jogo continua
-                salvando suas aventuras apenas neste dispositivo.
+                {t('login.firebaseOff')}
               </Text>
 
               <Botao
-                titulo="Continuar no modo local"
+                titulo={t('login.localContinue')}
                 onPress={entrarLocal}
                 tema={tema}
                 style={estilos.botaoEntrar}
@@ -291,14 +361,14 @@ export default function LoginScreen({ navigation, route }) {
               <Text
                 style={[estilos.link, { color: tema.textoSecundario }]}
               >
-                Nenhuma senha é armazenada pelo app.
+                {t('login.noPassword')}
               </Text>
             </>
           )}
         </View>
 
         <Text style={[estilos.rodape, { color: comAlfa('#FFFFFF', 0.7) }]}>
-          {MENSAGENS_LOGIN[1]}
+          {t('login.footer')}
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -309,21 +379,29 @@ const estilos = StyleSheet.create({
   tela: {
     flex: 1,
   },
-  circuloGrande: {
+  botaoConfigFlutuante: {
     position: 'absolute',
-    width: 340,
-    height: 340,
-    borderRadius: 170,
-    top: -130,
-    right: -110,
+    top: 16,
+    right: 16,
+    zIndex: 5,
   },
-  circuloPequeno: {
+  voltarFlutuante: {
     position: 'absolute',
-    width: 190,
-    height: 190,
-    borderRadius: 95,
-    bottom: -50,
-    left: -70,
+    top: 16,
+    left: 16,
+    zIndex: 5,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.25)',
+  },
+  cenaFundo: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   conteudo: {
     flexGrow: 1,
@@ -336,8 +414,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     marginBottom: ESPACO.xxl,
   },
-  emoji: {
-    fontSize: 46,
+  emblemaMarca: {
     marginBottom: ESPACO.md,
   },
   etiquetaMarca: {
@@ -345,23 +422,34 @@ const estilos = StyleSheet.create({
   },
   titulo: {
     color: '#FFFFFF',
-    fontSize: FONTE.heroi,
+    fontSize: 43,
     fontWeight: '900',
-    letterSpacing: 2.5,
+    letterSpacing: 3,
     marginTop: ESPACO.md,
   },
   subtitulo: {
-    color: 'rgba(255,255,255,0.85)',
-    fontSize: FONTE.corpo,
+    color: 'rgba(255,255,255,0.86)',
+    fontSize: FONTE.media,
     marginTop: ESPACO.sm,
     textAlign: 'center',
-    maxWidth: 300,
-    lineHeight: 21,
+    maxWidth: 280,
+    lineHeight: 23,
   },
   cartao: {
-    borderRadius: RAIO.lg,
+    borderRadius: 28,
     borderWidth: 1,
     padding: ESPACO.xl,
+    shadowColor: '#02141F',
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.28,
+    shadowRadius: 28,
+    elevation: 12,
+  },
+  linhaOuro: {
+    width: 44,
+    height: 4,
+    borderRadius: 2,
+    marginBottom: ESPACO.md,
   },
   rotulo: {
     fontSize: FONTE.pequena,
@@ -444,6 +532,15 @@ const estilos = StyleSheet.create({
     fontSize: FONTE.pequena,
     textAlign: 'center',
     marginTop: ESPACO.md,
+  },
+  linkSemConta: {
+    alignItems: 'center',
+    paddingVertical: ESPACO.xs,
+  },
+  linkSemContaTexto: {
+    fontSize: FONTE.corpo,
+    fontWeight: '800',
+    textAlign: 'center',
   },
   rodape: {
     fontSize: FONTE.pequena,

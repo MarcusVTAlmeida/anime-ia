@@ -1,13 +1,16 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
+import Text from '../ui/Texto';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useGame } from '../navigation/GameContext';
+import { useIdioma } from '../i18n';
 import { Botao, Cartao, Etiqueta, Rotulo } from '../ui/components';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 
@@ -17,12 +20,36 @@ export default function MissoesScreen({ navigation }) {
     tema,
     carregando,
     erroCarga,
+    personagem,
     campanha,
     erroTurno,
     limparErro,
     alternarMissao,
     salvandoMissoes,
   } = useGame();
+  const { traduzir: tr } = useIdioma();
+
+  async function aoAlternarMissao(missaoId) {
+    const resultado = await alternarMissao(missaoId);
+    if (resultado?.ok && resultado.recompensa) {
+      const partes = [`${resultado.recompensa.xp} XP`];
+      if (resultado.recompensa.moeda) {
+        partes.push(
+          `${resultado.recompensa.moeda} ${
+            personagem?.nomeMoeda || universo?.config?.criacao?.nomeMoeda || ''
+          }`.trim(),
+        );
+      }
+      Alert.alert(
+        tr('Missão concluída!'),
+        tr(
+          `Recompensa: ${partes.join(' e ')}.${
+            resultado.subiuNivel ? ' Você subiu de nível!' : ''
+          }`,
+        ),
+      );
+    }
+  }
 
   if (carregando) {
     return (
@@ -31,7 +58,7 @@ export default function MissoesScreen({ navigation }) {
         edges={['left', 'right']}
       >
         <View style={estilos.centro}>
-          <ActivityIndicator size="large" color={tema.primaria} />
+          <ActivityIndicator size="large" color={tema.acento || tema.primaria} />
           <Text style={[estilos.statusTexto, { color: tema.textoSecundario }]}>
             Abrindo o diário de missões...
           </Text>
@@ -84,8 +111,8 @@ export default function MissoesScreen({ navigation }) {
         <Rotulo tema={tema}>DIÁRIO DE BORDO</Rotulo>
         <Text style={[estilos.titulo, { color: tema.texto }]}>Missões</Text>
         <Text style={[estilos.subtitulo, { color: tema.textoSecundario }]}>
-          O que ficou pendente no porto, o que o mar cobrou e o que ainda espera
-          uma resposta.
+          O que ficou pendente, o que o caminho cobrou e o que ainda espera uma
+          resposta.
         </Text>
 
         <Cartao tema={tema} style={estilos.resumo}>
@@ -100,12 +127,11 @@ export default function MissoesScreen({ navigation }) {
                     { color: tema.textoSecundario },
                   ]}
                 >
-                  {' '}
-                  de {missoes.length}
+                  {` ${tr('de')} ${missoes.length}`}
                 </Text>
               </Text>
             </View>
-            <Text style={[estilos.percentual, { color: tema.primaria }]}>
+            <Text style={[estilos.percentual, { color: tema.acento || tema.primaria }]}>
               {percentual}%
             </Text>
           </View>
@@ -152,7 +178,7 @@ export default function MissoesScreen({ navigation }) {
         <View style={estilos.lista}>
           {missoes.length === 0 ? (
             <Cartao tema={tema} style={estilos.vazio}>
-              <Text style={estilos.vazioEmoji}>🗒️</Text>
+              <Ionicons name="clipboard-outline" size={34} color={tema.acento || tema.primaria} style={estilos.vazioEmoji} />
               <Text style={[estilos.vazioTitulo, { color: tema.texto }]}>
                 Nenhuma missão
               </Text>
@@ -199,9 +225,9 @@ export default function MissoesScreen({ navigation }) {
                   </Text>
                   {missao.recompensa ? (
                     <Text
-                      style={[estilos.recompensa, { color: tema.primaria }]}
+                      style={[estilos.recompensa, { color: tema.acento || tema.primaria }]}
                     >
-                      Recompensa: {missao.recompensa}
+                      {`Recompensa: ${missao.recompensa}`}
                     </Text>
                   ) : null}
                   <View style={estilos.acoesMissao}>
@@ -211,7 +237,7 @@ export default function MissoesScreen({ navigation }) {
                       }
                       tema={tema}
                       tipo={concluida ? 'fantasma' : 'secundario'}
-                      onPress={() => alternarMissao(missao.id)}
+                      onPress={() => aoAlternarMissao(missao.id)}
                       desabilitado={salvandoMissoes}
                       style={estilos.botaoMissao}
                       textoStyle={estilos.textoBotaoMissao}

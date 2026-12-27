@@ -1,0 +1,39 @@
+{
+  "locais": [
+    {
+      "id": "mercado-de-capsulas",
+      "nome": "Mercado de Cápsulas",
+      "tipo": "Cidade",
+      "descricao": "Uma rua movimentada com barracas de cápsulas, peças usadas e comida de rua. Quem precisa de suprimentos ou de informação passa por aqui.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "oficina-capsula-corp",
+      "nome": "Oficina da Cápsula Corp",
+      "tipo": "Oficina",
+      "descricao": "Um galpão cheio de carros-cápsula desmontados, radares abertos e ferramentas penduradas na parede.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "dojo-da-estrada-sul",
+      "nome": "Dojô da Estrada do Sul",
+      "tipo": "Dojô",
+      "descricao": "Um salão de madeira à beira da estrada, com tatame gasto, sacos de areia e um quadro de avisos coberto de desafios.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "acampamento-do-deserto",
+      "nome": "Acampamento do Deserto",
+      "tipo": "Acampamento",
+      "descricao": "Tendas cor de areia em volta de um poço, com uma fogueira sempre acesa e viajantes que falam baixo quando a noite chega.",
+      "perigo": "Médio"
+    },
+    {
+      "id": "posto-da-patrulha",
+      "nome": "Posto da Patrulha Galáctica",
+      "tipo": "Posto",
+      "descricao": "Uma estação pequena com uma pista de pouso, radares girando e um balcão onde cada visitante precisa se registrar.",
+      "perigo": "Médio"
+    }
+  ]
+}

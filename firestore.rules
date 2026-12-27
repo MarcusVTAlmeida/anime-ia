@@ -12,13 +12,67 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Inícios compartilhados: leitura pública, escrita/remoção pelo autor.
+    // Inícios compartilhados: leitura pública. O autor edita/remove; qualquer
+    // conta autenticada pode incrementar denuncias em 1 e, ao chegar a 5, o
+    // documento pode ser removido (o app faz isso na mesma denúncia).
     match /sharedStarts/{storyId} {
       allow read: if true;
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
         && request.resource.data.ownerId == request.auth.uid;
-      allow delete: if request.auth != null
-        && resource.data.ownerId == request.auth.uid;
+      allow update: if request.auth != null && (
+        (
+          resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == request.auth.uid
+        )
+        || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['denuncias'])
+          && request.resource.data.get('denuncias', 0)
+            == resource.data.get('denuncias', 0) + 1
+          && request.resource.data.get('denuncias', 0) <= 5
+        )
+      );
+      allow delete: if request.auth != null && (
+        resource.data.ownerId == request.auth.uid
+        || resource.data.get('denuncias', 0) >= 5
+      );
+    }
+
+    // Ranking do desafio semanal: leitura pública, cada conta grava só o
+    // próprio documento com a própria pontuação.
+    match /rankingDesafios/{semana}/jogadores/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 30
+        && request.resource.data.turnos is int
+        && request.resource.data.turnos >= 0
+        && request.resource.data.turnos <= 500
+        && request.resource.data.recompensa is number
+        && request.resource.data.recompensa >= 0
+        && request.resource.data.recompensa <= 1000000000000
+        && (!request.resource.data.keys().hasAny(['pontos'])
+          || (request.resource.data.pontos is int
+            && request.resource.data.pontos >= 0
+            && request.resource.data.pontos <= 750))
+        && (!request.resource.data.keys().hasAny(['diasAtivos'])
+          || (request.resource.data.diasAtivos is int
+            && request.resource.data.diasAtivos >= 0
+            && request.resource.data.diasAtivos <= 7))
+        && request.resource.data.atualizadoEm is string;
+    }
+
+    // Denúncias de conteúdo gerado por usuário: apenas criação autenticada.
+    // Revisão acontece no console do Firebase; o app não lê nem edita.
+    match /denunciasInicios/{denunciaId} {
+      allow create: if request.auth != null
+        && denunciaId == request.resource.data.inicioId + '_' + request.auth.uid
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.inicioId is string
+        && request.resource.data.motivo is string
+        && request.resource.data.criadoEm is string;
+      allow read, update, delete: if false;
     }
 
     // Nenhum outro acesso público ou fora de users/{uid}.

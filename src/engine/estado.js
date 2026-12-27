@@ -6,6 +6,11 @@ import {
 } from './regras';
 import { normalizarEventos } from './eventLog';
 import { gerarSeed } from './procedural';
+import {
+  MAX_CARACTERES_MARCO_OBJETIVO,
+  normalizarEtapasObjetivo,
+  normalizarProgressoObjetivo,
+} from './objetivoCentral';
 
 /**
  * Estado do personagem e da campanha.
@@ -71,7 +76,7 @@ export function obterRegrasUniverso(universo) {
     },
     limites: {
       vidaMaxima: 200,
-      variacaoVidaPorTurno: 20,
+      variacaoVidaPorTurno: 10,
       itensPorTurno: 3,
       itensMaximos: 20,
       tamanhoMaximoItem: 48,
@@ -208,9 +213,17 @@ export function criarPersonagem(
   }
 
   const vidaMaxima = calcularVidaMaxima(atributosNormalizados, universo);
+  const inventarioBase = Array.isArray(regras.criacao.inventarioInicial)
+    ? regras.criacao.inventarioInicial
+    : [];
+  const inventarioDoEstilo =
+    regras.criacao.inventarioPorEstilo?.[estilo.id] || null;
+  const itensIniciais = Array.isArray(inventarioDoEstilo)
+    ? inventarioDoEstilo
+    : inventarioBase;
   const inventarioInicial = [
     ...(estilo.armaInicial ? [estilo.armaInicial] : []),
-    ...regras.criacao.inventarioInicial,
+    ...itensIniciais,
   ];
   const agoraIso = new Date(agora).toISOString();
 
@@ -278,15 +291,14 @@ export function validarPersonagem(personagem, universo) {
   erros.push(...errosAtributos);
 
   const vidaMaximaEsperada = calcularVidaMaxima(atributos, universo);
+  // A fórmula de vida pode mudar entre versões do universo. Em vez de
+  // invalidar o save antigo, o validador reconcilia a vida máxima com a regra
+  // atual e reajusta a vida atual ao novo teto.
   const vidaMaxima = limitar(
-    numeroInteiro(personagem.vidaMaxima, vidaMaximaEsperada),
+    vidaMaximaEsperada,
     1,
     regras.limites.vidaMaxima,
   );
-
-  if (vidaMaxima !== personagem.vidaMaxima) {
-    erros.push('A vida máxima não corresponde aos atributos do personagem.');
-  }
 
   if (!Number.isFinite(Number(personagem.vida))) {
     erros.push('A vida do personagem é inválida.');
@@ -325,6 +337,174 @@ export function validarPersonagem(personagem, universo) {
     valido: erros.length === 0,
     erros,
     personagem: normalizado,
+  };
+}
+
+/**
+ * Aplica os poderes iniciais sorteados ao personagem: hoje, a arma extra.
+ * Fruta e Haki vivem no estado do mundo (ver criarEstadoInicial).
+ */
+export function aplicarPoderesIniciais(personagem, poderes, universo) {
+  const validacao = validarPersonagem(personagem, universo);
+
+  if (!validacao.valido) {
+    return { personagem, alterado: false };
+  }
+
+  const atual = validacao.personagem;
+  const arma = normalizarPoderesIniciais(poderes)?.arma;
+
+  if (!arma) {
+    return { personagem: atual, alterado: false };
+  }
+
+  const regras = obterRegrasUniverso(universo);
+  const item = arma.slice(0, regras.limites.tamanhoMaximoItem);
+  const jaPossui = atual.inventario.some(
+    existente => existente.toLowerCase() === item.toLowerCase(),
+  );
+
+  if (jaPossui || atual.inventario.length >= regras.limites.itensMaximos) {
+    return { personagem: atual, alterado: false };
+  }
+
+  return {
+    personagem: {
+      ...atual,
+      inventario: [...atual.inventario, item],
+      atualizadoEm: new Date().toISOString(),
+    },
+    alterado: true,
+  };
+}
+
+export const XP_POR_NIVEL = 100;
+
+export function calcularNivel(xp) {
+  return 1 + Math.floor(Math.max(0, Number(xp) || 0) / XP_POR_NIVEL);
+}
+
+/**
+ * Concede XP e/ou moeda ao personagem, aplicando level up automático.
+ * Usado ao narrar turnos e ao concluir missões.
+ */
+export function concederRecompensa(
+  personagem,
+  { xp = 0, moeda = 0 } = {},
+  universo,
+  agora = Date.now(),
+) {
+  const validacao = validarPersonagem(personagem, universo);
+  if (!validacao.valido) {
+    return {
+      personagem,
+      alterado: false,
+      subiuNivel: false,
+      xpGanho: 0,
+      moedaGanha: 0,
+      nivel: Math.max(1, Number(personagem?.nivel) || 1),
+    };
+  }
+
+  const base = validacao.personagem;
+  const xpGanho = Math.max(0, Math.round(Number(xp) || 0));
+  const moedaGanha = Math.max(0, Math.round(Number(moeda) || 0));
+
+  if (!xpGanho && !moedaGanha) {
+    return {
+      personagem: base,
+      alterado: false,
+      subiuNivel: false,
+      xpGanho: 0,
+      moedaGanha: 0,
+      nivel: Math.max(1, Number(base.nivel) || 1),
+    };
+  }
+
+  const xpNovo = Math.max(0, Number(base.xp) || 0) + xpGanho;
+  const nivelAnterior = Math.max(1, Number(base.nivel) || 1);
+  const nivelNovo = Math.max(nivelAnterior, calcularNivel(xpNovo));
+  const novo = {
+    ...base,
+    xp: xpNovo,
+    nivel: nivelNovo,
+    moeda: Math.max(0, Number(base.moeda) || 0) + moedaGanha,
+    atualizadoEm: new Date(agora).toISOString(),
+  };
+
+  return {
+    personagem: novo,
+    alterado: true,
+    subiuNivel: nivelNovo > nivelAnterior,
+    xpGanho,
+    moedaGanha,
+    nivel: nivelNovo,
+  };
+}
+
+const PADRAO_CONSUMIVEL =
+  /(ração|racao|carne|peixe|pão|pao|fruta|poção|pocao|elixir|remédio|remedio|curativo|bandagem|ervas|chá|cha|bebida|água|agua|cantil|refeição|refeicao|banquete)/i;
+
+export function ehItemConsumivel(item) {
+  return PADRAO_CONSUMIVEL.test(String(item || ''));
+}
+
+/**
+ * Usa um item de comida/bebida: remove do inventário e cura até o limite
+ * permitido por turno. Não consome se a vida já estiver cheia.
+ */
+export function usarItemConsumivel(
+  personagem,
+  itemNome,
+  universo,
+  agora = Date.now(),
+) {
+  const validacao = validarPersonagem(personagem, universo);
+  if (!validacao.valido) {
+    return { personagem, usado: false, motivo: 'Personagem inválido.' };
+  }
+
+  const base = validacao.personagem;
+  const nome = String(itemNome || '').trim();
+  if (!ehItemConsumivel(nome)) {
+    return { personagem: base, usado: false, motivo: 'Este item não é consumível.' };
+  }
+
+  const indice = base.inventario.findIndex(
+    item => item.toLowerCase() === nome.toLowerCase(),
+  );
+  if (indice < 0) {
+    return { personagem: base, usado: false, motivo: 'Item não encontrado.' };
+  }
+
+  if (base.vida >= base.vidaMaxima) {
+    return { personagem: base, usado: false, motivo: 'Sua vida já está cheia.' };
+  }
+
+  const regras = obterRegrasUniverso(universo);
+  const limiteDelta = Math.max(
+    0,
+    Number(regras.limites.variacaoVidaPorTurno) || 0,
+  );
+  const cura = Math.max(
+    0,
+    Math.min(limiteDelta, base.vidaMaxima - base.vida),
+  );
+  if (cura <= 0) {
+    return { personagem: base, usado: false, motivo: 'Não foi possível curar.' };
+  }
+
+  const inventario = base.inventario.filter((_, i) => i !== indice);
+  return {
+    personagem: {
+      ...base,
+      inventario,
+      vida: base.vida + cura,
+      atualizadoEm: new Date(agora).toISOString(),
+    },
+    usado: true,
+    cura,
+    motivo: null,
   };
 }
 
@@ -643,6 +823,51 @@ function normalizarNpcsInicio(npcs) {
     .slice(0, 8);
 }
 
+function normalizarPoderesIniciais(poderes) {
+  if (!poderes || typeof poderes !== 'object' || Array.isArray(poderes)) {
+    return null;
+  }
+
+  const haki = ['observacao', 'armamento', 'rei'].reduce((saida, chave) => {
+    const nivel = Number(poderes.haki?.[chave]);
+    saida[chave] = Number.isFinite(nivel)
+      ? Math.min(5, Math.max(0, Math.round(nivel)))
+      : 0;
+    return saida;
+  }, {});
+
+  const origemId = limparTexto(poderes.origemId, 40);
+  const tracos = Array.isArray(poderes.tracos)
+    ? poderes.tracos
+        .map(traco => ({
+          id: limparTexto(traco?.id, 40),
+          nome: limparTexto(traco?.nome, 80),
+          descricao: limparTexto(traco?.descricao, 240),
+        }))
+        .filter(traco => traco.id && traco.nome)
+        .filter(
+          (traco, indice, lista) =>
+            lista.findIndex(item => item.id === traco.id) === indice,
+        )
+        .slice(0, 3)
+    : [];
+
+  return {
+    fruta: limparTexto(poderes.fruta, 80) || null,
+    haki,
+    arma: limparTexto(poderes.arma, 48) || null,
+    ...(origemId
+      ? {
+          origemId,
+          origemNome: limparTexto(poderes.origemNome, 80) || origemId,
+          origemDescricao: limparTexto(poderes.origemDescricao, 320),
+          podeUsarEnergia: poderes.podeUsarEnergia !== false,
+        }
+      : {}),
+    ...(tracos.length ? { tracos } : {}),
+  };
+}
+
 function normalizarInicio(inicio) {
   if (!inicio || typeof inicio !== 'object' || Array.isArray(inicio)) {
     return null;
@@ -676,6 +901,9 @@ function normalizarInicio(inicio) {
           .map(escolha => limparTexto(escolha, 160))
           .filter(Boolean)
       : [],
+    desafio: Boolean(inicio.desafio),
+    semana: limparTexto(inicio.semana, 16) || null,
+    poderesIniciais: normalizarPoderesIniciais(inicio.poderesIniciais),
     personagemId: limparTexto(inicio.personagemId, 80) || null,
   };
 }
@@ -904,6 +1132,9 @@ export function criarCampanha({
     modoCriativo: modoCriativoFinal,
     objetivoCriativo: objetivoCriativoFinal,
     objetivoConcluido: false,
+    objetivoEtapa: 0,
+    objetivoTurnosSemAvanco: 0,
+    objetivoUltimoMarco: '',
     proximoPasso: inicioNormalizado?.primeiroPasso || '',
     pistas: [],
     segredos,
@@ -931,6 +1162,29 @@ export function criarCampanha({
   }
 
   return validacao.campanha;
+}
+
+const OBJETIVOS_CENTRAIS_ANTERIORES = {
+  naruto: [
+    'Proteger a Vila da Folha e o mundo shinobi, enfrentando a Akatsuki e impedindo que o plano do Olho da Lua se concretize.',
+  ],
+};
+
+export function migrarObjetivoCentral(campanha, universo) {
+  if (!campanha || typeof campanha !== 'object' || campanha.modoCriativo) {
+    return campanha;
+  }
+  const config = universo?.config || {};
+  const universoId = config.id || campanha.universoId;
+  const atuais = OBJETIVOS_CENTRAIS_ANTERIORES[universoId] || [];
+  const objetivoAtual =
+    typeof campanha.objetivoCentral === 'string'
+      ? campanha.objetivoCentral.trim()
+      : '';
+  if (!config.objetivoCentral || !atuais.includes(objetivoAtual)) {
+    return campanha;
+  }
+  return { ...campanha, objetivoCentral: config.objetivoCentral };
 }
 
 export function validarCampanha(campanha, universo) {
@@ -991,12 +1245,25 @@ export function validarCampanha(campanha, universo) {
         .filter(missao => missao.id && missao.titulo)
     : [];
 
+  const campanhaMigrada = migrarObjetivoCentral(campanha, universo);
+  const totalEtapasObjetivo = campanha.modoCriativo
+    ? 0
+    : normalizarEtapasObjetivo(universo).length;
+  const progressoObjetivo = normalizarProgressoObjetivo(
+    {
+      etapa: campanha.objetivoEtapa,
+      turnosSemAvanco: campanha.objetivoTurnosSemAvanco,
+      ultimoMarco: campanha.objetivoUltimoMarco,
+    },
+    totalEtapasObjetivo,
+  );
+
   return {
     valido: erros.length === 0,
     erros,
     campanha: {
-      ...campanha,
-      universoId: campanha.universoId || regras.config.id,
+      ...campanhaMigrada,
+      universoId: campanhaMigrada.universoId || regras.config.id,
       seed: limparTexto(
         campanha.seed || campanha.inicio?.seed,
         120,
@@ -1014,7 +1281,7 @@ export function validarCampanha(campanha, universo) {
       ),
       objetivoAtual: limparTexto(campanha.objetivoAtual, MAX_OBJETIVO),
       objetivoCentral: limparTexto(
-        campanha.objetivoCentral,
+        campanhaMigrada.objetivoCentral,
         MAX_OBJETIVO,
       ),
       modoCriativo: Boolean(campanha.modoCriativo),
@@ -1023,6 +1290,9 @@ export function validarCampanha(campanha, universo) {
         MAX_OBJETIVO,
       ),
       objetivoConcluido: Boolean(campanha.objetivoConcluido),
+      objetivoEtapa: progressoObjetivo.etapa,
+      objetivoTurnosSemAvanco: progressoObjetivo.turnosSemAvanco,
+      objetivoUltimoMarco: progressoObjetivo.ultimoMarco,
       proximoPasso: limparTexto(campanha.proximoPasso, MAX_OBJETIVO),
       pistas: normalizarPistas(campanha.pistas),
       segredos: normalizarSegredos(campanha.segredos),
@@ -1164,6 +1434,37 @@ export function atualizarCampanha(
 
   if (Object.prototype.hasOwnProperty.call(alteracoes, 'objetivoConcluido')) {
     nova.objetivoConcluido = Boolean(alteracoes.objetivoConcluido);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'objetivoEtapa')) {
+    if (Number.isFinite(Number(alteracoes.objetivoEtapa))) {
+      nova.objetivoEtapa = Math.round(Number(alteracoes.objetivoEtapa));
+    } else {
+      avisos.push('A etapa do objetivo recebida era inválida.');
+    }
+  }
+
+  if (
+    Object.prototype.hasOwnProperty.call(alteracoes, 'objetivoTurnosSemAvanco')
+  ) {
+    if (Number.isFinite(Number(alteracoes.objetivoTurnosSemAvanco))) {
+      nova.objetivoTurnosSemAvanco = Math.round(
+        Number(alteracoes.objetivoTurnosSemAvanco),
+      );
+    } else {
+      avisos.push('O contador de preparação do objetivo era inválido.');
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(alteracoes, 'objetivoUltimoMarco')) {
+    if (typeof alteracoes.objetivoUltimoMarco === 'string') {
+      nova.objetivoUltimoMarco = limparTexto(
+        alteracoes.objetivoUltimoMarco,
+        MAX_CARACTERES_MARCO_OBJETIVO,
+      );
+    } else {
+      avisos.push('O último marco do objetivo era inválido.');
+    }
   }
 
   if (Object.prototype.hasOwnProperty.call(alteracoes, 'pistas')) {

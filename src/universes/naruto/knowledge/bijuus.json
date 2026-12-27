@@ -1,0 +1,96 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Dattebayo API",
+  "bijus": [
+    {
+      "id": "shukaku",
+      "idApi": 1127,
+      "nome": "Shukaku",
+      "caudas": 1,
+      "descricao": "O Demônio de Uma Cauda, feito de areia e selado em Gaara.",
+      "elegivelJinchuriki": true,
+      "personagemId": "shukaku"
+    },
+    {
+      "id": "matatabi",
+      "idApi": 771,
+      "nome": "Matatabi",
+      "caudas": 2,
+      "descricao": "O Demônio de Duas Caudas, um gato feito de chamas azuis.",
+      "elegivelJinchuriki": true,
+      "personagemId": "matatabi"
+    },
+    {
+      "id": "isobu",
+      "idApi": 480,
+      "nome": "Isobu",
+      "caudas": 3,
+      "descricao": "O Demônio de Três Caudas, uma tartaruga gigante ligada à água.",
+      "elegivelJinchuriki": true,
+      "personagemId": "isobu"
+    },
+    {
+      "id": "son-goku",
+      "idApi": 1134,
+      "nome": "Son Gokū",
+      "caudas": 4,
+      "descricao": "O Demônio de Quatro Caudas, o Rei Macaco de lava e fogo.",
+      "elegivelJinchuriki": true,
+      "personagemId": "son-goku"
+    },
+    {
+      "id": "kokuo",
+      "idApi": 669,
+      "nome": "Kokuō",
+      "caudas": 5,
+      "descricao": "O Demônio de Cinco Caudas, com o poder do vapor.",
+      "elegivelJinchuriki": true,
+      "personagemId": "kokuo"
+    },
+    {
+      "id": "saiken",
+      "idApi": 1009,
+      "nome": "Saiken",
+      "caudas": 6,
+      "descricao": "O Demônio de Seis Caudas, uma lesma que expele ácido.",
+      "elegivelJinchuriki": true,
+      "personagemId": "saiken"
+    },
+    {
+      "id": "chomei",
+      "idApi": 153,
+      "nome": "Chōmei",
+      "caudas": 7,
+      "descricao": "O Demônio de Sete Caudas, um besouro alado de escamas.",
+      "elegivelJinchuriki": true,
+      "personagemId": "chomei"
+    },
+    {
+      "id": "gyuki",
+      "idApi": 345,
+      "nome": "Gyūki",
+      "caudas": 8,
+      "descricao": "O Demônio de Oito Caudas, um polvo-touro de força colossal.",
+      "elegivelJinchuriki": true,
+      "personagemId": "gyuki"
+    },
+    {
+      "id": "kurama",
+      "idApi": 711,
+      "nome": "Kurama",
+      "caudas": 9,
+      "descricao": "O Demônio de Nove Caudas, a raposa de chakra imenso e orgulho feroz.",
+      "elegivelJinchuriki": true,
+      "personagemId": "kurama"
+    },
+    {
+      "id": "ten-tails",
+      "idApi": 1,
+      "nome": "Ten-Tails",
+      "caudas": 10,
+      "descricao": "O Demônio de Dez Caudas, origem das nove bestas.",
+      "elegivelJinchuriki": false,
+      "personagemId": "ten-tails"
+    }
+  ]
+}

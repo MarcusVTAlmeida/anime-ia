@@ -1,0 +1,39 @@
+{
+  "locais": [
+    {
+      "id": "estalagem-do-porto",
+      "nome": "Estalagem do Porto",
+      "tipo": "Hospedagem",
+      "descricao": "Uma hospedaria de madeira à beira do cais, com mesas compridas, sopa quente e viajantes que falam baixo quando a noite chega.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "oficina-de-espadas",
+      "nome": "Oficina de Espadas",
+      "tipo": "Oficina",
+      "descricao": "Um galpão com fornalha acesa, espadas e facas penduradas na parede e armas antigas esperando restauro.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "dojo-de-nen",
+      "nome": "Dojô de Nen",
+      "tipo": "Dojô",
+      "descricao": "Um salão de madeira com tatame gasto e um pátio silencioso onde alunos treinam Ten, Zetsu e Ren sob supervisão.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "acampamento-de-cacadores",
+      "nome": "Acampamento de Caçadores",
+      "tipo": "Acampamento",
+      "descricao": "Tendas armadas em volta de uma fogueira, com mapas presos em cordas e caçadores comparando rotas e boatos.",
+      "perigo": "Médio"
+    },
+    {
+      "id": "posto-da-associacao",
+      "nome": "Posto da Associação Hunter",
+      "tipo": "Posto",
+      "descricao": "Um escritório discreto com balcões de atendimento, quadros de missões e uma porta que dá para um depósito cheio de arquivos.",
+      "perigo": "Médio"
+    }
+  ]
+}

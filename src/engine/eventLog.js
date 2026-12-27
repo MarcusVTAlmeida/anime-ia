@@ -15,6 +15,7 @@ export const TIPOS_EVENTO = [
   'investigacao',
   'viagem',
   'fruta',
+  'poder',
   'morte',
   'procedural',
   'ambiente',

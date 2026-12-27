@@ -1,0 +1,3263 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Jujutsu Kaisen API",
+  "frutas": [
+    {
+      "id": "boogie-woogie",
+      "idApi": 1,
+      "nome": "Boogie Woogie",
+      "tipo": "Innate Technique",
+      "poder": "Allows him to switch the positions of anything with cursed energy within his range with a clap of his hands.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "aoi-todo",
+      "usuarios": [
+        "aoi-todo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "construction",
+      "idApi": 2,
+      "nome": "Construction",
+      "tipo": "Innate Technique",
+      "poder": "Ability to create physical objects out of nothing using cursed energy",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "mai-zenin",
+      "usuarios": [
+        "mai-zenin",
+        "yorozu"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "brain-transplant",
+      "idApi": 3,
+      "nome": "Brain Transplant",
+      "tipo": "Innate Technique",
+      "poder": "Enables the user to transfer their brain into another body, fully taking over and using their techniques/memories.",
+      "significado": "Self",
+      "tipoId": 1,
+      "alcanceId": 5,
+      "usuarioAtualId": "yuta-okkotsu",
+      "usuarios": [
+        "yuta-okkotsu",
+        "kenjaku-geto-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "comedian",
+      "idApi": 4,
+      "nome": "Comedian",
+      "tipo": "Innate Technique",
+      "poder": "Makes real any effects of situations the user finds funny, turning Fumihiko Takaba's jokes into actual powers based on comedic context.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "fumihiko-takaba",
+      "usuarios": [
+        "fumihiko-takaba"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ice-formation",
+      "idApi": 5,
+      "nome": "Ice Formation",
+      "tipo": "Innate Technique",
+      "poder": "Enables generation and manipulation of ice at will, creating wide-area ice attacks.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "uraume",
+      "usuarios": [
+        "uraume"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "immortality",
+      "idApi": 6,
+      "nome": "Immortality",
+      "tipo": "Innate Technique",
+      "poder": "Grants eternal life by preventing the user's body from dying of old age, though the user still ages and suffers regression.",
+      "significado": "Self",
+      "tipoId": 1,
+      "alcanceId": 5,
+      "usuarioAtualId": "tengen",
+      "usuarios": [
+        "tengen"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "inverse",
+      "idApi": 7,
+      "nome": "Inverse",
+      "tipo": "Innate Technique",
+      "poder": "Inverts the potency of received attacks: weak strikes become strong and strong strikes become weak; used by Jiro Awasaka.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "jiro-awasaka",
+      "usuarios": [
+        "jiro-awasaka"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "auspicious-beast-summon",
+      "idApi": 8,
+      "nome": "Auspicious Beast Summon",
+      "tipo": "Innate Technique",
+      "poder": "Allows the user to summon protective auspicious beasts, each granting different defensive or offensive support.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "takuma-ino",
+      "usuarios": [
+        "takuma-ino"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "disaster-flames",
+      "idApi": 9,
+      "nome": "Disaster Flames",
+      "tipo": "Innate Technique",
+      "poder": "Jogo generates intense cursed flames, heat rays, or volcanic vents to unleash destructive beams.",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "jogo",
+      "usuarios": [
+        "jogo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "black-bird-manipulation",
+      "idApi": 10,
+      "nome": "Black Bird Manipulation",
+      "tipo": "Innate Technique",
+      "poder": "Controls crows and other birds infused with cursed energy for reconnaissance and special attacks like Bird Strike",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "mei-mei",
+      "usuarios": [
+        "mei-mei"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cursed-spirit-manipulation",
+      "idApi": 11,
+      "nome": "Cursed Spirit Manipulation",
+      "tipo": "Innate Technique",
+      "poder": "Enables the user to summon, control, and utilize captured cursed spirits, adjusting range per spirit; used by Suguru Geto and Kenjaku.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "suguru-geto",
+      "usuarios": [
+        "suguru-geto",
+        "kenjaku-geto-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "puppet-manipulation",
+      "idApi": 12,
+      "nome": "Puppet Manipulation",
+      "tipo": "Innate Technique",
+      "poder": "Remotely controls puppets/artificial bodies with cursed energy for long-range combat; exemplified by Kokichi Muta (Mechamaru) and Masamichi Yaga.",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "kokichi-muta",
+      "usuarios": [
+        "kokichi-muta"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "disaster-plants",
+      "idApi": 13,
+      "nome": "Disaster Plants",
+      "tipo": "Innate Technique",
+      "poder": "Manipulates nature to grow cursed plants like roots and seeds over a battlefield for offensive coverage; used by Hanami.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "idle-transfiguration",
+      "idApi": 14,
+      "nome": "Idle Transfiguration",
+      "tipo": "Innate Technique",
+      "poder": "Manipulates and reshapes souls and bodies through physical contact, altering forms at will; Mahito's technique.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "mahito",
+      "usuarios": [
+        "mahito"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "adaptation",
+      "idApi": 15,
+      "nome": "Adaptation",
+      "tipo": "Shikigami Ability",
+      "poder": "Mahoraga adapts to any phenomenon after exposure, becoming resistant, immune, or able to counter it.",
+      "significado": "Self",
+      "tipoId": 8,
+      "alcanceId": 5,
+      "usuarioAtualId": "mahoraga",
+      "usuarios": [
+        "mahoraga"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ratio-technique",
+      "idApi": 16,
+      "nome": "Ratio Technique",
+      "tipo": "Innate Technique",
+      "poder": "Divides the target into a 7:3 ratio to create a critical weak point, guaranteeing a critical hit at that location; Kento Nanami's innate technique.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "kento-nanami",
+      "usuarios": [
+        "kento-nanami"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "maximum-frost-calm",
+      "idApi": 17,
+      "nome": "Maximum: Frost Calm",
+      "tipo": "Extension Technique",
+      "poder": "Releases freezing mist that forms massive ice columns, instantly immobilizing groups.",
+      "significado": "",
+      "tipoId": 2,
+      "alcanceId": 14,
+      "usuarioAtualId": "uraume",
+      "usuarios": [
+        "uraume"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "icefall",
+      "idApi": 18,
+      "nome": "Icefall",
+      "tipo": "Extension Technique",
+      "poder": "Generates and controls spiked ice shards that freeze and skewer targets, devastating multiple foes.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "uraume",
+      "usuarios": [
+        "uraume"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "kaichi",
+      "idApi": 19,
+      "nome": "Kaichi",
+      "tipo": "Extension Technique",
+      "poder": "Summons a spiral-patterned horn that can be launched as a cursed-energy projectile which relentlessly pursues its target until it lands a hit.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "takuma-ino",
+      "usuarios": [
+        "takuma-ino"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "reiki",
+      "idApi": 20,
+      "nome": "Reiki",
+      "tipo": "Extension Technique",
+      "poder": "Envelops the user in cursed water, cushioning impacts and enhancing mobility for evasion and repositioning.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "takuma-ino",
+      "usuarios": [
+        "takuma-ino"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "kirin",
+      "idApi": 21,
+      "nome": "Kirin",
+      "tipo": "Extension Technique",
+      "poder": "Temporarily nullifies pain perception through intracerebral doping, greatly boosting endurance in combat but draining stamina and preventing rest afterward.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "takuma-ino",
+      "usuarios": [
+        "takuma-ino"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ryu",
+      "idApi": 22,
+      "nome": "Ryu",
+      "tipo": "Extension Technique",
+      "poder": "Channels cursed energy into the hands to manifest a large, dragon-like entity that charges forward to smash into opponents; it can be destroyed if damaged enough.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "takuma-ino",
+      "usuarios": [
+        "takuma-ino"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "sugar-manipulation",
+      "idApi": 23,
+      "nome": "Sugar Manipulation",
+      "tipo": "Innate Technique",
+      "poder": "Amai’s technique lets him expel sugar from his body to create and project solid forms or inject it into others for healing/support.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "rin-amai",
+      "usuarios": [
+        "rin-amai"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "wheel",
+      "idApi": 24,
+      "nome": "Wheel",
+      "tipo": "Shikigami Ability",
+      "poder": "The rotating wheel above Mahoraga symbolizes harmony and initiates its adaptation process.",
+      "significado": "Self",
+      "tipoId": 8,
+      "alcanceId": 5,
+      "usuarioAtualId": "mahoraga",
+      "usuarios": [
+        "mahoraga"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "bird-strike",
+      "idApi": 25,
+      "nome": "Bird Strike",
+      "tipo": "Extension Technique",
+      "poder": "Commands a cursed-infused crow to dive kamikaze-style at a target, causing a devastating explosion on impact.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "mei-mei",
+      "usuarios": [
+        "mei-mei"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "maximum-wing-king",
+      "idApi": 26,
+      "nome": "Maximum: Wing King",
+      "tipo": "Maximum Output",
+      "poder": "Deploys corrosive blood wings for short-range flight and widespread corrosive blood attack.",
+      "significado": "Short Range",
+      "tipoId": 14,
+      "alcanceId": 1,
+      "usuarioAtualId": "eso",
+      "usuarios": [
+        "eso"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "rot-technique",
+      "idApi": 27,
+      "nome": "Rot Technique",
+      "tipo": "Innate Technique",
+      "poder": "Causes rapid decomposition upon contact with the user's blood, corroding tissue and weakening the victim.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "eso",
+      "usuarios": [
+        "eso",
+        "kechizu"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "soul-multiplicity",
+      "idApi": 28,
+      "nome": "Soul Multiplicity",
+      "tipo": "Extension Technique",
+      "poder": "Combines two or more souls into a single body to increase mass and strength; used by Mahito.",
+      "significado": "Short Range",
+      "tipoId": 2,
+      "alcanceId": 1,
+      "usuarioAtualId": "mahito",
+      "usuarios": [
+        "mahito"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "polymorphic-soul-isomer",
+      "idApi": 29,
+      "nome": "Polymorphic Soul Isomer",
+      "tipo": "Extension Technique",
+      "poder": "Creates a deformed mass of unstable fused souls for unpredictable offensive attacks; used by Mahito.",
+      "significado": "Short Range",
+      "tipoId": 2,
+      "alcanceId": 1,
+      "usuarioAtualId": "mahito",
+      "usuarios": [
+        "mahito"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "instant-spirit-body-of-distorted-killing",
+      "idApi": 30,
+      "nome": "Instant Spirit Body of Distorted Killing",
+      "tipo": "Extension Technique",
+      "poder": "Transforms the user into a pure spiritual entity with maximum power, enhancing resilience and abilities; Mahito's ultimate form.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "mahito",
+      "usuarios": [
+        "mahito"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "collapse",
+      "idApi": 31,
+      "nome": "Collapse",
+      "tipo": "Extension Technique",
+      "poder": "Creates a structural weak point in the environment and causes it to collapse in a single strike, bringing down terrain or structures.",
+      "significado": "Variable Range",
+      "tipoId": 2,
+      "alcanceId": 4,
+      "usuarioAtualId": "kento-nanami",
+      "usuarios": [
+        "kento-nanami"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "copy",
+      "idApi": 32,
+      "nome": "Copy",
+      "tipo": "Innate Technique",
+      "poder": "Allows the user to copy and use other sorcerers’ cursed techniques temporarily after forming a bond.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "yuta-okkotsu",
+      "usuarios": [
+        "yuta-okkotsu"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "decay",
+      "idApi": 33,
+      "nome": "Decay",
+      "tipo": "Extension Technique",
+      "poder": "Once blood enters their target begins to poison and decompose the target's body at the point of entry.",
+      "significado": "Short Range",
+      "tipoId": 2,
+      "alcanceId": 1,
+      "usuarioAtualId": "eso",
+      "usuarios": [
+        "eso",
+        "kechizu"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "morph-trichotomy",
+      "idApi": 34,
+      "nome": "Morph Trichotomy",
+      "tipo": "Innate Technique",
+      "poder": "Panda’s unique ability to switch between three 'cores' (Panda, Gorilla, Triceratops), each with distinct abilities and fighting style.",
+      "significado": "Self",
+      "tipoId": 1,
+      "alcanceId": 5,
+      "usuarioAtualId": "panda",
+      "usuarios": [
+        "panda"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "star-rage",
+      "idApi": 35,
+      "nome": "Star Rage",
+      "tipo": "Innate Technique",
+      "poder": "Tsukumo’s technique to manipulate mass at will, drastically increasing striking power or manipulating environments.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "yuki-tsukumo",
+      "usuarios": [
+        "yuki-tsukumo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cloning-technique",
+      "idApi": 36,
+      "nome": "Cloning Technique",
+      "tipo": "Innate Technique",
+      "poder": "Allows him to create up to four perfect clones of himself.",
+      "significado": "Self",
+      "tipoId": 1,
+      "alcanceId": 5,
+      "usuarioAtualId": "cloning-curse-user",
+      "usuarios": [
+        "cloning-curse-user"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "electrified-cursed-energy",
+      "idApi": 37,
+      "nome": "Electrified Cursed Energy",
+      "tipo": "Innate Technique",
+      "poder": "Infuses cursed energy with electricity for high-voltage attacks, can discharge energy to cause paralysis or explosions.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "hajime-kashimo",
+      "usuarios": [
+        "hajime-kashimo"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "sound-amplifier",
+      "idApi": 38,
+      "nome": "Sound Amplifier",
+      "tipo": "Innate Technique",
+      "poder": "Use his body as a sound amplification device, amplifying and launching waves of cursed energy.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "yoshinobu-gakuganji",
+      "usuarios": [
+        "yoshinobu-gakuganji"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "blazing-courage",
+      "idApi": 39,
+      "nome": "Blazing Courage",
+      "tipo": "Innate Technique",
+      "poder": "Infuses a sword with cursed flames for enhanced cutting and burning.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "ogi-zenin",
+      "usuarios": [
+        "ogi-zenin"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "miracle",
+      "idApi": 40,
+      "nome": "Miracle",
+      "tipo": "Innate Technique",
+      "poder": "Supernatural luck affecting all swordplay and survival outcomes, allows improbable escapes and lucky strikes.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "haruta-shigemo",
+      "usuarios": [
+        "haruta-shigemo"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "sky-manipulation",
+      "idApi": 41,
+      "nome": "Sky Manipulation",
+      "tipo": "Innate Technique",
+      "poder": "Allows user to manipulate the 'surface' of the sky like a mirror for attacks, movement, and defense.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "yuta-okkotsu",
+      "usuarios": [
+        "yuta-okkotsu",
+        "takako-uro"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "explosive-flesh",
+      "idApi": 42,
+      "nome": "Explosive Flesh",
+      "tipo": "Innate Technique",
+      "poder": "Allows user to detach and explode their own body parts as deadly bombs, with no pain.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "iori-hazenoki",
+      "usuarios": [
+        "iori-hazenoki"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "thin-ice-breaker",
+      "idApi": 43,
+      "nome": "Thin Ice Breaker",
+      "tipo": "Extension Technique",
+      "poder": "Compresses space into a sharp plane, shattering it to bypass guards and blast opponents away with destructive concussive force.",
+      "significado": "Variable Range",
+      "tipoId": 2,
+      "alcanceId": 4,
+      "usuarioAtualId": "yuta-okkotsu",
+      "usuarios": [
+        "yuta-okkotsu",
+        "takako-uro"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "limitless",
+      "idApi": 44,
+      "nome": "Limitless",
+      "tipo": "Inherited Techniques",
+      "poder": "Manipulates space at the atomic level to control distance, mass, attraction, and repulsion through sub-techniques.",
+      "significado": "Variable Range",
+      "tipoId": 7,
+      "alcanceId": 4,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "yuta-okkotsu-gojos-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "six-eyes",
+      "idApi": 45,
+      "nome": "Six Eyes",
+      "tipo": "Inherited Techniques",
+      "poder": "Provides extreme cursed energy visualization and reduces cursed energy consumption to near zero when using Limitless.",
+      "significado": "Self",
+      "tipoId": 7,
+      "alcanceId": 5,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "infinity",
+      "idApi": 46,
+      "nome": "Infinity",
+      "tipo": "Innate Technique",
+      "poder": "Creates an invisible barrier of infinite space around the user, stopping any approaching object at a fraction of distance.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "yuta-okkotsu-gojos-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cursed-technique-lapse-blue",
+      "idApi": 47,
+      "nome": "Cursed Technique Lapse: Blue",
+      "tipo": "Extension Technique",
+      "poder": "Generates a blue orb that converges space to create a powerful attraction field, pulling and collapsing matter.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "yuta-okkotsu-gojos-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cursed-technique-reversal-red",
+      "idApi": 48,
+      "nome": "Cursed Technique Reversal: Red",
+      "tipo": "Extension Technique",
+      "poder": "Generates a red impulse that repels everything it touches with violent force, creating a massive shockwave.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "yuta-okkotsu-gojos-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "hollow-purple",
+      "idApi": 49,
+      "nome": "Hollow Purple",
+      "tipo": "Extension Technique",
+      "poder": "Combines Blue and Red to create a destructive purple blast that erases matter by merging attraction and repulsion.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "yuta-okkotsu-gojos-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cursed-speech",
+      "idApi": 50,
+      "nome": "Cursed Speech",
+      "tipo": "Inherited Techniques",
+      "poder": "Imbues the user's words with cursed energy to issue irresistible commands, forcing actions like Stop or Sleep.",
+      "significado": "Medium Range",
+      "tipoId": 7,
+      "alcanceId": 2,
+      "usuarioAtualId": "yuta-okkotsu",
+      "usuarios": [
+        "yuta-okkotsu",
+        "toge-inumaki"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "blood-manipulation",
+      "idApi": 51,
+      "nome": "Blood Manipulation",
+      "tipo": "Inherited Techniques",
+      "poder": "Manipulates and controls the user's own blood for attacks, defense, and physical enhancements.",
+      "significado": "Variable Range",
+      "tipoId": 7,
+      "alcanceId": 4,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "choso",
+        "noritoshi-kamo",
+        "kenjaku-noritoshis-body"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "convergence",
+      "idApi": 52,
+      "nome": "Convergence",
+      "tipo": "Extension Technique",
+      "poder": "Concentrates a large volume of blood to increase pressure and speed for a subsequent high-velocity attack.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori",
+        "choso",
+        "noritoshi-kamo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "flowing-red-scale",
+      "idApi": 53,
+      "nome": "Flowing Red Scale",
+      "tipo": "Extension Technique",
+      "poder": "Boosts heart rate and accelerates cursed blood circulation throughout the body, increasing strength, speed, and perception.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "choso",
+      "usuarios": [
+        "choso",
+        "noritoshi-kamo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "flowing-red-scale-spread",
+      "idApi": 54,
+      "nome": "Flowing Red Scale: Spread",
+      "tipo": "Extension Technique",
+      "poder": "Evenly distributes the power boost of Flowing Red Scale body-wide for maximum strength, speed, and durability.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "choso",
+      "usuarios": [
+        "choso"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "slicing-exorcism",
+      "idApi": 55,
+      "nome": "Slicing Exorcism",
+      "tipo": "Extension Technique",
+      "poder": "Unleashes sharpened blood that rapidly flies through the air and slices through.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "choso",
+      "usuarios": [
+        "choso",
+        "noritoshi-kamo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "piercing-blood",
+      "idApi": 56,
+      "nome": "Piercing Blood",
+      "tipo": "Extension Technique",
+      "poder": "Fires a high-pressure stream of hardened blood as a distant piercing attack that penetrates multiple targets.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori",
+        "choso",
+        "noritoshi-kamo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "supernova",
+      "idApi": 57,
+      "nome": "Supernova",
+      "tipo": "Extension Technique",
+      "poder": "Detonates multiple blood droplets around the enemy simultaneously, causing explosion-like projectile damage.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "choso",
+      "usuarios": [
+        "choso"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "blood-edge",
+      "idApi": 58,
+      "nome": "Blood Edge",
+      "tipo": "Extension Technique",
+      "poder": "Shapes blood into a spinning serrated blade to slice through opponents in close combat.",
+      "significado": "Short Range",
+      "tipoId": 2,
+      "alcanceId": 1,
+      "usuarioAtualId": "choso",
+      "usuarios": [
+        "choso"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ten-shadows-technique",
+      "idApi": 59,
+      "nome": "Ten Shadows Technique",
+      "tipo": "Inherited Techniques",
+      "poder": "Invokes and controls ten shadow shikigami with unique abilities, summoned sequentially from the user's shadow.",
+      "significado": "Variable Range",
+      "tipoId": 7,
+      "alcanceId": 4,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "projection-sorcery",
+      "idApi": 60,
+      "nome": "Projection Sorcery",
+      "tipo": "Inherited Techniques",
+      "poder": "Divides a second into 24 frames, allowing the user to move at high speed and paralyze those who do not adjust.",
+      "significado": "Short Range",
+      "tipoId": 7,
+      "alcanceId": 1,
+      "usuarioAtualId": "naobito-zenin",
+      "usuarios": [
+        "naobito-zenin",
+        "naoya-zenin"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "straw-doll-technique",
+      "idApi": 61,
+      "nome": "Straw Doll Technique",
+      "tipo": "Innate Technique",
+      "poder": "Uses a straw doll as a conduit to curse a target remotely by inserting a personal item and cursed nails into the doll.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "nobara-kugisaki",
+      "usuarios": [
+        "nobara-kugisaki"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "resonance",
+      "idApi": 62,
+      "nome": "Resonance",
+      "tipo": "Extension Technique",
+      "poder": "Creates internal cursed energy resonance in a target when cursed nails are driven into a straw doll containing the target's remains, causing internal damage.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "nobara-kugisaki",
+      "usuarios": [
+        "nobara-kugisaki"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "hairpin",
+      "idApi": 63,
+      "nome": "Hairpin",
+      "tipo": "Extension Technique",
+      "poder": "Detonates multiple cursed nails embedded in the environment or target simultaneously, producing a cursed energy shockwave.",
+      "significado": "Short Range",
+      "tipoId": 2,
+      "alcanceId": 1,
+      "usuarioAtualId": "nobara-kugisaki",
+      "usuarios": [
+        "nobara-kugisaki"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "blood-meteorite",
+      "idApi": 64,
+      "nome": "Blood Meteorite",
+      "tipo": "Extension Technique",
+      "poder": "Hardens his blood, internally or externally, to create super-dense objects or reinforce his body, despite thrombosis risk.",
+      "significado": "Short Range",
+      "tipoId": 2,
+      "alcanceId": 1,
+      "usuarioAtualId": "choso",
+      "usuarios": [
+        "choso"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "slash-that-cuts-the-world",
+      "idApi": 65,
+      "nome": "Slash That Cuts The World",
+      "tipo": "Extension Technique",
+      "poder": "Dismantle enhanced with binding vow broadening its target area to include space, existence, and the world themselves, transforming the regular slashes into 'slashes that cut the world'.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "ryomen-sukuna-megumis-body",
+      "usuarios": [
+        "ryomen-sukuna-megumis-body",
+        "ryomen-sukuna-true-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "divine-flame",
+      "idApi": 66,
+      "nome": "Divine Flame",
+      "tipo": "Innate Technique",
+      "poder": "Allows him to create and manipulate flames for long-range attacks by forming them into the shape of an arrow before launching it.",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "ryomen-sukuna-yujis-body",
+      "usuarios": [
+        "ryomen-sukuna-yujis-body",
+        "ryomen-sukuna-megumis-body",
+        "ryomen-sukuna-true-form"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "domain-amplification",
+      "idApi": 67,
+      "nome": "Domain Amplification",
+      "tipo": "Anti-Domain Technique",
+      "poder": "Creates an esoteric barrier zone that nullifies any cursed technique entering it, offering total defense against techniques.",
+      "significado": "Short Range",
+      "tipoId": 5,
+      "alcanceId": 1,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori",
+        "megumi-fushiguro",
+        "satoru-gojo",
+        "yuta-okkotsu",
+        "yuki-tsukumo",
+        "kinji-hakari",
+        "ryomen-sukuna-yujis-body",
+        "shoko-ieiri",
+        "mahito",
+        "hanami",
+        "jogo",
+        "dagon-real-form",
+        "naoya-zenin-vengeful-cursed-spirit-form",
+        "hiromi-higuruma",
+        "yorozu",
+        "ryomen-sukuna-megumis-body",
+        "ryomen-sukuna-true-form",
+        "yuta-okkotsu-gojos-body",
+        "finger-bearers",
+        "kushisake-onna",
+        "smallpox-deity"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "simple-domain",
+      "idApi": 68,
+      "nome": "Simple Domain",
+      "tipo": "Anti-Domain Technique",
+      "poder": "Generates a small personal barrier that automatically neutralizes incoming cursed techniques within a fixed radius.",
+      "significado": "Short Range",
+      "tipoId": 5,
+      "alcanceId": 1,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori",
+        "satoru-gojo",
+        "atsuya-kusakabe",
+        "yuki-tsukumo",
+        "choso",
+        "aoi-todo",
+        "kasumi-miwa",
+        "kokichi-muta",
+        "ui-ui",
+        "takuma-ino",
+        "rokujushi-miyo",
+        "kushisake-onna"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "hollow-wicker-basket",
+      "idApi": 69,
+      "nome": "Hollow Wicker Basket",
+      "tipo": "Anti-Domain Technique",
+      "poder": "Deploys a simple barrier that cancels out Domain Expansions in an immediate area.",
+      "significado": "Short Range",
+      "tipoId": 5,
+      "alcanceId": 1,
+      "usuarioAtualId": "hajime-kashimo",
+      "usuarios": [
+        "hajime-kashimo",
+        "reggie-star",
+        "ryomen-sukuna-true-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "new-shadow-style",
+      "idApi": 70,
+      "nome": "New Shadow Style",
+      "tipo": "New Shadow Style Technique",
+      "poder": "Combines Simple Domain with rapid sword drawing (Iaido) for coordinated defense and offense.",
+      "significado": "Short Range",
+      "tipoId": 12,
+      "alcanceId": 1,
+      "usuarioAtualId": "atsuya-kusakabe",
+      "usuarios": [
+        "atsuya-kusakabe",
+        "kasumi-miwa"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "reverse-cursed-technique",
+      "idApi": 71,
+      "nome": "Reverse Cursed Technique",
+      "tipo": "Reverse Technique",
+      "poder": "Converts negative cursed energy into positive energy to produce healing effects and regenerate damaged tissue.",
+      "significado": "Self",
+      "tipoId": 11,
+      "alcanceId": 5,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori",
+        "satoru-gojo",
+        "yuta-okkotsu",
+        "shoko-ieiri",
+        "kinji-hakari",
+        "ryomen-sukuna-yujis-body",
+        "kenjaku-geto-body",
+        "uraume",
+        "hiromi-higuruma",
+        "iori-hazenoki",
+        "cursed-rika",
+        "ten-shadows-shikigami-round-deer",
+        "ten-shadows-shikigami-merged-beast-agito"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "sukunas-reverse-cursed-technique",
+      "idApi": 72,
+      "nome": "Sukuna's Reverse Cursed Technique",
+      "tipo": "Reverse Technique",
+      "poder": "Unique high-level RCT, enabling rapid regeneration and even reviving others.",
+      "significado": "Self",
+      "tipoId": 11,
+      "alcanceId": 5,
+      "usuarioAtualId": "ryomen-sukuna-megumis-body",
+      "usuarios": [
+        "ryomen-sukuna-megumis-body",
+        "ryomen-sukuna-true-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "heavenly-restriction",
+      "idApi": 73,
+      "nome": "Heavenly Restriction",
+      "tipo": "Restriction",
+      "poder": "A rare congenital condition in which a sorcerer is born with either no cursed energy or drastically reduced cursed energy in exchange for superhuman physical abilities. Not a 'technique' in the classic sense but a biological binding that results in monstrous strength, agility, and durability, while being immune to certain curse-detection abilities.",
+      "significado": "Self",
+      "tipoId": 10,
+      "alcanceId": 5,
+      "usuarioAtualId": "maki-zenin",
+      "usuarios": [
+        "maki-zenin",
+        "toji-fushiguro",
+        "kokichi-muta"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "solo-forbidden-area",
+      "idApi": 74,
+      "nome": "Solo Forbidden Area",
+      "tipo": "Innate Technique",
+      "poder": "It temporarily amplifies the cursed energy of any willing sorcerer within range, including herself.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "utahime-iori",
+      "usuarios": [
+        "utahime-iori"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "spatial-transference",
+      "idApi": 75,
+      "nome": "Spatial Transference",
+      "tipo": "Innate Technique",
+      "poder": "Allows the user to instantly transport themselves and others to a predetermined location by physical contact.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "ui-ui",
+      "usuarios": [
+        "ui-ui"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "antigravity-system",
+      "idApi": 76,
+      "nome": "Antigravity System",
+      "tipo": "Innate Technique",
+      "poder": "Allows the user to manipulate gravity to nullify its effects or create repulsion fields; enables floating, flight, and defensive barriers by altering gravitational forces in a localized area.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "kenjaku-geto-body",
+      "usuarios": [
+        "kenjaku-geto-body",
+        "kenjaku-kaoris-body"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "divergent-fist",
+      "idApi": 77,
+      "nome": "Divergent Fist",
+      "tipo": "Taijutsu",
+      "poder": "Punching-based technique utilizing cursed energy manipulation.",
+      "significado": "Short Range",
+      "tipoId": 9,
+      "alcanceId": 1,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "black-flash",
+      "idApi": 78,
+      "nome": "Black Flash",
+      "tipo": "Taijutsu",
+      "poder": "Phenomenon in jujutsu that greatly amplifies the user's physical strike when cursed energy is applied to it within one-millionth of a second.",
+      "significado": "Short Range",
+      "tipoId": 9,
+      "alcanceId": 1,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori",
+        "nobara-kugisaki",
+        "satoru-gojo",
+        "yuta-okkotsu",
+        "kento-nanami",
+        "ryomen-sukuna-yujis-body",
+        "mahito",
+        "aoi-todo"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "dismantle",
+      "idApi": 79,
+      "nome": "Dismantle",
+      "tipo": "Extension Technique",
+      "poder": "An invisible blade that can be thrown at close range or from a distance at high speed, cutting through anything. It can be used against inanimate objects, cursed spirits, and sorcerers.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori",
+        "ryomen-sukuna-yujis-body",
+        "ryomen-sukuna-megumis-body",
+        "ryomen-sukuna-true-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cleave",
+      "idApi": 80,
+      "nome": "Cleave",
+      "tipo": "Extension Technique",
+      "poder": "A second slashing attack that adjusts its power based on the target's resistance and your cursed energy level to knock them down with a single blow. The cutting power depends on the cursed energy emitted by the user.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "ryomen-sukuna-yujis-body",
+      "usuarios": [
+        "ryomen-sukuna-yujis-body",
+        "ryomen-sukuna-megumis-body",
+        "ryomen-sukuna-true-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "falling-blossom-emotion",
+      "idApi": 81,
+      "nome": "Falling Blossom Emotion",
+      "tipo": "Anti-Domain Technique",
+      "poder": "The user manifests their own domain to nullify the guaranteed hit of a domain. It envelops the user in cursed energy that counterattacks the moment the domain comes into contact.",
+      "significado": "Short Range",
+      "tipoId": 5,
+      "alcanceId": 1,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "naobito-zenin",
+        "ogi-zenin"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "divine-dogs",
+      "idApi": 82,
+      "nome": "Divine Dogs",
+      "tipo": "Shikigami Control",
+      "poder": "Twin canine shikigami with powerful noses for tracking and lethal fangs and claws for devouring curses.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "divine-dogs-totality",
+      "idApi": 83,
+      "nome": "Divine Dogs: Totality",
+      "tipo": "Shikigami Control",
+      "poder": "Improved version of the black Divine Dog that incorporates the power of its fallen white twin.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "nue",
+      "idApi": 84,
+      "nome": "Nue",
+      "tipo": "Shikigami Control",
+      "poder": "A winged shikigami armed with electro-shock wings that can carry people short distances.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "great-serpent",
+      "idApi": 85,
+      "nome": "Great Serpent",
+      "tipo": "Shikigami Control",
+      "poder": "A gigantic snake shikigami that was used to ensnare Megumi's targets.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "toad",
+      "idApi": 86,
+      "nome": "Toad",
+      "tipo": "Shikigami Control",
+      "poder": "A large toad shikigami with a long and powerful tongue that can grab people and pull them through the air.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "the-wells-unknowns-abyss",
+      "idApi": 87,
+      "nome": "The Well's Unknowns Abyss",
+      "tipo": "Shikigami Control",
+      "poder": "An extension technique that combines Toad and Nue to summon numerous winged toads that support Megumi in battle.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "max-elephant",
+      "idApi": 88,
+      "nome": "Max Elephant",
+      "tipo": "Shikigami Control",
+      "poder": "Max Elephant has the ability to produce a massive volume of water from its trunk and its weight can be used offensively as well.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "rabbit-escape",
+      "idApi": 89,
+      "nome": "Rabbit Escape",
+      "tipo": "Shikigami Control",
+      "poder": "A swarm of rabbit shikigami that Megumi uses as a distraction or to help him figure out his enemies abilities.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro",
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "eight-handled-sword-divergent-sila-divine-general-mahoraga",
+      "idApi": 90,
+      "nome": "Eight Handled Sword Divergent Sila Divine General Mahoraga",
+      "tipo": "Shikigami Control",
+      "poder": "The most powerful uncontrollable shikigami that the Ten Shadows Technique can produce.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "ryomen-sukuna-megumis-body",
+      "usuarios": [
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "round-deer",
+      "idApi": 91,
+      "nome": "Round Deer",
+      "tipo": "Shikigami Control",
+      "poder": "It can perform reverse cursed technique and output the positive energy to heal others or neutralize cursed energy.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "ryomen-sukuna-megumis-body",
+      "usuarios": [
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "piercing-ox",
+      "idApi": 92,
+      "nome": "Piercing Ox",
+      "tipo": "Shikigami Control",
+      "poder": "It deals damage by charging and ramming into enemies. While it can only move in a straight line.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "ryomen-sukuna-megumis-body",
+      "usuarios": [
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "tiger-funeral",
+      "idApi": 93,
+      "nome": "Tiger Funeral",
+      "tipo": "Shikigami Control",
+      "poder": "A shikigami that Sukuna dominated after possessing Megumi. Its appearance and abilities are unknown.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "ryomen-sukuna-megumis-body",
+      "usuarios": [
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "nue-totality-merged-beast-agito",
+      "idApi": 94,
+      "nome": "Nue: Totality - Merged Beast Agito",
+      "tipo": "Shikigami Control",
+      "poder": "A fusion shikigami that combines Nue with Great Serpent, Round Deer, and Tiger Funeral. Can produce electricity from its fists and regenerate itself or heal others with reverse cursed technique.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "ryomen-sukuna-megumis-body",
+      "usuarios": [
+        "ryomen-sukuna-megumis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "shrine",
+      "idApi": 95,
+      "nome": "Shrine",
+      "tipo": "Innate Technique",
+      "poder": "Allows him to unleash invisible slashes, either at range or through physical contact, to cut down his enemies.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori",
+        "yuta-okkotsu",
+        "ryomen-sukuna-yujis-body",
+        "ryomen-sukuna-megumis-body",
+        "ryomen-sukuna-true-form"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "spiderweb",
+      "idApi": 96,
+      "nome": "Spiderweb",
+      "tipo": "Extension Technique",
+      "poder": "The user touches their target to create cutting lines along the surface and unleashes a powerful slash that follows along the pattern to cut down everything in range in one fell swoop.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "ryomen-sukuna-yujis-body",
+      "usuarios": [
+        "ryomen-sukuna-yujis-body",
+        "ryomen-sukuna-megumis-body",
+        "ryomen-sukuna-true-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "rika",
+      "idApi": 97,
+      "nome": "Rika",
+      "tipo": "Cursed Spirit",
+      "poder": "The cursed spirit of Rika Orimoto. She serves as the external storage for Yuta's copied cursed techniques and cursed tools.",
+      "significado": "Variable Range",
+      "tipoId": 3,
+      "alcanceId": 4,
+      "usuarioAtualId": "yuta-okkotsu",
+      "usuarios": [
+        "yuta-okkotsu"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "technique-extinguishment",
+      "idApi": 98,
+      "nome": "Technique Extinguishment",
+      "tipo": "Innate Technique",
+      "poder": "Nullifies or negates all jujutsu, barriers, seals; no exceptions.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "hana-kurusu",
+      "usuarios": [
+        "hana-kurusu",
+        "angel"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "maximum-jacobs-ladder",
+      "idApi": 99,
+      "nome": "Maximum: Jacob's Ladder",
+      "tipo": "Maximum Output",
+      "poder": "Casts a pillar of light onto a target, extinguishing any cursed techniques under the light.",
+      "significado": "Medium Range",
+      "tipoId": 14,
+      "alcanceId": 2,
+      "usuarioAtualId": "hana-kurusu",
+      "usuarios": [
+        "hana-kurusu",
+        "angel"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "g-warstaff",
+      "idApi": 100,
+      "nome": "G Warstaff",
+      "tipo": "Innate Technique",
+      "poder": "It grants him the ability to conjure a pen-like cursed tool capable of creating panels that allow him to peer into his target's future.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "yuta-okkotsu",
+      "usuarios": [
+        "yuta-okkotsu",
+        "charles-bernard"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "private-pure-love-train",
+      "idApi": 101,
+      "nome": "Private Pure Love Train",
+      "tipo": "Innate Technique",
+      "poder": "Pachinko-themed cursed technique that, via Domain Expansion, manifests the Private Pure Love Train game and its effects.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "kinji-hakari",
+      "usuarios": [
+        "kinji-hakari"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "batto-sword-drawing",
+      "idApi": 102,
+      "nome": "Batto Sword Drawing",
+      "tipo": "New Shadow Style Technique",
+      "poder": "A fast sword drawing technique that coats Kusakabe's blade in cursed energy and rotates it around the blade to increase its drawing speed dramatically.",
+      "significado": "Short Range",
+      "tipoId": 12,
+      "alcanceId": 1,
+      "usuarioAtualId": "atsuya-kusakabe",
+      "usuarios": [
+        "atsuya-kusakabe",
+        "kasumi-miwa"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "evening-moon-sword-drawing",
+      "idApi": 103,
+      "nome": "Evening Moon Sword Drawing",
+      "tipo": "New Shadow Style Technique",
+      "poder": "A thick single-edged cursed blade with engine vents that stores and ejects kinetic and cursed energy, massively boosting its cutting power.",
+      "significado": "Short Range",
+      "tipoId": 12,
+      "alcanceId": 1,
+      "usuarioAtualId": "atsuya-kusakabe",
+      "usuarios": [
+        "atsuya-kusakabe"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "hazy-moon",
+      "idApi": 104,
+      "nome": "Hazy Moon",
+      "tipo": "New Shadow Style Technique",
+      "poder": "A New Shadow Style technique that recreates part of a broken blade with cursed energy.",
+      "significado": "Short Range",
+      "tipoId": 12,
+      "alcanceId": 1,
+      "usuarioAtualId": "atsuya-kusakabe",
+      "usuarios": [
+        "atsuya-kusakabe"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "simple-barrier",
+      "idApi": 105,
+      "nome": "Simple Barrier",
+      "tipo": "Barrier Techniques",
+      "poder": "Barriers are used to conceal, contain, or deny entry to others within that space.",
+      "significado": "Variable Range",
+      "tipoId": 4,
+      "alcanceId": 4,
+      "usuarioAtualId": "tengen",
+      "usuarios": [
+        "tengen"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "curtain",
+      "idApi": 106,
+      "nome": "Curtain",
+      "tipo": "Barrier Techniques",
+      "poder": "Create a barrier that surrounds a certain area to protect civilians from battlefield.",
+      "significado": "Variable Range",
+      "tipoId": 4,
+      "alcanceId": 4,
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo",
+        "kiyotaka-ijichi",
+        "suguru-geto",
+        "kenjaku-geto-body",
+        "mahito",
+        "utahime-iori",
+        "juzo-kumiya"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "maximum-uzumaki",
+      "idApi": 107,
+      "nome": "Maximum: Uzumaki",
+      "tipo": "Maximum Output",
+      "poder": "The maximum technique of Cursed Spirit Manipulation combines a massive number of collected curses into one powerful attack.",
+      "significado": "Variable Range",
+      "tipoId": 14,
+      "alcanceId": 4,
+      "usuarioAtualId": "suguru-geto",
+      "usuarios": [
+        "suguru-geto",
+        "kenjaku-geto-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "garuda",
+      "idApi": 108,
+      "nome": "Garuda",
+      "tipo": "Shikigami Control",
+      "poder": "Garuda gains virtual mass from Star Rage, becoming Yuki's cursed tool and fighting alongside her.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "yuki-tsukumo",
+      "usuarios": [
+        "yuki-tsukumo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "love-rendezvous",
+      "idApi": 109,
+      "nome": "Love Rendezvous",
+      "tipo": "Innate Technique",
+      "poder": "Cursed technique that marks targets with five 'stars' patterned after the Southern Cross, requiring approach in a set order or causing mutual attraction.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "kirara-hoshi",
+      "usuarios": [
+        "kirara-hoshi"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "body-repel",
+      "idApi": 110,
+      "nome": "Body Repel",
+      "tipo": "Extension Technique",
+      "poder": "A technique where Mahito amplifies a soul’s energy using Soul Multiplicity, then channels the immense output directly at the opponent for a powerful attack.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "mahito",
+      "usuarios": [
+        "mahito"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ember-insects",
+      "idApi": 111,
+      "nome": "Ember Insects",
+      "tipo": "Extension Technique",
+      "poder": "Summons flying curse insects from his head that sting and detonate into fiery explosions.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "jogo",
+      "usuarios": [
+        "jogo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "maximum-meteor",
+      "idApi": 112,
+      "nome": "Maximum: Meteor",
+      "tipo": "Maximum Output",
+      "poder": "Hurls a massive flaming meteor capable of devastating wide areas on impact.",
+      "significado": "Long Range",
+      "tipoId": 14,
+      "alcanceId": 3,
+      "usuarioAtualId": "jogo",
+      "usuarios": [
+        "jogo"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "disaster-tides",
+      "idApi": 113,
+      "nome": "Disaster Tides",
+      "tipo": "Innate Technique",
+      "poder": "Generates and manipulates massive waves of water purely from cursed energy.",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "dagon-real-form",
+      "usuarios": [
+        "dagon-real-form"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "death-swarm",
+      "idApi": 114,
+      "nome": "Death Swarm",
+      "tipo": "Shikigami Control",
+      "poder": "Summons an endless swarm of shikigami.",
+      "significado": "Medium Range",
+      "tipoId": 6,
+      "alcanceId": 2,
+      "usuarioAtualId": "dagon-real-form",
+      "usuarios": [
+        "dagon-real-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "jujutsu-high-barriers",
+      "idApi": 115,
+      "nome": "Jujutsu High Barriers",
+      "tipo": "Barrier Techniques",
+      "poder": "Change building layouts daily to hide school locations; concealment-focused, not strong against infiltration.",
+      "significado": "Medium Range",
+      "tipoId": 4,
+      "alcanceId": 2,
+      "usuarioAtualId": "tengen",
+      "usuarios": [
+        "tengen"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "concealing-barriers",
+      "idApi": 116,
+      "nome": "Concealing Barriers",
+      "tipo": "Barrier Techniques",
+      "poder": "Thousands of shifting doors hide the Tombs entrance, cursed warehouse, and Tengen’s shrine; invite-only access.",
+      "significado": "Long Range",
+      "tipoId": 4,
+      "alcanceId": 3,
+      "usuarioAtualId": "tengen",
+      "usuarios": [
+        "tengen"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "empty-barriers",
+      "idApi": 117,
+      "nome": "Empty Barriers",
+      "tipo": "Barrier Techniques",
+      "poder": "Vacant barriers outlined by hexagonal shells, placed above the Tombs of the Star.",
+      "significado": "Short Range",
+      "tipoId": 4,
+      "alcanceId": 1,
+      "usuarioAtualId": "tengen",
+      "usuarios": [
+        "tengen"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "pure-barriers",
+      "idApi": 118,
+      "nome": "Pure Barriers",
+      "tipo": "Barrier Techniques",
+      "poder": "Superior barriers that enhance cursed spirit suppression and precision; guard key jujutsu sites.",
+      "significado": "Long Range",
+      "tipoId": 4,
+      "alcanceId": 3,
+      "usuarioAtualId": "tengen",
+      "usuarios": [
+        "tengen"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "tool-manipulation",
+      "idApi": 119,
+      "nome": "Tool Manipulation",
+      "tipo": "Innate Technique",
+      "poder": "Telekinetically controls a broomstick for levitation or generating cursed-energy wind gusts.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "momo-nishimiya",
+      "usuarios": [
+        "momo-nishimiya"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "wind-scythe",
+      "idApi": 120,
+      "nome": "Wind Scythe",
+      "tipo": "Extension Technique",
+      "poder": "Uses broom-ground friction to fire a fast, crescent-shaped cursed-energy wind blade with cutting power.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "momo-nishimiya",
+      "usuarios": [
+        "momo-nishimiya"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ultimate-mechamaru",
+      "idApi": 121,
+      "nome": "Ultimate Mechamaru",
+      "tipo": "Extension Technique",
+      "poder": "Kokichi’s mechanical cursed corpse used for combat, missions, and large-scale puppet piloting.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "kokichi-muta",
+      "usuarios": [
+        "kokichi-muta"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "sword-option",
+      "idApi": 122,
+      "nome": "Sword Option",
+      "tipo": "Extension Technique",
+      "poder": "Extends forearm blades and spikes for close-range attacks.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ultra-spin",
+      "idApi": 123,
+      "nome": "Ultra Spin",
+      "tipo": "Extension Technique",
+      "poder": "Spins forearm to pierce targets.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ultra-shield",
+      "idApi": 124,
+      "nome": "Ultra Shield",
+      "tipo": "Extension Technique",
+      "poder": "Blocks incoming attacks with fortified forearm.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "boost-on",
+      "idApi": 125,
+      "nome": "Boost On",
+      "tipo": "Extension Technique",
+      "poder": "Uses elbow-released cursed energy to boost attack speed.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "ultra-cannon",
+      "idApi": 126,
+      "nome": "Ultra Cannon",
+      "tipo": "Extension Technique",
+      "poder": "Fires cursed energy blast from palm.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "mode-albatross",
+      "idApi": 127,
+      "nome": "Mode: Albatross",
+      "tipo": "Extension Technique",
+      "poder": "Adds mouth cannon for combined high-power blasts.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "mode-absolute",
+      "idApi": 128,
+      "nome": "Mode: Absolute",
+      "tipo": "Extension Technique",
+      "poder": "Large puppet capable of massive attacks with stored cursed energy.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "miracle-cannon",
+      "idApi": 129,
+      "nome": "Miracle Cannon",
+      "tipo": "Extension Technique",
+      "poder": "Fires dual-hand blasts consuming two years’ stored cursed energy.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "pigeon-viola",
+      "idApi": 130,
+      "nome": "Pigeon Viola",
+      "tipo": "Extension Technique",
+      "poder": "Five tracking cursed-energy blasts consuming five years’ stored energy.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "mini-mechamaru",
+      "idApi": 131,
+      "nome": "Mini-Mechamaru",
+      "tipo": "Extension Technique",
+      "poder": "Small posthumous communication puppets powered by Kokichi’s remaining cursed energy.",
+      "significado": "Short Range",
+      "tipoId": 2,
+      "alcanceId": 1,
+      "usuarioAtualId": "ultimate-mechamaru",
+      "usuarios": [
+        "ultimate-mechamaru"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "pain-killer",
+      "idApi": 132,
+      "nome": "Pain Killer",
+      "tipo": "Innate Technique",
+      "poder": "Stops existing wounds from worsening by halting bleeding and reducing pain, but can’t heal or prevent new injuries.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "arata-nitta",
+      "usuarios": [
+        "arata-nitta"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "prayer-song",
+      "idApi": 133,
+      "nome": "Prayer Song",
+      "tipo": "Innate Technique",
+      "poder": "Enhances himself and weakens foes by dancing to a personal rhythm that expels curses without using a domain.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "miguel-oduol",
+      "usuarios": [
+        "miguel-oduol"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "hanging-doll-technique",
+      "idApi": 134,
+      "nome": "Hanging Doll Technique",
+      "tipo": "Innate Technique",
+      "poder": "Uses a voodoo doll and noose to fatally hang targets or strike vital points, reflecting damage from the doll onto them.",
+      "significado": "Variable Range",
+      "tipoId": 1,
+      "alcanceId": 4,
+      "usuarioAtualId": "mimiko-hasaba",
+      "usuarios": [
+        "mimiko-hasaba"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cellphone-manipulation-technique",
+      "idApi": 135,
+      "nome": "Cellphone Manipulation Technique",
+      "tipo": "Innate Technique",
+      "poder": "Allows her to manipulate and reposition any photographed subject, including herself, though it quickly exhausts her.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "nanako-hasaba",
+      "usuarios": [
+        "nanako-hasaba"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "mythical-beast-amber",
+      "idApi": 136,
+      "nome": "Mythical Beast Amber",
+      "tipo": "Innate Technique",
+      "poder": "Transforms cursed energy into electricity by reconstructing his flesh, granting immense power but usable only once before his body collapses.",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "takuma-ino",
+      "usuarios": [
+        "takuma-ino"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "judgeman",
+      "idApi": 137,
+      "nome": "Judgeman",
+      "tipo": "Shikigami Control",
+      "poder": "A Lady-Justice-like figure that delivers 'blind justice' by weighing judgment over its targets.",
+      "significado": "Variable Range",
+      "tipoId": 6,
+      "alcanceId": 4,
+      "usuarioAtualId": "hiromi-higuruma",
+      "usuarios": [
+        "hiromi-higuruma"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "airplane-hair",
+      "idApi": 138,
+      "nome": "Airplane Hair",
+      "tipo": "Innate Technique",
+      "poder": "Changes her hair into the shape of a jet plane with fiery boosters strong enough to propel her through the air at high speed.",
+      "significado": "Self",
+      "tipoId": 1,
+      "alcanceId": 5,
+      "usuarioAtualId": "hanyu",
+      "usuarios": [
+        "hanyu"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "helicopter-hair",
+      "idApi": 139,
+      "nome": "Helicopter Hair",
+      "tipo": "Innate Technique",
+      "poder": "Change his hair into a propeller with four blades and can fly around or suspend himself in the air.",
+      "significado": "Self",
+      "tipoId": 1,
+      "alcanceId": 5,
+      "usuarioAtualId": "haba",
+      "usuarios": [
+        "haba"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "insect-wings",
+      "idApi": 140,
+      "nome": "Insect Wings",
+      "tipo": "Extension Technique",
+      "poder": "Constructs insect-like wings for high-speed flight.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "yorozu",
+      "usuarios": [
+        "yorozu"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "liquid-metal",
+      "idApi": 141,
+      "nome": "Liquid Metal",
+      "tipo": "Extension Technique",
+      "poder": "Semi-autonomous cursed metal shaped into versatile weapons.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "yorozu",
+      "usuarios": [
+        "yorozu"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "insect-armor",
+      "idApi": 142,
+      "nome": "Insect Armor",
+      "tipo": "Extension Technique",
+      "poder": "Liquid metal carapace enhancing all physical stats and mid-range control.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "yorozu",
+      "usuarios": [
+        "yorozu"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "true-sphere",
+      "idApi": 143,
+      "nome": "True Sphere",
+      "tipo": "Extension Technique",
+      "poder": "Perfect sphere of infinite pressure that becomes unavoidable in her domain.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "yorozu",
+      "usuarios": [
+        "yorozu"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "contractual-re-creation",
+      "idApi": 144,
+      "nome": "Contractual Re-Creation",
+      "tipo": "Innate Technique",
+      "poder": "Burns a written contract to instantly recreate the described object or service with temporary, commandable effects.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "reggie-star",
+      "usuarios": [
+        "reggie-star"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "scorpion-hair",
+      "idApi": 145,
+      "nome": "Scorpion Hair",
+      "tipo": "Innate Technique",
+      "poder": "Manipulates her scorpion tail-like hair to strike foes, causing only mild irritation.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "remi",
+      "usuarios": [
+        "remi"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "orbiting-shikigami",
+      "idApi": 146,
+      "nome": "Orbiting Shikigami",
+      "tipo": "Shikigami Control",
+      "poder": "Summons grotesque rodent-like shikigami whose orbital tracks around him form an inviolable barrier, making close approach nearly impossible.",
+      "significado": "Medium Range",
+      "tipoId": 6,
+      "alcanceId": 2,
+      "usuarioAtualId": "dhruv-lakdawalla",
+      "usuarios": [
+        "dhruv-lakdawalla"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cursed-energy-discharge",
+      "idApi": 147,
+      "nome": "Cursed Energy Discharge",
+      "tipo": "Innate Technique",
+      "poder": "Can fire concentrated blasts of cursed energy from his cannon-shaped pompadour, maintaining full power even without his technique activated.",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "ryu-ishigori",
+      "usuarios": [
+        "ryu-ishigori"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "granite-blast",
+      "idApi": 148,
+      "nome": "Granite Blast",
+      "tipo": "Extension Technique",
+      "poder": "Unleash a hyper-focused beam of cursed energy with enough destructive force to level multiple city blocks.",
+      "significado": "Long Range",
+      "tipoId": 2,
+      "alcanceId": 3,
+      "usuarioAtualId": "ryu-ishigori",
+      "usuarios": [
+        "ryu-ishigori"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "missile-fist",
+      "idApi": 149,
+      "nome": "Missile Fist",
+      "tipo": "Innate Technique",
+      "poder": "Conjure giant fists propelled by cursed energy like missiles.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "jinichi-zenin",
+      "usuarios": [
+        "jinichi-zenin"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "paralize-gaze",
+      "idApi": 150,
+      "nome": "Paralize Gaze",
+      "tipo": "Innate Technique",
+      "poder": "Envelops anyone he gazes upon in an immobilizing aura.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "ranta-zenin",
+      "usuarios": [
+        "ranta-zenin"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "earth-manipulation",
+      "idApi": 151,
+      "nome": "Earth Manipulation",
+      "tipo": "Innate Technique",
+      "poder": "Chojuro can shape terrain into giant stone constructs for mid-range restraint and offense.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "chojuro-zenin",
+      "usuarios": [
+        "chojuro-zenin"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "dark-claws",
+      "idApi": 152,
+      "nome": "Dark Claws",
+      "tipo": "Innate Technique",
+      "poder": "Morphs fingers into dark claws for close-range slashing attacks, though effectiveness is unclear.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "chizuru-hari",
+      "usuarios": [
+        "chizuru-hari"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "heart-catch",
+      "idApi": 153,
+      "nome": "Heart Catch",
+      "tipo": "Innate Technique",
+      "poder": "Creates a giant virtual hand that grabs, throws, or crushes targets from afar.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "larue",
+      "usuarios": [
+        "larue"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cutie-honey",
+      "idApi": 154,
+      "nome": "Cutie Honey",
+      "tipo": "Extension Technique",
+      "poder": "Forces a previously 'Heart Caught' target to fixate on Larue, distracting them with heart-shaped pupils.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "larue",
+      "usuarios": [
+        "larue"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "seance-technique",
+      "idApi": 155,
+      "nome": "Séance Technique",
+      "tipo": "Innate Technique",
+      "poder": "Can summon the body or soul information from a deceased person using their corpse. This allows her to shape-shift herself or a willing participant into that person.",
+      "significado": "Short Range",
+      "tipoId": 1,
+      "alcanceId": 1,
+      "usuarioAtualId": "ogami",
+      "usuarios": [
+        "ogami"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "obstacle-removal",
+      "idApi": 156,
+      "nome": "Obstacle Removal",
+      "tipo": "Innate Technique",
+      "poder": "Ganesha’s technique removes 'obstacles' by binding and displacing the conceptual target of its ability.",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "ganesha",
+      "usuarios": [
+        "ganesha"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "gravestone-technique",
+      "idApi": 157,
+      "nome": "Gravestone Technique",
+      "tipo": "Innate Technique",
+      "poder": "Traps the target in a coffin, crushes it with a gravestone, then triggers a lethal countdown.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "smallpox-deity",
+      "usuarios": [
+        "smallpox-deity"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "cursed-cockroaches",
+      "idApi": 158,
+      "nome": "Cursed Cockroaches",
+      "tipo": "Innate Technique",
+      "poder": "Kurourushi commands swarms of man-eating cockroaches reinforced with cursed energy, capable of stripping flesh in seconds.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "kurourushi",
+      "usuarios": [
+        "kurourushi"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "parthenogenesis",
+      "idApi": 159,
+      "nome": "Parthenogenesis",
+      "tipo": "Extension Technique",
+      "poder": "Devoured flesh triggers self-reproduction, allowing Kurourushi to spawn offspring and transfer its cursed energy upon death.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "kurourushi",
+      "usuarios": [
+        "kurourushi"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "earthen-insect-trance",
+      "idApi": 160,
+      "nome": "Earthen Insect Trance",
+      "tipo": "Extension Technique",
+      "poder": "Summons flying insect curses carrying liquid sacs that burst to impair targets’ vision.",
+      "significado": "Medium Range",
+      "tipoId": 2,
+      "alcanceId": 2,
+      "usuarioAtualId": "kurourushi",
+      "usuarios": [
+        "kurourushi"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "moon-dregs",
+      "idApi": 161,
+      "nome": "Moon Dregs",
+      "tipo": "Innate Technique",
+      "poder": "A jellyfish-like shikigami that paralyzes with cursed energy poison from its tendrils, leaving burning black marks, and can also pierce flesh with spiked stingers.",
+      "significado": "Medium Range",
+      "tipoId": 1,
+      "alcanceId": 2,
+      "usuarioAtualId": "junpei-yoshino",
+      "usuarios": [
+        "junpei-yoshino"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "grasshopper-physiology",
+      "idApi": 162,
+      "nome": "Grasshopper Physiology",
+      "tipo": "Cursed Spirit Ability",
+      "poder": "Superior arms, jaws, and senses; adapts insect traits for combat.",
+      "significado": "Self",
+      "tipoId": 13,
+      "alcanceId": 5,
+      "usuarioAtualId": "ko-guy",
+      "usuarios": [
+        "ko-guy"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "enhanced-jumping-biting",
+      "idApi": 163,
+      "nome": "Enhanced Jumping & Biting",
+      "tipo": "Cursed Spirit Ability",
+      "poder": "Super jumps and powerful bites, strong enough to cut metal.",
+      "significado": "Short Range",
+      "tipoId": 13,
+      "alcanceId": 1,
+      "usuarioAtualId": "ko-guy",
+      "usuarios": [
+        "ko-guy"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "black-mucus",
+      "idApi": 164,
+      "nome": "Black Mucus",
+      "tipo": "Cursed Spirit Ability",
+      "poder": "Spits cursed mucus that spreads and corrodes like a plague.",
+      "significado": "Medium Range",
+      "tipoId": 13,
+      "alcanceId": 2,
+      "usuarioAtualId": "ko-guy",
+      "usuarios": [
+        "ko-guy"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "expandable-abdomen",
+      "idApi": 165,
+      "nome": "Expandable Abdomen",
+      "tipo": "Cursed Spirit Ability",
+      "poder": "Extends abdomen tip up to 3× length to stab enemies.",
+      "significado": "Short Range",
+      "tipoId": 13,
+      "alcanceId": 1,
+      "usuarioAtualId": "ko-guy",
+      "usuarios": [
+        "ko-guy"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "unblockable-drumming-beat",
+      "idApi": 166,
+      "nome": "Unblockable Drumming Beat",
+      "tipo": "Extension Technique",
+      "poder": "The impact of the hit sends a shockwave through the user's guard, so they feel the damage even if they defend.",
+      "significado": "Short Range",
+      "tipoId": 2,
+      "alcanceId": 1,
+      "usuarioAtualId": "panda",
+      "usuarios": [
+        "panda"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "gorilla-mode",
+      "idApi": 167,
+      "nome": "Gorilla Mode",
+      "tipo": "Extension Technique",
+      "poder": "Panda can transform into a muscular gorilla, is much stronger and faster in this form but at the cost of rapidly draining his cursed energy.",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "panda",
+      "usuarios": [
+        "panda"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "triceratops-mode",
+      "idApi": 168,
+      "nome": "Triceratops Mode",
+      "tipo": "Extension Technique",
+      "poder": "Panda can transform into a bipedal Triceratops, but this form's abilities have not been displayed and its capabilities are unknown",
+      "significado": "Self",
+      "tipoId": 2,
+      "alcanceId": 5,
+      "usuarioAtualId": "panda",
+      "usuarios": [
+        "panda"
+      ],
+      "elegivelInicial": false,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "boogie-woogie-revised",
+      "idApi": 169,
+      "nome": "Boogie Woogie: Revised",
+      "tipo": "Innate Technique",
+      "poder": "Through a binding vote, Aoi changed the condition for activating Boogie Woogie after losing a hand, improving its technique to 50 exchanges per second and increasing its range and targets.",
+      "significado": "Long Range",
+      "tipoId": 1,
+      "alcanceId": 3,
+      "usuarioAtualId": "aoi-todo",
+      "usuarios": [
+        "aoi-todo"
+      ],
+      "elegivelInicial": true,
+      "origem": "tecnica",
+      "verificar": false
+    },
+    {
+      "id": "dominio-unlimited-void",
+      "idApi": 1,
+      "nome": "Unlimited Void",
+      "tipo": "Expansão de Domínio",
+      "poder": "Traps targets in an infinite void space that overwhelms them with endless information, rendering them completely immobile.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "satoru-gojo",
+      "usuarios": [
+        "satoru-gojo"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-malevolent-shrine",
+      "idApi": 2,
+      "nome": "Malevolent Shrine",
+      "tipo": "Expansão de Domínio",
+      "poder": "Unleashes relentless slashing and destructive cursed energy over a wide area, hitting all targets with Cleave and Dismantle without a visible barrier.",
+      "significado": "Barrierless (up to ~200 m radius)",
+      "usuarioAtualId": "ryomen-sukuna-yujis-body",
+      "usuarios": [
+        "ryomen-sukuna-yujis-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-coffin-of-the-iron-mountain",
+      "idApi": 3,
+      "nome": "Coffin of the Iron Mountain",
+      "tipo": "Expansão de Domínio",
+      "poder": "Covers the area in a volcanic interior of superheated earth and lava, instantly combusting and incinerating normal sorcerers.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "jogo",
+      "usuarios": [
+        "jogo"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-horizon-of-the-captivating-skandha",
+      "idApi": 4,
+      "nome": "Horizon of the Captivating Skandha",
+      "tipo": "Expansão de Domínio",
+      "poder": "Creates a beach/ocean domain where the user can manipulate vast amounts of water and summon fish-like shikigami for coordinated attacks.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "dagon-real-form",
+      "usuarios": [
+        "dagon-real-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-chimera-shadow-garden",
+      "idApi": 5,
+      "nome": "Chimera Shadow Garden",
+      "tipo": "Expansão de Domínio",
+      "poder": "Fills the space with thick, fluid shadows under the user’s control, allowing summoning of multiple shikigami and advanced shadow techniques.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "megumi-fushiguro",
+      "usuarios": [
+        "megumi-fushiguro"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-self-embodiment-of-perfection",
+      "idApi": 6,
+      "nome": "Self-Embodiment of Perfection",
+      "tipo": "Expansão de Domínio",
+      "poder": "Surrounds targets with giant shadowy hands and grants the user direct, touchless soul manipulation over anyone inside.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "mahito",
+      "usuarios": [
+        "mahito"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-deadly-sentencing",
+      "idApi": 7,
+      "nome": "Deadly Sentencing",
+      "tipo": "Expansão de Domínio",
+      "poder": "Establishes a courtroom domain where a shikigami judge issues verdicts; guilty targets are executed instantly by the domain’s rules.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "hiromi-higuruma",
+      "usuarios": [
+        "hiromi-higuruma"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-idle-death-gamble",
+      "idApi": 8,
+      "nome": "Idle Death Gamble",
+      "tipo": "Expansão de Domínio",
+      "poder": "Envelops participants in a high-stakes pachinko game; hitting the jackpot grants the user full, temporary restoration and surge of cursed energy.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "kinji-hakari",
+      "usuarios": [
+        "kinji-hakari"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-time-cell-moon-palace",
+      "idApi": 9,
+      "nome": "Time Cell Moon Palace",
+      "tipo": "Expansão de Domínio",
+      "poder": "Forces targets to move by 24 fps animation rules; failure to comply causes cellular freeze and severe physical disruption.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "naoya-zenin-vengeful-cursed-spirit-form",
+      "usuarios": [
+        "naoya-zenin-vengeful-cursed-spirit-form"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-womb-profusion",
+      "idApi": 10,
+      "nome": "Womb Profusion",
+      "tipo": "Expansão de Domínio",
+      "poder": "Summons a giant pillar of cursed spirits that builds up and unleashes a devastating blast of concentrated cursed energy.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "kenjaku-geto-body",
+      "usuarios": [
+        "kenjaku-geto-body"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-threefold-affliction",
+      "idApi": 11,
+      "nome": "Threefold Affliction",
+      "tipo": "Expansão de Domínio",
+      "poder": "Fills the domain with floating mushroom-like appendages that guarantee all constructed cursed attacks will unfailingly strike their targets.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "yorozu",
+      "usuarios": [
+        "yorozu"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-authentic-mutual-love",
+      "idApi": 12,
+      "nome": "Authentic Mutual Love",
+      "tipo": "Expansão de Domínio",
+      "poder": "Scatters cross-shaped debris and katanas; allows unlimited use of all copied techniques within the domain, each attack guaranteed to hit.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "yuta-okkotsu",
+      "usuarios": [
+        "yuta-okkotsu"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-hometown-domain",
+      "idApi": 13,
+      "nome": "Hometown Domain",
+      "tipo": "Expansão de Domínio",
+      "poder": "Perfectly recreates Yuji’s hometown in intricate detail, the sure-hit effect targets opponents directly with his soul-rending Dismantle, bypassing the need for physical contact.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "yuji-itadori",
+      "usuarios": [
+        "yuji-itadori"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-shining-sea-of-growing-branches",
+      "idApi": 14,
+      "nome": "Shining Sea of Growing Branches",
+      "tipo": "Expansão de Domínio",
+      "poder": "Hanami’s Domain Expansion fires a cursed energy beam from their left arm, triggered by charging the shoulder flower.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "hanami",
+      "usuarios": [
+        "hanami"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-finger-bearers-incomplete-domain",
+      "idApi": 15,
+      "nome": "Finger Bearer's Incomplete Domain",
+      "tipo": "Expansão de Domínio",
+      "poder": "Manifest a warped, technique-less domain from birth, amplifying their power but lacking a sure-hit.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "finger-bearers",
+      "usuarios": [
+        "finger-bearers"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-graveyard-domain",
+      "idApi": 16,
+      "nome": "Graveyard Domain",
+      "tipo": "Expansão de Domínio",
+      "poder": "Summons a graveyard domain that guarantees death once its cursed technique conditions are fulfilled.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "smallpox-deity",
+      "usuarios": [
+        "smallpox-deity"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-kuchisake-onnas-simple-domain",
+      "idApi": 17,
+      "nome": "Kuchisake-Onna’s Simple Domain",
+      "tipo": "Expansão de Domínio",
+      "poder": "Forces a non-violence vow until her question is answered, after which she attacks with conjured scissors.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "kushisake-onna",
+      "usuarios": [
+        "kushisake-onna"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    },
+    {
+      "id": "dominio-miyos-simple-domain",
+      "idApi": 18,
+      "nome": "Miyo’s Simple Domain",
+      "tipo": "Expansão de Domínio",
+      "poder": "Rokujushi's simple domain is conjured purely for the purpose of engaging in sumo wrestling and includes a barrier focused on nothing else.",
+      "significado": "Enclosed barrier (surrounding area)",
+      "usuarioAtualId": "kushisake-onna",
+      "usuarios": [
+        "kushisake-onna"
+      ],
+      "elegivelInicial": false,
+      "origem": "dominio",
+      "verificar": false
+    }
+  ]
+}

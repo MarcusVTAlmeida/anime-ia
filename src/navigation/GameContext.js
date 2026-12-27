@@ -7,17 +7,14 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  gerarTurno,
-  obterConfigIA,
-  obterStatusModelos,
-} from '../ai/aiClient';
+import { gerarTurno, obterConfigIA } from '../ai/aiClient';
 import {
   atualizarResumoDaHistoria,
   registrarAcontecimentos,
   registrarTurno,
 } from '../ai/memory';
 import {
+  contarTurnosNoMesmoLocal,
   montarPrompt,
   montarPromptAbertura,
   montarPromptEpilogo,
@@ -27,14 +24,33 @@ import {
   MAX_HISTORICO_ACOES,
   MAX_HISTORICO_NARRATIVO,
   aplicarMudancas,
+  aplicarPoderesIniciais,
   atualizarCampanha,
+  concederRecompensa,
   criarCampanha,
+  usarItemConsumivel,
   validarCampanha,
+  validarPersonagem,
 } from '../engine/estado';
+import { concluirMissoes } from '../engine/missoes';
 import { validarMundo } from '../engine/worldRules';
+import {
+  OBJETIVO_TURNOS_CRITICOS,
+  normalizarEtapasObjetivo,
+} from '../engine/objetivoCentral';
+import {
+  interpretarAcaoCombate,
+  recompensaDoCombate,
+} from '../engine/combate';
+import { resolverAcaoCombateNoMundo } from '../engine/combateHistoria';
 import { sugerirEventoProcedural } from '../engine/procedural';
 import { eventoRepetido, normalizarEventos } from '../engine/eventLog';
+import { obterIdiomaGlobal, traduzir, traduzirLivre } from '../i18n';
 import { salvarEpilogoPendente } from '../services/firebaseSync';
+import { enviarPontuacaoDesafio } from '../services/rankingDesafio';
+import { obterRegistroTemporada, registrarParticipacaoTemporada } from '../services/temporadaDesafio';
+import { registrarDiaJogado } from '../services/sequencia';
+import { registrarEvento } from '../services/telemetria';
 import {
   carregarCampanha,
   carregarPersonagem,
@@ -44,6 +60,7 @@ import {
 } from '../services/gameStorage';
 import { carregarMundo, removerMundo, salvarMundo } from '../services/worldStorage';
 import { getUniverso } from '../universes';
+import { obterTermosUniverso } from '../universes/termos';
 import { obterTema } from '../ui/tema';
 
 /**
@@ -202,10 +219,17 @@ function construirEpilogoLocal({ universo, personagem, mundo, causa }) {
     );
   });
 
+  const vitoriaPorObjetivo = /^Objetivo concluído/i.test(String(causa || ''));
+  const aberturaEpilogo = vitoriaPorObjetivo
+    ? `A jornada de ${
+        personagem?.nome || 'o protagonista'
+      } cumpriu seu objetivo. ${causa ? `Registro: ${causa}.` : ''}`
+    : `A jornada de ${personagem?.nome || 'o navegante'} terminou. ${
+        causa ? `A causa registrada foi: ${causa}.` : ''
+      }`;
+
   return [
-    `A jornada de ${personagem?.nome || 'o navegante'} terminou. ${
-      causa ? `A causa registrada foi: ${causa}.` : ''
-    }`,
+    aberturaEpilogo,
     `Os registros da aventura guardam ${
       feitos.length
         ? feitos.join('; ')
@@ -216,7 +240,7 @@ function construirEpilogoLocal({ universo, personagem, mundo, causa }) {
         ? `incluem ${vinculos.slice(0, 6).join('; ')}`
         : 'foram poucos, mas o mar guarda as marcas de quem passou'
     }.`,
-    'O mar de One Piece continua, com outras histórias, outras escolhas e outros navegantes. O destino do cânone não termina aqui.',
+    'A história continua, com outras jornadas, outras escolhas e outros protagonistas. O destino do cânone não termina aqui.',
   ].join('\n\n');
 }
 
@@ -315,6 +339,36 @@ function iaRemotaDisponivel() {
   );
 }
 
+function inicioCampanhaDesafio(campanha) {
+  return Boolean(campanha?.inicio?.desafio && campanha?.inicio?.semana);
+}
+
+// Todo turno marca o dia na chama; se já existe resultado no desafio da
+// semana, a pontuação é reenviada com o bônus de constância atualizado.
+async function registrarTurnoNoRanking({ personagem, campanha, mundo }) {
+  const inicio = campanha?.inicio;
+  const resumo = await registrarDiaJogado();
+  let registro = null;
+  if (inicioCampanhaDesafio(campanha)) {
+    registro = await registrarParticipacaoTemporada({
+      semana: inicio.semana,
+      personagem,
+      campanha,
+      mundo,
+    });
+  } else {
+    registro = await obterRegistroTemporada(resumo.semana);
+  }
+  if (!registro || !registro.turnos) {
+    return;
+  }
+  await enviarPontuacaoDesafio({
+    semana: registro.semana || inicio?.semana || resumo.semana,
+    registro,
+    diasAtivos: resumo.diasNaSemana,
+  });
+}
+
 function limitarMudancasDaAbertura(mundoResposta) {
   if (!mundoResposta || typeof mundoResposta !== 'object') {
     return {};
@@ -333,6 +387,11 @@ function limitarMudancasDaAbertura(mundoResposta) {
     eventoTipo: 'inicial',
     eventoOrigem: 'inicial',
     eventoCausaId: null,
+    combate: null,
+    missoesConcluidas: [],
+    objetivoMarco: null,
+    objetivoRetrocesso: false,
+    objetivoConcluido: false,
   };
 }
 
@@ -346,16 +405,19 @@ async function gerarTextoEpilogo({
 }) {
   if (iaRemotaDisponivel()) {
     try {
+      const perfil = inicioCampanhaDesafio(campanha) ? 'desafio' : 'normal';
       const promptEpilogo = montarPromptEpilogo({
         universo,
         personagem,
         campanha,
         mundo,
         causa,
+        maximoConhecimento: perfil === 'desafio',
       });
       const respostaEpilogo = await gerarTurno({
         prompt: promptEpilogo,
         universoId,
+        perfil,
         limites: universo.config.limites,
         contexto: {
           universo,
@@ -409,16 +471,23 @@ async function gerarAberturaComIA({
     locaisValidos: (universo.locais || []).map(local => local.id),
     locais: universo.locais || [],
     npcs: universo.npcs || [],
+    personagem,
+    universo,
+    bloquearCombate: true,
     pistas: campanha.pistas || [],
     segredos: campanha.segredos || [],
     sugestaoProcedural: null,
   };
 
+  const perfilAbertura = inicioCampanhaDesafio(campanha)
+    ? 'desafio'
+    : 'normal';
   const chamar = promptDoTurno =>
     gerarTurno({
       prompt: promptDoTurno,
       universoId,
       tarefa: 'abertura',
+      perfil: perfilAbertura,
       limites: universo.config.limites,
       contexto: {
         universo,
@@ -432,6 +501,27 @@ async function gerarAberturaComIA({
     });
 
   const finalizarComAberturaLocal = async aviso => {
+    const idioma = obterIdiomaGlobal();
+    let narrativaLocal =
+      campanha?.inicio?.abertura || campanha.narrativaAtual || '';
+    let escolhasLocais = campanha?.escolhasAtuais?.length
+      ? campanha.escolhasAtuais
+      : campanha?.inicio?.escolhas || [];
+    // A abertura procedural é escrita em PT. Para quem usa EN/ES, o fallback
+    // local usa a cena inicial traduzida do universo em vez de mostrar PT.
+    if (idioma !== 'pt' && universo?.config?.cenaInicial?.narrativa) {
+      const cena = universo.config.cenaInicial;
+      const narrativaTraduzida = traduzirLivre(idioma, cena.narrativa);
+      if (narrativaTraduzida) {
+        narrativaLocal = narrativaTraduzida;
+      }
+      const escolhasTraduzidas = Array.isArray(cena.escolhas)
+        ? cena.escolhas.map(escolha => traduzirLivre(idioma, escolha))
+        : [];
+      if (escolhasTraduzidas.length) {
+        escolhasLocais = escolhasTraduzidas;
+      }
+    }
     const resultado = atualizarCampanha(
       campanha,
       {
@@ -439,12 +529,8 @@ async function gerarAberturaComIA({
           status: 'local',
           origem: 'local',
           geradaEm: new Date().toISOString(),
-          narrativa:
-            campanha?.inicio?.abertura || campanha.narrativaAtual || '',
-          escolhas:
-            campanha?.escolhasAtuais?.length
-              ? campanha.escolhasAtuais
-              : campanha?.inicio?.escolhas || [],
+          narrativa: narrativaLocal,
+          escolhas: escolhasLocais,
           aviso,
         },
       },
@@ -469,7 +555,13 @@ async function gerarAberturaComIA({
 
   let prompt;
   try {
-    prompt = montarPromptAbertura({ universo, personagem, campanha, mundo });
+    prompt = montarPromptAbertura({
+      universo,
+      personagem,
+      campanha,
+      mundo,
+      maximoConhecimento: perfilAbertura === 'desafio',
+    });
   } catch (erro) {
     return finalizarComAberturaLocal(
       mensagemDeErro(erro, 'A abertura local foi mantida.'),
@@ -483,8 +575,14 @@ async function gerarAberturaComIA({
     return finalizarComAberturaLocal(
       mensagemDeErro(
         erro,
-        'A IA não respondeu; a abertura local foi mantida.',
+        'O narrador não respondeu; a abertura local foi mantida.',
       ),
+    );
+  }
+
+  if (resposta.aviso === 'offline') {
+    return finalizarComAberturaLocal(
+      traduzir(obterIdiomaGlobal(), 'ia.offlineFallback'),
     );
   }
 
@@ -516,7 +614,7 @@ async function gerarAberturaComIA({
         resultadoTemViolacaoGrave(segundoResultado)
       ) {
         return finalizarComAberturaLocal(
-          'A IA propôs uma abertura fora do cânone; a abertura local foi mantida.',
+          'A abertura sugerida fugiu do cânone; a abertura local foi mantida.',
         );
       }
 
@@ -526,7 +624,7 @@ async function gerarAberturaComIA({
       return finalizarComAberturaLocal(
         mensagemDeErro(
           erro,
-          'A IA não respondeu; a abertura local foi mantida.',
+          'O narrador não respondeu; a abertura local foi mantida.',
         ),
       );
     }
@@ -616,9 +714,9 @@ export function GameProvider({ universoId, personagemId, children }) {
   const [mundo, setMundo] = useState(null);
   const [pensando, setPensando] = useState(false);
   const [erroTurno, setErroTurno] = useState(null);
+  const [semConexao, setSemConexao] = useState(false);
   const [salvandoMissoes, setSalvandoMissoes] = useState(false);
   const [preparandoAbertura, setPreparandoAbertura] = useState(false);
-  const [modeloAtual, setModeloAtual] = useState(null);
   const [modeloResposta, setModeloResposta] = useState(null);
   const turnoEmAndamento = useRef(false);
 
@@ -628,14 +726,6 @@ export function GameProvider({ universoId, personagemId, children }) {
     async function carregarSessao() {
       setCarregando(true);
       setErroCarga(null);
-
-      obterStatusModelos()
-        .then(status => {
-          if (ativo && status?.principal) {
-            setModeloAtual(status.principal);
-          }
-        })
-        .catch(() => {});
 
       try {
         if (!universo) {
@@ -730,6 +820,7 @@ export function GameProvider({ universoId, personagemId, children }) {
             {
               seed: inicio.seed || campanhaSalva.seed,
               nivelDivergencia: inicio.nivelDivergencia,
+              poderesIniciais: inicio.poderesIniciais,
             },
           );
 
@@ -751,6 +842,27 @@ export function GameProvider({ universoId, personagemId, children }) {
         let personagemFinal = personagemSalvo;
         let campanhaFinal = campanhaSalva;
         let mundoFinal = mundoSalvo;
+
+        if (personagemFinal) {
+          const poderesIniciais = campanhaSalva?.inicio?.poderesIniciais;
+          const preparado = aplicarPoderesIniciais(
+            personagemFinal,
+            poderesIniciais,
+            universo,
+          );
+
+          if (
+            JSON.stringify(preparado.personagem) !==
+            JSON.stringify(personagemFinal)
+          ) {
+            personagemFinal = preparado.personagem;
+            try {
+              await salvarPersonagem(personagemFinal);
+            } catch {
+              // O personagem normalizado segue válido em memória.
+            }
+          }
+        }
 
         if (
           campanhaFinal?.aberturaIA?.status === 'pendente' &&
@@ -811,7 +923,7 @@ export function GameProvider({ universoId, personagemId, children }) {
   }, [universo, universoId, personagemId]);
 
   const executarTurno = useCallback(
-    async acaoBruta => {
+    async (acaoBruta, opcoes = {}) => {
       const acao = String(acaoBruta || '').trim();
 
       if (!universo || !personagem || !campanha) {
@@ -840,13 +952,259 @@ export function GameProvider({ universoId, personagemId, children }) {
       setPensando(true);
       setErroTurno(null);
 
-      obterStatusModelos()
-        .then(status => {
-          if (status?.principal) {
-            setModeloAtual(status.principal);
+      async function resolverCombateDoTurno(mundoAtual, acaoTexto, tipoForcado) {
+        const idiomaAtual = obterIdiomaGlobal();
+        const tipo = interpretarAcaoCombate(acaoTexto, tipoForcado);
+        const nomeInimigoInicial =
+          mundoAtual?.combate?.inimigo?.nome || 'Inimigo';
+        const textoNormalizado = String(acaoTexto || '').trim().toLowerCase();
+        const acaoExibida =
+          tipoForcado || ['atacar', 'defender', 'fugir'].includes(textoNormalizado)
+            ? traduzir(idiomaAtual, `combate.${tipo}`)
+            : acaoTexto;
+
+        const resolucao = resolverAcaoCombateNoMundo({
+          mundo: mundoAtual,
+          personagem,
+          acao: tipo,
+          universo,
+          resumos: {
+            vitoria: traduzir(idiomaAtual, 'combate.eventVictory', {
+              nome: nomeInimigoInicial,
+            }),
+            fuga: traduzir(idiomaAtual, 'combate.eventFlee', {
+              nome: nomeInimigoInicial,
+            }),
+            derrota: traduzir(idiomaAtual, 'combate.eventDefeat', {
+              nome: nomeInimigoInicial,
+            }),
+          },
+          memoriaDerrotado: traduzir(idiomaAtual, 'combate.npcDefeated'),
+        });
+
+        const mundoFinal = resolucao.mundo;
+        let personagemFinal = resolucao.personagem;
+        const resultadoFinal = resolucao.resultado || null;
+        const nomeInimigoFinal =
+          mundoFinal?.combate?.inimigo?.nome || nomeInimigoInicial;
+        const escolhas = resultadoFinal
+          ? [
+              traduzir(idiomaAtual, 'combate.continue'),
+              traduzir(idiomaAtual, 'combate.observe'),
+            ]
+          : [
+              traduzir(idiomaAtual, 'combate.attack'),
+              traduzir(idiomaAtual, 'combate.defend'),
+              traduzir(idiomaAtual, 'combate.flee'),
+            ];
+
+        let narrativa = (resolucao.eventos || [])
+          .map(linha => traduzirLivre(idiomaAtual, linha))
+          .join('\n');
+        const avisos = [];
+        let recompensa = null;
+
+        const progresso = concederRecompensa(
+          personagemFinal,
+          { xp: 10 },
+          universo,
+        );
+        if (progresso.alterado) {
+          personagemFinal = progresso.personagem;
+        }
+        let subiuNivel = progresso.subiuNivel;
+
+        if (resultadoFinal === 'vitoria') {
+          const bonus = recompensaDoCombate(resultadoFinal, resolucao.combate);
+          const progressoBonus = concederRecompensa(
+            personagemFinal,
+            bonus,
+            universo,
+          );
+          if (progressoBonus.alterado) {
+            personagemFinal = progressoBonus.personagem;
           }
-        })
-        .catch(() => {});
+          subiuNivel = subiuNivel || progressoBonus.subiuNivel;
+          recompensa = {
+            xp: 10 + bonus.xp,
+            moeda: bonus.moeda,
+            subiuNivel,
+          };
+          if (narrativa) {
+            narrativa = `${narrativa}\n\n${traduzir(
+              idiomaAtual,
+              'combate.reward',
+              {
+                xp: bonus.xp,
+                moeda: bonus.moeda,
+                moedaNome:
+                  personagemFinal.nomeMoeda ||
+                  universo?.config?.criacao?.nomeMoeda ||
+                  '',
+              },
+            )}`;
+          }
+        }
+
+        const novaMemoria = registrarTurno(campanha.memoria, {
+          acao: acaoExibida,
+          narrativa,
+        });
+        const nomesPersonagens = {};
+        if (mundoFinal?.combate?.inimigo?.id) {
+          nomesPersonagens[mundoFinal.combate.inimigo.id] = nomeInimigoFinal;
+        }
+        const memoriaDoTurno = registrarAcontecimentos(novaMemoria, {
+          acao: acaoExibida,
+          evento: resolucao.eventoFinal,
+          alteracoes: null,
+          personagens: mundoFinal?.personagens || {},
+          nomesPersonagens,
+          nomeLocal: nomeDoLocal(universo, mundoFinal?.jogador?.localAtual),
+        });
+        const diario = diarioDoMundo(mundoFinal);
+        const historicoAcoes = [
+          ...(Array.isArray(campanha.historicoAcoes)
+            ? campanha.historicoAcoes
+            : []),
+          acaoExibida,
+        ].slice(-MAX_HISTORICO_ACOES);
+        const resumoDaHistoria = atualizarResumoDaHistoria({
+          resumoAtual: campanha.resumoDaHistoria,
+          diario,
+          historicoAcoes,
+          totalTurnos: memoriaDoTurno.totalTurnos,
+        });
+        const historicoNarrativo = [
+          ...(Array.isArray(campanha.historicoNarrativo)
+            ? campanha.historicoNarrativo
+            : []),
+          {
+            numero: memoriaDoTurno.totalTurnos,
+            acao: acaoExibida,
+            narrativa,
+            escolhas,
+            em: new Date().toISOString(),
+          },
+        ].slice(-MAX_HISTORICO_NARRATIVO);
+
+        const campanhaAtualizada = atualizarCampanha(
+          campanha,
+          {
+            narrativaAtual: narrativa,
+            escolhasAtuais: escolhas,
+            memoria: memoriaDoTurno,
+            diario,
+            resumoDaHistoria,
+            historicoAcoes,
+            historicoNarrativo,
+          },
+          universo,
+        );
+        if (!campanhaAtualizada.valido) {
+          throw new Error(
+            'O turno de combate não passou na validação do motor.',
+          );
+        }
+
+        const morreu =
+          personagemFinal.vida <= 0 || resultadoFinal === 'derrota';
+
+        registrarTurnoNoRanking({
+          personagem: personagemFinal,
+          campanha: campanhaAtualizada.campanha,
+          mundo: mundoFinal,
+        }).catch(() => {});
+
+        if (morreu) {
+          const causa = `Derrota em combate contra ${nomeInimigoFinal}`;
+          const textoEpilogo = await gerarTextoEpilogo({
+            universo,
+            universoId,
+            personagem: personagemFinal,
+            campanha: campanhaAtualizada.campanha,
+            mundo: mundoFinal,
+            causa,
+          });
+          await salvarEpilogoPendente({
+            universoId,
+            personagemId: personagemFinal.id,
+            personagemNome: personagemFinal.nome,
+            causaMorte: causa,
+            texto: textoEpilogo,
+            criadoEm: new Date().toISOString(),
+          });
+          await removerPersonagem(personagemFinal.id);
+          await removerMundo(universoId, personagemFinal.id);
+
+          const campanhaFinal = campanhaComEpilogo(
+            campanhaAtualizada.campanha,
+            textoEpilogo,
+            causa,
+          );
+          setPersonagem(personagemFinal);
+          setCampanha(campanhaFinal);
+          setMundo(mundoFinal);
+
+          return {
+            ok: true,
+            narrativa: textoEpilogo,
+            escolhas: [],
+            combate: mundoFinal?.combate || null,
+            recompensa,
+            aviso: null,
+            avisos: [
+              ...avisos,
+              'A jornada deste personagem terminou. Comece uma nova história.',
+            ],
+          };
+        }
+
+        await Promise.all([
+          salvarPersonagem(personagemFinal),
+          salvarCampanha(campanhaAtualizada.campanha),
+          mundoFinal
+            ? salvarMundo(universoId, personagemFinal.id, mundoFinal)
+            : Promise.resolve(),
+        ]);
+        setPersonagem(personagemFinal);
+        setCampanha(campanhaAtualizada.campanha);
+        if (mundoFinal) {
+          setMundo(mundoFinal);
+        }
+
+        registrarEvento('turn_completed', {
+          universoId,
+          turno: campanhaAtualizada.campanha?.memoria?.totalTurnos || 0,
+          combate: true,
+        });
+
+        return {
+          ok: true,
+          narrativa,
+          escolhas,
+          combate: mundoFinal?.combate || null,
+          recompensa,
+          aviso: null,
+          avisos,
+        };
+      }
+
+      if (mundo?.combate?.ativo) {
+        try {
+          return await resolverCombateDoTurno(mundo, acao, opcoes?.combate);
+        } catch (erro) {
+          const mensagem = mensagemDeErro(
+            erro,
+            'Não foi possível resolver o turno de combate; tente novamente.',
+          );
+          setErroTurno(mensagem);
+          return { ok: false, aviso: mensagem };
+        } finally {
+          turnoEmAndamento.current = false;
+          setPensando(false);
+        }
+      }
 
       try {
         const mundoAtual = mundo;
@@ -856,6 +1214,9 @@ export function GameProvider({ universoId, personagemId, children }) {
           acao,
           turno: Number(campanha.memoria?.totalTurnos || 0) + 1,
         });
+        const perfilTurno = inicioCampanhaDesafio(campanha)
+          ? 'desafio'
+          : 'normal';
         const prompt = montarPrompt({
           universo,
           personagem,
@@ -866,12 +1227,14 @@ export function GameProvider({ universoId, personagemId, children }) {
           mundo: mundoAtual,
           campanha,
           sugestaoProcedural,
+          maximoConhecimento: perfilTurno === 'desafio',
         });
 
-        const chamarIA = promptDoTurno =>
-          gerarTurno({
+        const chamarIA = async promptDoTurno => {
+          const respostaTurno = await gerarTurno({
             prompt: promptDoTurno,
             universoId,
+            perfil: perfilTurno,
             limites: universo.config.limites,
             contexto: {
               universo,
@@ -884,6 +1247,16 @@ export function GameProvider({ universoId, personagemId, children }) {
               sugestaoProcedural,
             },
           });
+          const offline = Boolean(respostaTurno.fallbackOffline);
+          setSemConexao(offline);
+          if (respostaTurno.aviso === 'offline') {
+            return {
+              ...respostaTurno,
+              aviso: traduzir(obterIdiomaGlobal(), 'ia.offlineFallback'),
+            };
+          }
+          return respostaTurno;
+        };
 
         const opcoesMundo = {
           acao,
@@ -893,9 +1266,16 @@ export function GameProvider({ universoId, personagemId, children }) {
             ...(universo.npcs || []),
             ...npcsProceduraisDoMundo(mundoAtual),
           ],
+          personagem,
+          universo,
           pistas: campanha.pistas || [],
           segredos: campanha.segredos || [],
           objetivoCriativo: campanha.objetivoCriativo || '',
+          progressoObjetivo: {
+            etapa: campanha.objetivoEtapa,
+            turnosSemAvanco: campanha.objetivoTurnosSemAvanco,
+            ultimoMarco: campanha.objetivoUltimoMarco,
+          },
           sugestaoProcedural,
         };
 
@@ -938,13 +1318,54 @@ export function GameProvider({ universoId, personagemId, children }) {
               violacoesGraves: [],
             };
             avisosMundo.push(
-              'A IA insistiu em uma mudança fora do cânone; o mundo foi mantido e uma narrativa segura foi exibida.',
+              'Uma mudança fora do cânone foi sugerida; o mundo foi mantido e uma narrativa segura foi exibida.',
             );
           } else {
             resposta = segundaResposta;
             resultadoMundo = segundoResultado;
             mundoFinal = segundoResultado.mundo;
             avisosMundo.push(...(segundoResultado.avisos || []));
+          }
+        }
+
+        const etapasObjetivo = campanha.modoCriativo
+          ? []
+          : normalizarEtapasObjetivo(universo);
+        const etapaObjetivoAtual = Number(campanha.objetivoEtapa) || 0;
+        const turnosObjetivo = Number(campanha.objetivoTurnosSemAvanco) || 0;
+        const naEtapaFinalObjetivo =
+          etapasObjetivo.length > 0 &&
+          etapaObjetivoAtual === etapasObjetivo.length - 1;
+        if (
+          naEtapaFinalObjetivo &&
+          turnosObjetivo + 1 >= OBJETIVO_TURNOS_CRITICOS &&
+          !resultadoMundo.alteracoes?.progressoObjetivo?.avancou
+        ) {
+          const etapaFinal = etapasObjetivo[etapasObjetivo.length - 1];
+          const requisitoFinal = etapaFinal.requisitoConclusao?.descricao
+            ? ` Para concluir, o evento e "objetivoMarco" devem mostrar em cena: ${etapaFinal.requisitoConclusao.descricao}.`
+            : '';
+          const promptClimax = `${prompt}\n\nCORREÇÃO OBRIGATÓRIA DO OBJETIVO (o jogador está há ${turnosObjetivo + 1} turnos na etapa final "${etapaFinal.titulo}" sem avanço): a resposta anterior ignorou o aviso CRÍTICO e continuou uma subtrama menor. Reescreva o turno para que a ficção convirja e cumpra a etapa final AGORA: ${etapaFinal.descricao}${requisitoFinal} Você tem autorização para resumir um intervalo de tempo (dias, semanas, meses ou anos) em uma frase, se necessário, sem pedir nova confirmação ao jogador. Se a ação do jogador não for claramente contrária ao objetivo, faça o desfecho acontecer neste turno (a nomeação, conquista, chegada ou proclamação ocorre) e mostre o momento decisivo em cena, com o antagonista/obstáculo frente a frente, diálogo e consequência — sem resumir o clímax em burocracia; narre as consequências e preencha "mundo.objetivoMarco" e "mundo.objetivoConcluido": true com um "mundo.evento" concreto. Se a ação do jogador for claramente contrária, mostre o custo e inclua nas "escolhas" uma opção direta e decisiva para cumprir a etapa no próximo turno.`;
+          let respostaClimax = null;
+          try {
+            respostaClimax = await chamarIA(promptClimax);
+          } catch {
+            respostaClimax = null;
+          }
+          if (respostaClimax) {
+            const resultadoClimax = validarRespostaDoMundo(respostaClimax);
+            if (
+              !respostaClimax.aviso &&
+              !resultadoTemViolacaoGrave(resultadoClimax)
+            ) {
+              resposta = respostaClimax;
+              resultadoMundo = resultadoClimax;
+              mundoFinal = resultadoClimax.mundo;
+              avisosMundo.push(...(resultadoClimax.avisos || []));
+              avisosMundo.push(
+                'O caminho do objetivo estava parado; o narrador foi conduzido ao clímax da etapa final.',
+              );
+            }
           }
         }
 
@@ -960,7 +1381,7 @@ export function GameProvider({ universoId, personagemId, children }) {
             mundoFinal = resultadoAvanco.mundo;
             avisosMundo.push(...(resultadoAvanco.avisos || []));
             avisosMundo.push(
-              'A IA repetiu o último evento; foi solicitado um avanço da trama.',
+              'O último evento se repetiu; foi pedido um avanço da trama.',
             );
           } else {
             avisosMundo.push(
@@ -969,8 +1390,100 @@ export function GameProvider({ universoId, personagemId, children }) {
           }
         }
 
+        // Ritmo e variedade: se a cena ficou parada no mesmo lugar ou repetindo
+        // o mesmo tipo de evento, pede uma virada ao narrador antes de aceitar.
+        const localAntesRitmo =
+          mundoAtual?.jogador?.localAtual || campanha.localAtual;
+        const localDepoisRitmo =
+          mundoFinal?.jogador?.localAtual || localAntesRitmo;
+        const turnosNoLocalRitmo = contarTurnosNoMesmoLocal(
+          campanha.diario,
+          localAntesRitmo,
+        );
+        const avancouObjetivoRitmo = Boolean(
+          resultadoMundo.alteracoes?.progressoObjetivo?.avancou,
+        );
+        const combateAgoraRitmo =
+          Boolean(resultadoMundo.alteracoes?.combateIniciado) ||
+          Boolean(mundoFinal?.combate?.ativo);
+        const mudouLocalRitmo =
+          String(localDepoisRitmo) !== String(localAntesRitmo);
+        const tiposRecentesRitmo = (
+          Array.isArray(campanha.diario) ? campanha.diario : []
+        )
+          .slice(-3)
+          .map(evento => evento?.tipo)
+          .filter(Boolean);
+        const tipoAtualRitmo =
+          resultadoMundo.alteracoes?.eventoDetalhado?.tipo || null;
+        const repetiuTipoRitmo =
+          Boolean(tipoAtualRitmo) &&
+          tipoAtualRitmo !== 'combate' &&
+          tiposRecentesRitmo.length >= 3 &&
+          tiposRecentesRitmo.every(tipo => tipo === tipoAtualRitmo);
+        const cenaParadaRitmo =
+          !avancouObjetivoRitmo &&
+          !combateAgoraRitmo &&
+          !mudouLocalRitmo &&
+          (turnosNoLocalRitmo >= 3 || repetiuTipoRitmo);
+        if (cenaParadaRitmo && !resposta.aviso) {
+          const nomeLocalRitmo =
+            universo.knowledge?.getIsland?.(localAntesRitmo)?.nome ||
+            (universo.locais || []).find(
+              local => local.id === localAntesRitmo,
+            )?.nome ||
+            localAntesRitmo ||
+            'o local atual';
+          const motivoRitmo =
+            turnosNoLocalRitmo >= 3
+              ? `O jogador está há ${turnosNoLocalRitmo} turnos em ${nomeLocalRitmo}`
+              : `Os últimos turnos repetiram cenas do tipo "${tipoAtualRitmo}"`;
+          const promptRitmo = `${prompt}\n\nMUDANÇA DE CENA OBRIGATÓRIA (ritmo): ${motivoRitmo}. Reescreva este turno mudando o cenário ou o rumo AGORA: resuma a preparação em 1 frase, faça a história ir para outro local (informe em "mundo.localAtual" o id de outro local válido da base, diferente de ${localAntesRitmo}, e narre a chegada) ou faça o antagonista agir em outro lugar com salto de tempo ("eventoTipo": "viagem"), ou avance o objetivo com um evento concreto. Ofereça escolhas com métodos diferentes (ação direta/movimento, custo social/astúcia, risco) e não repita negociação/investigação no mesmo lugar.`;
+          try {
+            const respostaRitmo = await chamarIA(promptRitmo);
+            const resultadoRitmo = validarRespostaDoMundo(respostaRitmo);
+            if (
+              respostaRitmo &&
+              !respostaRitmo.aviso &&
+              !resultadoTemViolacaoGrave(resultadoRitmo)
+            ) {
+              resposta = respostaRitmo;
+              resultadoMundo = resultadoRitmo;
+              mundoFinal = resultadoRitmo.mundo;
+              avisosMundo.push(...(resultadoRitmo.avisos || []));
+              avisosMundo.push(
+                'O ritmo estava parado; o narrador conduziu a cena a um novo rumo.',
+              );
+            }
+          } catch {
+            // Mantém o turno original se a correção de ritmo falhar.
+          }
+        }
+
         if (resposta.modelo) {
           setModeloResposta(resposta.modelo);
+        }
+
+        const idiomaAtual = obterIdiomaGlobal();
+        const combateIniciado =
+          resultadoMundo.alteracoes?.combateIniciado || null;
+        let narrativaTurno = resposta.narrativa;
+        let escolhasTurno = resposta.escolhas;
+        if (combateIniciado && mundoFinal?.combate?.ativo) {
+          const linhaInicio = Array.isArray(mundoFinal.combate.log)
+            ? mundoFinal.combate.log[0]
+            : '';
+          if (linhaInicio) {
+            narrativaTurno = `${narrativaTurno}\n\n${traduzirLivre(
+              idiomaAtual,
+              linhaInicio,
+            )}`;
+          }
+          escolhasTurno = [
+            traduzir(idiomaAtual, 'combate.attack'),
+            traduzir(idiomaAtual, 'combate.defend'),
+            traduzir(idiomaAtual, 'combate.flee'),
+          ];
         }
 
         const aplicado = aplicarMudancas(
@@ -978,9 +1491,40 @@ export function GameProvider({ universoId, personagemId, children }) {
           resposta.mudancas,
           universo,
         );
+
+        if (aplicado.valido) {
+          const progresso = concederRecompensa(
+            aplicado.personagem,
+            { xp: 10 },
+            universo,
+          );
+          if (progresso.alterado) {
+            aplicado.personagem = progresso.personagem;
+          }
+        }
+
+        const missoesAutomaticas = aplicado.valido
+          ? concluirMissoes({
+              campanha,
+              personagem: aplicado.personagem,
+              ids: resposta.mundo?.missoesConcluidas || [],
+              universo,
+            })
+          : {
+              alterado: false,
+              campanha,
+              personagem: aplicado.personagem,
+              concluidas: [],
+              subiuNivel: false,
+              recompensa: null,
+            };
+        if (missoesAutomaticas.alterado) {
+          aplicado.personagem = missoesAutomaticas.personagem;
+        }
+
         const novaMemoria = registrarTurno(campanha.memoria, {
           acao,
-          narrativa: resposta.narrativa,
+          narrativa: narrativaTurno,
         });
         const nomesPersonagens = {};
         (resultadoMundo.alteracoes?.npcs || []).forEach(item => {
@@ -1008,6 +1552,7 @@ export function GameProvider({ universoId, personagemId, children }) {
           nomeLocal: nomeDoLocal(universo, mundoFinal?.jogador?.localAtual),
           frutaNome: nomeDaFruta(universo, mundoFinal?.jogador?.fruta),
           segredoTitulo,
+          termos: obterTermosUniverso(universo),
         });
         const diario = diarioDoMundo(mundoFinal);
         const historicoAcoes = [
@@ -1050,8 +1595,8 @@ export function GameProvider({ universoId, personagemId, children }) {
           {
             numero: memoriaDoTurno.totalTurnos,
             acao,
-            narrativa: resposta.narrativa,
-            escolhas: resposta.escolhas,
+            narrativa: narrativaTurno,
+            escolhas: escolhasTurno,
             em: new Date().toISOString(),
           },
         ].slice(-MAX_HISTORICO_NARRATIVO);
@@ -1065,8 +1610,8 @@ export function GameProvider({ universoId, personagemId, children }) {
         const campanhaAtualizada = atualizarCampanha(
           campanha,
           {
-            narrativaAtual: resposta.narrativa,
-            escolhasAtuais: resposta.escolhas,
+            narrativaAtual: narrativaTurno,
+            escolhasAtuais: escolhasTurno,
             memoria: memoriaDoTurno,
             diario,
             resumoDaHistoria,
@@ -1076,6 +1621,19 @@ export function GameProvider({ universoId, personagemId, children }) {
             segredos,
             historicoAcoes,
             historicoNarrativo,
+            ...(resultadoMundo.alteracoes?.progressoObjetivo
+              ? {
+                  objetivoEtapa:
+                    resultadoMundo.alteracoes.progressoObjetivo.etapa,
+                  objetivoTurnosSemAvanco:
+                    resultadoMundo.alteracoes.progressoObjetivo.turnosSemAvanco,
+                  objetivoUltimoMarco:
+                    resultadoMundo.alteracoes.progressoObjetivo.ultimoMarco,
+                }
+              : {}),
+            ...(missoesAutomaticas.alterado
+              ? { missoes: missoesAutomaticas.campanha.missoes }
+              : {}),
             ...(localValidoNoUniverso ? { localAtual: localDoMundo } : {}),
           },
           universo,
@@ -1086,17 +1644,20 @@ export function GameProvider({ universoId, personagemId, children }) {
         }
 
         const morreu = aplicado.personagem.vida <= 0;
-        const objetivoConcluido =
-          Boolean(campanha.modoCriativo) &&
-          Boolean(resultadoMundo.alteracoes?.objetivoConcluido);
+        const objetivoConcluido = Boolean(
+          resultadoMundo.alteracoes?.objetivoConcluido,
+        );
 
         if (resposta.aviso) {
           setErroTurno(resposta.aviso);
         }
 
         if (!morreu && objetivoConcluido) {
-          const causaObjetivo = `Objetivo concluído: ${campanha.objetivoCriativo}`;
-          const textoEpilogo = await gerarTextoEpilogo({
+          const objetivoVencido = campanha.modoCriativo
+            ? campanha.objetivoCriativo
+            : campanha.objetivoCentral;
+          const causaObjetivo = `Objetivo concluído: ${objetivoVencido}`;
+          const epilogoGerado = await gerarTextoEpilogo({
             universo,
             universoId,
             personagem: aplicado.personagem,
@@ -1104,6 +1665,13 @@ export function GameProvider({ universoId, personagemId, children }) {
             mundo: mundoFinal,
             causa: causaObjetivo,
           });
+          // O clímax jogado neste turno aparece antes do epílogo: a cena
+          // decisiva do jogador não fica escondida atrás do resumo final.
+          const cenaFinal = String(narrativaTurno || '').trim();
+          const textoEpilogo =
+            cenaFinal && !String(epilogoGerado || '').includes(cenaFinal)
+              ? `${cenaFinal}\n\n${epilogoGerado}`.trim()
+              : epilogoGerado;
           const campanhaEncerrada = campanhaComEpilogo(
             campanhaAtualizada.campanha,
             textoEpilogo,
@@ -1170,10 +1738,25 @@ export function GameProvider({ universoId, personagemId, children }) {
             setMundo(mundoFinal);
           }
 
+          registrarEvento('turn_completed', {
+            universoId,
+            turno: campanhaAtualizada.campanha?.memoria?.totalTurnos || 0,
+          });
+
+          registrarTurnoNoRanking({
+            personagem: aplicado.personagem,
+            campanha: campanhaAtualizada.campanha,
+            mundo: mundoFinal,
+          }).catch(() => {});
+
           return {
             ok: true,
-            narrativa: resposta.narrativa,
-            escolhas: resposta.escolhas,
+            narrativa: narrativaTurno,
+            escolhas: escolhasTurno,
+            combate: mundoFinal?.combate || null,
+            missoesConcluidas: missoesAutomaticas.concluidas,
+            recompensaMissoes: missoesAutomaticas.recompensa,
+            subiuNivelMissoes: missoesAutomaticas.subiuNivel,
             aviso: resposta.aviso || null,
             avisos: [
               ...(resposta.aviso ? [resposta.aviso] : []),
@@ -1234,7 +1817,7 @@ export function GameProvider({ universoId, personagemId, children }) {
       } catch (erro) {
         const mensagem = mensagemDeErro(
           erro,
-          'A IA não respondeu. Nenhuma mudança foi feita; tente novamente.',
+          'O narrador não respondeu. Nenhuma mudança foi feita; tente novamente.',
         );
 
         setErroTurno(mensagem);
@@ -1257,6 +1840,9 @@ export function GameProvider({ universoId, personagemId, children }) {
       setErroTurno(null);
 
       try {
+        const alvo = campanha.missoes.find(missao => missao.id === missaoId);
+        const concluindo = Boolean(alvo && alvo.status !== 'concluida');
+
         const missoes = campanha.missoes.map(missao =>
           missao.id === missaoId
             ? {
@@ -1273,10 +1859,48 @@ export function GameProvider({ universoId, personagemId, children }) {
           throw new Error('A atualização das missões não passou na validação.');
         }
 
-        await salvarCampanha(resultado.campanha);
-        setCampanha(resultado.campanha);
+        let personagemNovo = null;
+        let recompensa = null;
+        let subiuNivel = false;
 
-        return { ok: true, avisos: resultado.avisos };
+        if (concluindo && personagem) {
+          const moeda = Number(
+            String(alvo.recompensa || '').replace(/[^\d]/g, ''),
+          );
+          const progresso = concederRecompensa(
+            personagem,
+            {
+              xp: 25,
+              moeda: Number.isFinite(moeda) ? moeda : 0,
+            },
+            universo,
+          );
+          if (progresso.alterado) {
+            personagemNovo = progresso.personagem;
+            subiuNivel = progresso.subiuNivel;
+            recompensa = {
+              moeda: progresso.moedaGanha,
+              xp: progresso.xpGanho,
+            };
+          }
+        }
+
+        const salvamentos = [salvarCampanha(resultado.campanha)];
+        if (personagemNovo) {
+          salvamentos.push(salvarPersonagem(personagemNovo));
+        }
+        await Promise.all(salvamentos);
+        setCampanha(resultado.campanha);
+        if (personagemNovo) {
+          setPersonagem(personagemNovo);
+        }
+
+        return {
+          ok: true,
+          avisos: resultado.avisos,
+          recompensa,
+          subiuNivel,
+        };
       } catch (erro) {
         setErroTurno(
           mensagemDeErro(erro, 'Não foi possível atualizar as missões.'),
@@ -1286,7 +1910,161 @@ export function GameProvider({ universoId, personagemId, children }) {
         setSalvandoMissoes(false);
       }
     },
-    [universo, campanha, salvandoMissoes],
+    [universo, campanha, salvandoMissoes, personagem],
+  );
+
+  const usarItem = useCallback(
+    async itemNome => {
+      if (!universo || !personagem) {
+        return { ok: false };
+      }
+
+      const resultado = usarItemConsumivel(
+        personagem,
+        itemNome,
+        universo,
+      );
+      if (!resultado.usado) {
+        return { ok: false, aviso: resultado.motivo };
+      }
+
+      try {
+        await salvarPersonagem(resultado.personagem);
+      } catch {
+        // O item continua consumido em memória; o próximo save persiste.
+      }
+      setPersonagem(resultado.personagem);
+      return { ok: true, cura: resultado.cura };
+    },
+    [universo, personagem],
+  );
+
+  const editarPersonagem = useCallback(
+    async ({ nome, estiloLutaId, atributos } = {}) => {
+      if (!universo || !personagem) {
+        return { ok: false, erros: ['Personagem não carregado.'] };
+      }
+      const validacao = validarPersonagem(
+        {
+          ...personagem,
+          nome: nome !== undefined ? nome : personagem.nome,
+          estiloLutaId:
+            estiloLutaId !== undefined
+              ? estiloLutaId
+              : personagem.estiloLutaId,
+          atributos:
+            atributos !== undefined ? atributos : personagem.atributos,
+        },
+        universo,
+      );
+      if (!validacao.valido) {
+        return {
+          ok: false,
+          erros: validacao.erros?.length
+            ? validacao.erros
+            : ['Não foi possível validar as alterações.'],
+        };
+      }
+      const atualizado = {
+        ...validacao.personagem,
+        atualizadoEm: new Date().toISOString(),
+      };
+      try {
+        await salvarPersonagem(atualizado);
+      } catch {
+        return { ok: false, erros: ['Não foi possível salvar as alterações.'] };
+      }
+      setPersonagem(atualizado);
+      return { ok: true, personagem: atualizado };
+    },
+    [universo, personagem],
+  );
+
+  const alterarRelacao = useCallback(
+    async (npcId, acao) => {
+      if (!universo || !personagem || !mundo || !npcId) {
+        return { ok: false };
+      }
+      const acoes = ['recrutar', 'aliado', 'inimigo', 'neutro'];
+      if (!acoes.includes(acao)) {
+        return { ok: false };
+      }
+      const novo = JSON.parse(JSON.stringify(mundo));
+      novo.jogador = novo.jogador && typeof novo.jogador === 'object'
+        ? novo.jogador
+        : {};
+      const semId = lista =>
+        (Array.isArray(lista) ? lista : []).filter(id => id !== npcId);
+      const tripulacao = semId(novo.jogador.tripulacao);
+      const aliados = semId(novo.jogador.aliados);
+      const inimigos = semId(novo.jogador.inimigos);
+      novo.personagens = novo.personagens && typeof novo.personagens === 'object'
+        ? novo.personagens
+        : {};
+      const estado = {
+        vivo: true,
+        local: novo.jogador.localAtual || null,
+        hostil: false,
+        hostilMotivo: null,
+        aliado: false,
+        memorias: [],
+        ...(novo.personagens[npcId] || {}),
+      };
+      const memorias = Array.isArray(estado.memorias)
+        ? [...estado.memorias]
+        : [];
+      let memoria = '';
+
+      if (acao === 'recrutar') {
+        tripulacao.push(npcId);
+        aliados.push(npcId);
+        estado.aliado = true;
+        estado.hostil = false;
+        estado.hostilMotivo = null;
+        memoria = 'Passou a viajar com o jogador.';
+      } else if (acao === 'aliado') {
+        aliados.push(npcId);
+        estado.aliado = true;
+        estado.hostil = false;
+        estado.hostilMotivo = null;
+        memoria = 'Foi reconhecido como aliado do jogador.';
+      } else if (acao === 'inimigo') {
+        inimigos.push(npcId);
+        estado.aliado = false;
+        estado.hostil = true;
+        estado.hostilMotivo =
+          estado.hostilMotivo || 'Marcado como inimigo pelo jogador.';
+        memoria = 'Foi marcado como inimigo pelo jogador.';
+      } else {
+        estado.aliado = false;
+        estado.hostil = false;
+        estado.hostilMotivo = null;
+        memoria = 'Teve a relação redefinida como neutra pelo jogador.';
+      }
+
+      if (memoria && !memorias.some(item => item === memoria)) {
+        estado.memorias = [...memorias, memoria].slice(-20);
+      }
+      novo.personagens[npcId] = estado;
+      novo.jogador.tripulacao = tripulacao;
+      novo.jogador.aliados = aliados;
+      novo.jogador.inimigos = inimigos;
+      novo.atualizadoEm = new Date().toISOString();
+
+      try {
+        await salvarMundo(universoId, personagem.id, novo);
+        setMundo(novo);
+      } catch {
+        return { ok: false };
+      }
+      return { ok: true };
+    },
+    [universo, universoId, personagem, mundo],
+  );
+
+  const executarAcaoCombate = useCallback(
+    tipo => executarTurno(tipo, { combate: tipo }),
+    [executarTurno],
   );
 
   const limparErro = useCallback(() => setErroTurno(null), []);
@@ -1303,12 +2081,16 @@ export function GameProvider({ universoId, personagemId, children }) {
       mundo,
       pensando,
       erroTurno,
+      semConexao,
       salvandoMissoes,
       preparandoAbertura,
-      modeloAtual,
       modeloResposta,
       executarTurno,
+      executarAcaoCombate,
+      editarPersonagem,
+      alterarRelacao,
       alternarMissao,
+      usarItem,
       limparErro,
     }),
     [
@@ -1322,12 +2104,16 @@ export function GameProvider({ universoId, personagemId, children }) {
       mundo,
       pensando,
       erroTurno,
+      semConexao,
       salvandoMissoes,
       preparandoAbertura,
-      modeloAtual,
       modeloResposta,
       executarTurno,
+      executarAcaoCombate,
+      editarPersonagem,
+      alterarRelacao,
       alternarMissao,
+      usarItem,
       limparErro,
     ],
   );
@@ -1341,4 +2127,8 @@ export function useGame() {
     throw new Error('useGame precisa estar dentro de GameProvider.');
   }
   return contexto;
+}
+
+export function useGameOpcional() {
+  return useContext(GameContext);
 }

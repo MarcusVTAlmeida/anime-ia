@@ -3,6 +3,7 @@ import islandsData from './islands.json';
 import timelineData from './timeline.json';
 import { criarEstadoInicial } from './worldState';
 import { criarRng, gerarSeed } from '../../../engine/procedural';
+import { obterGanchosArco } from '../../../engine/arcoInicial';
 
 /**
  * Gerador procedural de aberturas de campanha.
@@ -334,6 +335,44 @@ const TRIPULACOES_ORIGINAIS = [
   'Piratas do Farol Apagado',
 ];
 
+const ARMAS_INICIAIS = [
+  'Sabre de aço gasto',
+  'Katana sem bainha',
+  'Florete de oficial',
+  'Cutelo de abordagem',
+  'Espada curta de caça',
+  'Rapieira de convés',
+  'Lança de abordagem',
+  'Maça de ferro',
+  'Martelo de carpinteiro reforçado',
+  'Machado de arremesso',
+  'Bastão de ferro',
+  'Chicote de couro trançado',
+  'Manoplas de ferro',
+  'Tridente de pesca',
+  'Pistola de pederneira',
+  'Foice de convés',
+];
+
+// Raras: armas de nome originais da campanha, sempre danificadas/adormecidas
+// para que restaurá-las ou despertá-las seja um arco de evolução do jogador.
+const ARMAS_DE_NOME = [
+  'Lâmina de nome "Vento de Sal" (rachada)',
+  'Sabre de nome "Maré Partida" (sem fio)',
+  'Katana de nome "Corvo Cinza" (trincada)',
+  'Lança de nome "Farol Afogado" (empenada)',
+  'Maça de nome "Quebra-Mar" (amassada)',
+  'Pistola de nome "Último Porto" (travada)',
+];
+
+const PODERES_INICIAIS_PADRAO = {
+  chanceFruta: 0.45,
+  chanceHaki: 0.4,
+  chanceHakiRei: 0.05,
+  chanceArma: 0.35,
+  chanceArmaDeNome: 0.03,
+};
+
 const RELACOES = {
   viajante: [
     '{npc} cruzou seu caminho há pouco e ainda está avaliando você.',
@@ -377,6 +416,117 @@ function escolherDistintos(lista, quantidade, rng) {
   }
 
   return saida;
+}
+
+const CHAVES_HAKI = ['observacao', 'armamento', 'rei'];
+
+function normalizarPoderesIniciais(poderes = {}) {
+  const haki = CHAVES_HAKI.reduce((saida, chave) => {
+    const nivel = Number(poderes?.haki?.[chave]);
+    saida[chave] = Number.isFinite(nivel)
+      ? Math.min(5, Math.max(0, Math.round(nivel)))
+      : 0;
+    return saida;
+  }, {});
+
+  return {
+    fruta:
+      typeof poderes.fruta === 'string' && poderes.fruta.trim()
+        ? poderes.fruta.trim()
+        : null,
+    haki,
+    arma:
+      typeof poderes.arma === 'string' && poderes.arma.trim()
+        ? poderes.arma.trim()
+        : null,
+  };
+}
+
+/**
+ * Sorteia poderes de nascimento: fruta, Haki e/ou arma.
+ * Não é obrigatório nascer com algum deles, mas também não é proibido — e as
+ * combinações são permitidas (uma fruta não impede outra arma nem Haki). A
+ * arma pode ser qualquer tipo (lâmina, maça, lança, pistola, chicote...). A
+ * fruta sorteada só pode ser uma que esteja livre no ponto da timeline; quando
+ * aplicada ao mundo, ela se torna exclusiva do jogador.
+ */
+function sortearPoderesIniciais({ universo, mundo, rng }) {
+  const config = universo?.config?.poderesIniciais || {};
+  const opcoes = { ...PODERES_INICIAIS_PADRAO, ...config };
+  const frutas = universo?.knowledge?.getFrutas?.() || [];
+  const poderes = { fruta: null, haki: {}, arma: null };
+
+  const disponiveis = frutas.filter(fruta => {
+    if (!fruta?.id || fruta.verificar === true) {
+      return false;
+    }
+    const estado = mundo?.frutas?.[fruta.id];
+    if (estado) {
+      return estado.disponivel !== false;
+    }
+    return !fruta.usuarioAtualId;
+  });
+
+  if (disponiveis.length && rng() < Number(opcoes.chanceFruta || 0)) {
+    const fruta = escolher(disponiveis, rng);
+    if (fruta) {
+      poderes.fruta = fruta.id;
+    }
+  }
+
+  ['observacao', 'armamento'].forEach(tipo => {
+    if (rng() < Number(opcoes.chanceHaki || 0)) {
+      poderes.haki[tipo] = rng() < 0.25 ? 2 : 1;
+    }
+  });
+
+  if (rng() < Number(opcoes.chanceHakiRei || 0)) {
+    poderes.haki.rei = 1;
+  }
+
+  if (rng() < Number(opcoes.chanceArmaDeNome || 0)) {
+    poderes.arma = escolher(ARMAS_DE_NOME, rng);
+  } else if (rng() < Number(opcoes.chanceArma || 0)) {
+    poderes.arma = escolher(ARMAS_INICIAIS, rng);
+  }
+
+  return normalizarPoderesIniciais(poderes);
+}
+
+function descreverPoderesIniciais(poderes, universo) {
+  if (!poderes) {
+    return '';
+  }
+
+  const partes = [];
+  const fruta = poderes.fruta
+    ? universo?.knowledge?.getFruta?.(poderes.fruta)
+    : null;
+
+  if (poderes.fruta) {
+    partes.push(
+      `já comeu a ${fruta?.nome || poderes.fruta} (fruta exclusiva dele)`,
+    );
+  }
+
+  const rotulos = {
+    observacao: 'Observação',
+    armamento: 'Armamento',
+    rei: 'Rei',
+  };
+  const hakis = CHAVES_HAKI.filter(chave => poderes.haki?.[chave] > 0).map(
+    chave => `${rotulos[chave]} ${poderes.haki[chave]}`,
+  );
+
+  if (hakis.length) {
+    partes.push(`despertou Haki de ${hakis.join(', ')}`);
+  }
+
+  if (poderes.arma) {
+    partes.push(`carrega ${poderes.arma}`);
+  }
+
+  return partes.join('; ');
 }
 
 function preencher(template, valores) {
@@ -428,7 +578,10 @@ function npcsOriginaisNoLocal(universo, localId) {
 }
 
 function escolherVinculo(situacao, rng) {
-  const opcoes = VINCULOS_POR_SITUACAO[situacao.id] || ['viajante'];
+  const opcoes =
+    Array.isArray(situacao.vinculos) && situacao.vinculos.length
+      ? situacao.vinculos
+      : VINCULOS_POR_SITUACAO[situacao.id] || ['viajante'];
   return escolher(opcoes, rng);
 }
 
@@ -554,7 +707,14 @@ export function criarInicioCampanha({
     typeof seed === 'string' && seed.trim() ? seed.trim() : gerarSeed(agora);
   const rng = criarRng(seedFinal);
   const ponto = escolher(PONTOS, rng) || PONTOS[0] || null;
-  const situacao = escolher(SITUACOES, rng) || SITUACOES[0];
+  // Começa por um arco de incidente incitante ligado ao objetivo central
+  // (viagem, tripulação/aliados e antagonista ativo); os templates genéricos
+  // ficam apenas como fallback.
+  const ganchosArco = obterGanchosArco(universo);
+  const situacao =
+    (ganchosArco.length ? escolher(ganchosArco, rng) : null) ||
+    escolher(SITUACOES, rng) ||
+    SITUACOES[0];
   const mundo =
     ponto && criarEstadoInicial
       ? criarEstadoInicial(ponto.id, agora, { seed: seedFinal })
@@ -582,6 +742,7 @@ export function criarInicioCampanha({
   const vinculoInfo = VINCULOS[vinculo] || VINCULOS.viajante;
   const localNome = nomeDoLocal(local);
   const motivo = escolher(MOTIVOS_ENTRADA, rng);
+  const poderesIniciais = sortearPoderesIniciais({ universo, mundo, rng });
   const relacoes = montarRelacoes({
     npcs: montagem.npcs,
     vinculo,
@@ -645,6 +806,16 @@ export function criarInicioCampanha({
     divergencias.push('O protagonista serve à Marinha nesta linha alternativa.');
   }
 
+  const descricaoPoderes = descreverPoderesIniciais(
+    poderesIniciais,
+    universo,
+  );
+  if (descricaoPoderes) {
+    divergencias.push(
+      `Poderes iniciais desta linha: o protagonista ${descricaoPoderes}. Pode desenvolver esses poderes ao longo da história.`,
+    );
+  }
+
   return {
     seed: seedFinal,
     geradoEm: new Date(agora).toISOString(),
@@ -682,6 +853,7 @@ export function criarInicioCampanha({
     problemaInicial: problema,
     objetivoImediato: objetivo,
     primeiroPasso: escolhas[0] || '',
+    poderesIniciais,
     divergencias,
     abertura,
     escolhas,

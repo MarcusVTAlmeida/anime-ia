@@ -28,6 +28,19 @@ npm test
 npm run lint
 ```
 
+## Celular por Wi-Fi
+
+Com a **Depuração sem fio** ativa no Android, este script reaproveita/inicia o
+Metro, encontra o aparelho via mDNS, configura o `adb reverse` e reabre o app:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
+```
+
+Se o app abrir com código antigo, o motivo é o bundle embutido no APK de debug:
+sem Metro conectado ele usa o JS da última instalação. Com o script acima, o
+bundle atual é carregado.
+
 ## Fluxo do app
 
 1. **Login** — sessão local de demonstração.
@@ -136,3 +149,17 @@ Chaves usadas no AsyncStorage:
 3. Opcionalmente, adicione respostas simuladas em `src/mocks/` e registre-as em `PACOTES`.
 
 As telas, o storage, o prompt builder e o engine não contêm referências a One Piece: apenas leem a configuração do `universoId`.
+
+## Publicação
+
+Documentação de loja e privacidade:
+
+- `docs/LOJA.md` — nome, descrições PT/EN, palavras-chave, materiais e Data safety;
+- `docs/PRIVACIDADE.md` — política de privacidade bilingue (hospedar em URL pública);
+- `docs/CHECKLIST_LOJA.md` — keystore, AAB, Play Console e backup dos saves;
+- `docs/VISUAL.md` — direção de arte, paleta, componentes e telas;
+- `docs/IMAGENS.md` — modelos de imagem do OpenCode, custos e fila de fallback.
+
+Versão atual: **1.0.0** (versionCode 1). O build de release usa a keystore de
+loja quando `ANIMEIA_STORE_FILE` está definido em `~/.gradle/gradle.properties`;
+caso contrário, assina com debug apenas para testes locais.

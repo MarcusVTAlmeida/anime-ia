@@ -1,0 +1,59 @@
+{
+  "npcs": [
+    {
+      "id": "dona-mira",
+      "nome": "Dona Mira",
+      "apelido": "Mãos de Caldo",
+      "papel": "Dona da Estalagem do Porto",
+      "localId": "estalagem-do-porto",
+      "descricao": "Uma mulher de avental azul que serve sopa quente para pescadores e viajantes e finge não ouvir as conversas mais perigosas.",
+      "personalidade": "Pragmática, calorosa e mais atenta do que aparenta.",
+      "essencia": "Sabe quais caçadores chegaram ao porto e quem está devendo favor a quem.",
+      "segredo": "Guarda bilhetes anônimos deixados por viajantes que partiram para o Exame Hunter e nunca voltaram."
+    },
+    {
+      "id": "mestre-forja",
+      "nome": "Mestre Forja",
+      "apelido": "Martelo Silencioso",
+      "papel": "Ferreiro e restaurador de armas na Oficina de Espadas",
+      "localId": "oficina-de-espadas",
+      "descricao": "Um homem de barba grisalha e mãos cheias de cicatrizes que trabalha em uma oficina com espadas, facas e correntes penduradas na parede.",
+      "personalidade": "Reservado, exigente e leal a quem respeita o material.",
+      "essencia": "Reconhece a origem de quase qualquer arma e cobra caro por reparos.",
+      "segredo": "Está restaurando uma lâmina antiga que não consta em nenhum registro da Associação Hunter."
+    },
+    {
+      "id": "sensei-kiro",
+      "nome": "Sensei Kiro",
+      "apelido": "Aura Limpa",
+      "papel": "Instrutor de Nen no Dojô de Nen",
+      "localId": "dojo-de-nen",
+      "descricao": "Um mestre de cabelo grisalho e postura ereta que ensina os princípios do Nen com paciência e cobra disciplina em troca.",
+      "personalidade": "Calmo, exigente e difícil de enganar.",
+      "essencia": "Percebe a aura de um aluno antes de qualquer explicação e reconhece quem está escondendo a própria força.",
+      "segredo": "Já treinou um aluno que depois entrou para a Trupe Fantasma."
+    },
+    {
+      "id": "guia-tess",
+      "nome": "Guia Tess",
+      "apelido": "Passo de Mapa",
+      "papel": "Guia do Acampamento de Caçadores",
+      "localId": "acampamento-de-cacadores",
+      "descricao": "Uma mensageira de capa cinza que se move pelo acampamento como se conhecesse cada trilha e cada atalho da região.",
+      "personalidade": "Desconfiada, engraçada e incapaz de ignorar alguém em apuros.",
+      "essencia": "Percebe tempestades, armadilhas e movimentação estranha antes dos caçadores novatos.",
+      "segredo": "Tem um mapa antigo que aponta uma rota clandestina para o Continente Escuro."
+    },
+    {
+      "id": "agente-nori",
+      "nome": "Agente Nori",
+      "apelido": "Olho de Licença",
+      "papel": "Agente do Posto da Associação Hunter",
+      "localId": "posto-da-associacao",
+      "descricao": "Uma agente de terno escuro que registra missões e confere licenças de Hunter com um carimbo sempre na mão.",
+      "personalidade": "Serena, teimosa e mais atenta do que parece.",
+      "essencia": "Reconhece licenças falsas e sabe quais caçadores estão sendo procurados por outros países.",
+      "segredo": "Ainda não decidiu se obedece aos Zodíacos ou se segue os próprios ideais."
+    }
+  ]
+}

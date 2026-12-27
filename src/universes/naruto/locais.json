@@ -1,0 +1,39 @@
+{
+  "locais": [
+    {
+      "id": "estande-ichiraku",
+      "nome": "Estande Ichiraku",
+      "tipo": "Restaurante",
+      "descricao": "Uma barraca de ramen com cortinas laranja e bancos apertados. O cheiro de caldo quente atrai genin, chūnin e clientes que falam demais depois da segunda tigela.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "oficina-de-selos",
+      "nome": "Oficina de Selos da Folha",
+      "tipo": "Oficina",
+      "descricao": "Um galpão nos fundos da vila, com pergaminhos pendurados, tinta fresca e ferramentas ninja esperando restauro.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "beco-das-mascaras",
+      "nome": "Beco das Máscaras",
+      "tipo": "Beco",
+      "descricao": "Uma viela estreita onde portas fechadas exibem máscaras de animais gastas pelo tempo. Quem passa rápido demais sente frio mesmo no verão.",
+      "perigo": "Médio"
+    },
+    {
+      "id": "posto-de-fronteira",
+      "nome": "Posto de Fronteira do País do Fogo",
+      "tipo": "Posto",
+      "descricao": "Uma guarita de madeira ao lado da estrada principal, com lanternas sempre acesas e um livro de registros grosso sobre a mesa.",
+      "perigo": "Médio"
+    },
+    {
+      "id": "clareira-do-rio",
+      "nome": "Clareira do Rio",
+      "tipo": "Área de treino",
+      "descricao": "Uma clareira tranquila à beira de um rio raso, com troncos marcados por kunais e pedras gastas por anos de treino.",
+      "perigo": "Baixo"
+    }
+  ]
+}

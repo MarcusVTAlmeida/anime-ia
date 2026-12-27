@@ -1,0 +1,437 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Jujutsu Kaisen API",
+  "pontos": [
+    {
+      "id": "inicio",
+      "nome": "Início na Escola de Tóquio",
+      "ordem": 1,
+      "contexto": "Você chega ao mundo jujutsu no início do ano letivo da Escola Técnica de Jujutsu de Tóquio. Yuji Itadori foi declarado morto e voltou à vida como receptáculo de Sukuna; ele, Megumi Fushiguro e Nobara Kugisaki formam o trio de primeiros anos sob supervisão de Satoru Gojo. Espíritos amaldiçoados atacam Tóquio e os clãs ainda escondem suas ambições.",
+      "localInicial": "tokyo-jujutsu-high",
+      "personagens": {
+        "kento-nanami": {
+          "local": null
+        },
+        "yuta-okkotsu": {
+          "local": null
+        },
+        "suguru-geto": {
+          "vivo": false,
+          "local": null
+        },
+        "kenjaku-geto-body": {
+          "local": null
+        },
+        "riko-amanai": {
+          "vivo": false,
+          "local": null
+        },
+        "wasuke-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "toji-fushiguro": {
+          "vivo": false,
+          "local": null
+        },
+        "jin-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "kaori-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-yujis-body": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-megumis-body": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-true-form": {
+          "vivo": false,
+          "local": null
+        }
+      },
+      "frutas": {
+        "boogie-woogie": "aoi-todo",
+        "construction": "mai-zenin",
+        "brain-transplant": "yuta-okkotsu",
+        "comedian": "fumihiko-takaba",
+        "ice-formation": "uraume",
+        "immortality": "tengen",
+        "disaster-flames": "jogo",
+        "cursed-spirit-manipulation": "suguru-geto",
+        "disaster-plants": "hanami",
+        "idle-transfiguration": "mahito",
+        "ratio-technique": "kento-nanami",
+        "copy": "yuta-okkotsu",
+        "star-rage": "yuki-tsukumo",
+        "sky-manipulation": "yuta-okkotsu",
+        "limitless": "satoru-gojo",
+        "six-eyes": "satoru-gojo",
+        "infinity": "satoru-gojo",
+        "cursed-speech": "toge-inumaki",
+        "ten-shadows-technique": "megumi-fushiguro",
+        "projection-sorcery": "naobito-zenin",
+        "straw-doll-technique": "nobara-kugisaki",
+        "heavenly-restriction": "maki-zenin",
+        "mythical-beast-amber": "takuma-ino"
+      }
+    },
+    {
+      "id": "evento-kyoto",
+      "nome": "Evento de Intercâmbio de Kyoto",
+      "ordem": 2,
+      "contexto": "As escolas de Tóquio e Kyoto se enfrentam em uma competição que vira caos quando espíritos amaldiçoados invadem o evento. Alianças entre alunos mudam o tabuleiro, e Sukuna desperta um pouco mais.",
+      "localInicial": "kyoto-jujutsu-high",
+      "personagens": {
+        "yuji-itadori": {
+          "local": "kyoto-jujutsu-high"
+        },
+        "megumi-fushiguro": {
+          "local": "kyoto-jujutsu-high"
+        },
+        "nobara-kugisaki": {
+          "local": "kyoto-jujutsu-high"
+        },
+        "satoru-gojo": {
+          "local": null
+        },
+        "kento-nanami": {
+          "local": null
+        },
+        "yuta-okkotsu": {
+          "local": null
+        },
+        "suguru-geto": {
+          "vivo": false,
+          "local": null
+        },
+        "kenjaku-geto-body": {
+          "local": null
+        },
+        "riko-amanai": {
+          "vivo": false,
+          "local": null
+        },
+        "wasuke-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "toji-fushiguro": {
+          "vivo": false,
+          "local": null
+        },
+        "jin-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "kaori-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-yujis-body": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-megumis-body": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-true-form": {
+          "vivo": false,
+          "local": null
+        },
+        "junpei-yoshino": {
+          "vivo": false,
+          "local": null
+        },
+        "hanami": {
+          "vivo": false,
+          "local": null
+        }
+      },
+      "frutas": {
+        "boogie-woogie": "aoi-todo",
+        "construction": "mai-zenin",
+        "brain-transplant": "yuta-okkotsu",
+        "comedian": "fumihiko-takaba",
+        "ice-formation": "uraume",
+        "immortality": "tengen",
+        "disaster-flames": "jogo",
+        "cursed-spirit-manipulation": "suguru-geto",
+        "disaster-plants": "hanami",
+        "idle-transfiguration": "mahito",
+        "ratio-technique": "kento-nanami",
+        "copy": "yuta-okkotsu",
+        "star-rage": "yuki-tsukumo",
+        "sky-manipulation": "yuta-okkotsu",
+        "limitless": "satoru-gojo",
+        "six-eyes": "satoru-gojo",
+        "infinity": "satoru-gojo",
+        "cursed-speech": "toge-inumaki",
+        "ten-shadows-technique": "megumi-fushiguro",
+        "projection-sorcery": "naobito-zenin",
+        "straw-doll-technique": "nobara-kugisaki",
+        "heavenly-restriction": "maki-zenin",
+        "mythical-beast-amber": "takuma-ino"
+      }
+    },
+    {
+      "id": "incidente-shibuya",
+      "nome": "Incidente de Shibuya",
+      "ordem": 3,
+      "contexto": "Uma cortina fecha Shibuya. Satoru Gojo é selado, e a cidade vira campo de batalha entre feiticeiros, maldições e o plano de Kenjaku. O mundo jujutsu nunca mais será o mesmo.",
+      "localInicial": "shibuya-station",
+      "personagens": {
+        "yuji-itadori": {
+          "local": "shibuya-station"
+        },
+        "megumi-fushiguro": {
+          "local": "shibuya-station"
+        },
+        "nobara-kugisaki": {
+          "local": "shibuya-station"
+        },
+        "satoru-gojo": {
+          "local": null
+        },
+        "maki-zenin": {
+          "local": "shibuya-station"
+        },
+        "kento-nanami": {
+          "vivo": false,
+          "local": null
+        },
+        "yuta-okkotsu": {
+          "local": null
+        },
+        "suguru-geto": {
+          "vivo": false,
+          "local": null
+        },
+        "riko-amanai": {
+          "vivo": false,
+          "local": null
+        },
+        "wasuke-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "toji-fushiguro": {
+          "vivo": false,
+          "local": null
+        },
+        "jin-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "kaori-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-yujis-body": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-megumis-body": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-true-form": {
+          "vivo": false,
+          "local": null
+        },
+        "aoi-todo": {
+          "local": "shibuya-station"
+        },
+        "junpei-yoshino": {
+          "vivo": false,
+          "local": null
+        },
+        "hanami": {
+          "vivo": false,
+          "local": null
+        },
+        "naobito-zenin": {
+          "vivo": false,
+          "local": null
+        },
+        "jogo": {
+          "vivo": false,
+          "local": null
+        },
+        "dagon-real-form": {
+          "vivo": false,
+          "local": null
+        },
+        "mahito": {
+          "vivo": false,
+          "local": null
+        },
+        "choso": {
+          "local": "shibuya-station"
+        }
+      },
+      "frutas": {
+        "boogie-woogie": "aoi-todo",
+        "construction": "mai-zenin",
+        "brain-transplant": "yuta-okkotsu",
+        "comedian": "fumihiko-takaba",
+        "ice-formation": "uraume",
+        "immortality": "tengen",
+        "disaster-flames": "jogo",
+        "cursed-spirit-manipulation": "suguru-geto",
+        "disaster-plants": "hanami",
+        "idle-transfiguration": "mahito",
+        "ratio-technique": "kento-nanami",
+        "copy": "yuta-okkotsu",
+        "star-rage": "yuki-tsukumo",
+        "sky-manipulation": "yuta-okkotsu",
+        "limitless": "satoru-gojo",
+        "six-eyes": "satoru-gojo",
+        "infinity": "satoru-gojo",
+        "cursed-speech": "toge-inumaki",
+        "ten-shadows-technique": "megumi-fushiguro",
+        "projection-sorcery": "naobito-zenin",
+        "straw-doll-technique": "nobara-kugisaki",
+        "heavenly-restriction": "maki-zenin",
+        "mythical-beast-amber": "takuma-ino"
+      }
+    },
+    {
+      "id": "jogo-de-exterminio",
+      "nome": "Jogo de Extermínio",
+      "ordem": 4,
+      "contexto": "Kenjaku ativou o Jogo de Extermínio em colônias por todo o Japão. Feiticeiros e jogadores recém-despertos lutam por pontos enquanto Gojo continua selado. Encontrar aliados e sobreviver às regras do jogo é a única saída.",
+      "localInicial": "tokyo-no-1-colony",
+      "personagens": {
+        "yuji-itadori": {
+          "local": "tokyo-no-1-colony"
+        },
+        "megumi-fushiguro": {
+          "local": "tokyo-no-1-colony"
+        },
+        "nobara-kugisaki": {
+          "local": "shibuya-station"
+        },
+        "satoru-gojo": {
+          "local": null
+        },
+        "maki-zenin": {
+          "local": "tokyo-no-2-colony"
+        },
+        "kento-nanami": {
+          "vivo": false,
+          "local": null
+        },
+        "yuta-okkotsu": {
+          "local": "sendai-colony"
+        },
+        "suguru-geto": {
+          "vivo": false,
+          "local": null
+        },
+        "kenjaku-geto-body": {
+          "local": "shinjuku"
+        },
+        "riko-amanai": {
+          "vivo": false,
+          "local": null
+        },
+        "wasuke-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "toji-fushiguro": {
+          "vivo": false,
+          "local": null
+        },
+        "jin-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "kaori-itadori": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-yujis-body": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-megumis-body": {
+          "vivo": false,
+          "local": null
+        },
+        "ryomen-sukuna-true-form": {
+          "vivo": false,
+          "local": null
+        },
+        "aoi-todo": {
+          "local": "shibuya-station"
+        },
+        "junpei-yoshino": {
+          "vivo": false,
+          "local": null
+        },
+        "hanami": {
+          "vivo": false,
+          "local": null
+        },
+        "naobito-zenin": {
+          "vivo": false,
+          "local": null
+        },
+        "jogo": {
+          "vivo": false,
+          "local": null
+        },
+        "dagon-real-form": {
+          "vivo": false,
+          "local": null
+        },
+        "mahito": {
+          "vivo": false,
+          "local": null
+        },
+        "choso": {
+          "local": "tokyo-no-1-colony"
+        },
+        "kinji-hakari": {
+          "local": "tokyo-no-2-colony"
+        },
+        "kirara-hoshi": {
+          "local": "tokyo-no-2-colony"
+        }
+      },
+      "frutas": {
+        "boogie-woogie": "aoi-todo",
+        "construction": "mai-zenin",
+        "brain-transplant": "yuta-okkotsu",
+        "comedian": "fumihiko-takaba",
+        "ice-formation": "uraume",
+        "immortality": "tengen",
+        "disaster-flames": "jogo",
+        "cursed-spirit-manipulation": "suguru-geto",
+        "disaster-plants": "hanami",
+        "idle-transfiguration": "mahito",
+        "ratio-technique": "kento-nanami",
+        "copy": "yuta-okkotsu",
+        "star-rage": "yuki-tsukumo",
+        "sky-manipulation": "yuta-okkotsu",
+        "limitless": "satoru-gojo",
+        "six-eyes": "satoru-gojo",
+        "infinity": "satoru-gojo",
+        "cursed-speech": "toge-inumaki",
+        "ten-shadows-technique": "megumi-fushiguro",
+        "projection-sorcery": "naobito-zenin",
+        "straw-doll-technique": "nobara-kugisaki",
+        "heavenly-restriction": "maki-zenin",
+        "mythical-beast-amber": "takuma-ino"
+      }
+    }
+  ]
+}

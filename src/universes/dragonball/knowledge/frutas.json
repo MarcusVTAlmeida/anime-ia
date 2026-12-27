@@ -1,0 +1,487 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Dragon Ball API",
+  "frutas": [
+    {
+      "id": "super-saiyajin",
+      "idApi": 1,
+      "nome": "Super Saiyajin",
+      "tipo": "Transformação Saiyajin",
+      "poder": "Desperta o poder dormente dos Saiyajins: cabelo dourado, Ki e força física em disparada. Surge com emoção intensa ou treino extremo.",
+      "significado": "",
+      "usuarioAtualId": "goku",
+      "usuarios": [
+        "goku",
+        "vegeta",
+        "gohan",
+        "gotenks",
+        "trunks",
+        "gogeta",
+        "vegetto"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/goku_ssj.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-saiyajin-2",
+      "idApi": 2,
+      "nome": "Super Saiyajin 2",
+      "tipo": "Transformação Saiyajin",
+      "poder": "Aura elétrica e poder ainda maiores que o Super Saiyajin; exige controle fino da raiva e do Ki.",
+      "significado": "",
+      "usuarioAtualId": "goku",
+      "usuarios": [
+        "goku",
+        "vegeta",
+        "gohan",
+        "trunks"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/goku_ssj2.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-saiyajin-3",
+      "idApi": 3,
+      "nome": "Super Saiyajin 3",
+      "tipo": "Transformação Saiyajin",
+      "poder": "Cabelo longo e aura gigantesca, com consumo brutal de Ki; poucos conseguem sustentar a forma.",
+      "significado": "",
+      "usuarioAtualId": "goku",
+      "usuarios": [
+        "goku",
+        "gotenks",
+        "trunks"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/goku_ssj3.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-saiyajin-4",
+      "idApi": 4,
+      "nome": "Super Saiyajin 4",
+      "tipo": "Transformação Saiyajin",
+      "poder": "Forma primitiva com cauda e pelos pelo corpo, que combina instinto e controle total do Ki.",
+      "significado": "",
+      "usuarioAtualId": "goku",
+      "usuarios": [
+        "goku",
+        "vegeta",
+        "gogeta"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/goku_ssj4.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-saiyajin-blue",
+      "idApi": 5,
+      "nome": "Super Saiyajin Blue",
+      "tipo": "Transformação Divina",
+      "poder": "Ki divino controlado com precisão, muito acima do Super Saiyajin comum; exige treino com mestres divinos.",
+      "significado": "",
+      "usuarioAtualId": "goku",
+      "usuarios": [
+        "goku",
+        "vegeta",
+        "gogeta",
+        "vegetto"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/goku_ssjb.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-saiyajin-blue-evoluido",
+      "idApi": 39,
+      "nome": "Super Saiyajin Blue Evoluído",
+      "tipo": "Transformação Divina",
+      "poder": "Evolução do Blue que ultrapassa seus limites em troca de um desgaste enorme.",
+      "significado": "",
+      "usuarioAtualId": "gogeta",
+      "usuarios": [
+        "gogeta"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/gogeta__bm__ssb_evolution___1__con_aura__by_ssjrose890_df682g0-fullview.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-saiyajin-raiva",
+      "idApi": 29,
+      "nome": "Super Saiyajin Raiva",
+      "tipo": "Transformação Saiyajin",
+      "poder": "Pico de poder explosivo alimentado por uma emoção avassaladora, difícil de controlar.",
+      "significado": "",
+      "usuarioAtualId": "trunks",
+      "usuarios": [
+        "trunks"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/trunks ssj iracundo.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-saiyajin-lendario",
+      "idApi": 43,
+      "nome": "Super Saiyajin Lendário",
+      "tipo": "Transformação Lendária",
+      "poder": "A forma lendária dos Saiyajins: poder colossal que cresce enquanto a batalha continua.",
+      "significado": "",
+      "usuarioAtualId": "broly",
+      "usuarios": [
+        "broly"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/Broly_Super_Saiyajin_Legendario_1.webp",
+      "verificar": false
+    },
+    {
+      "id": "ultra-instinto",
+      "idApi": 44,
+      "nome": "Ultra Instinto",
+      "tipo": "Técnica Divina",
+      "poder": "O corpo age sem pensar, esquiva e contra-ataca no instante exato; estado raríssimo e difícil de dominar.",
+      "significado": "",
+      "usuarioAtualId": "goku",
+      "usuarios": [
+        "goku"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/goku_ultra.webp",
+      "verificar": false
+    },
+    {
+      "id": "ultra-ego",
+      "idApi": 11,
+      "nome": "Ultra Ego",
+      "tipo": "Técnica Divina",
+      "poder": "Quanto mais ferido o guerreiro fica, mais o seu Ki destrutivo cresce; exige orgulho e resistência extremos.",
+      "significado": "",
+      "usuarioAtualId": "vegeta",
+      "usuarios": [
+        "vegeta"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/vegeta mega instinto.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-namekiano",
+      "idApi": 12,
+      "nome": "Super Namekiano",
+      "tipo": "Transformação Namekiana",
+      "poder": "Aumenta o corpo e a reserva de Ki dos namekianos, elevando força e regeneração.",
+      "significado": "",
+      "usuarioAtualId": "piccolo",
+      "usuarios": [
+        "piccolo"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/Piccolo super namekiano.webp",
+      "verificar": false
+    },
+    {
+      "id": "piccolo-laranja",
+      "idApi": 13,
+      "nome": "Piccolo Laranja",
+      "tipo": "Transformação Namekiana",
+      "poder": "Desperta o potencial adormecido dos namekianos em uma forma laranja de Ki imenso.",
+      "significado": "",
+      "usuarioAtualId": "piccolo",
+      "usuarios": [
+        "piccolo"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/picolo orange.webp",
+      "verificar": false
+    },
+    {
+      "id": "segunda-forma",
+      "idApi": 14,
+      "nome": "Segunda Forma (Freeza)",
+      "tipo": "Transformação da Raça de Freeza",
+      "poder": "Revela uma forma mais alta e poderosa da raça de Freeza, ainda contida.",
+      "significado": "",
+      "usuarioAtualId": "freezer",
+      "usuarios": [
+        "freezer"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/freezer 2nd forma.webp",
+      "verificar": false
+    },
+    {
+      "id": "terceira-forma",
+      "idApi": 15,
+      "nome": "Terceira Forma (Freeza)",
+      "tipo": "Transformação da Raça de Freeza",
+      "poder": "Uma forma monstruosa que aumenta muito o Ki e a agressividade.",
+      "significado": "",
+      "usuarioAtualId": "freezer",
+      "usuarios": [
+        "freezer"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/Freezer_3.webp",
+      "verificar": false
+    },
+    {
+      "id": "forma-perfeita",
+      "idApi": 16,
+      "nome": "Forma Perfeita (Freeza)",
+      "tipo": "Transformação da Raça de Freeza",
+      "poder": "A forma final e equilibrada da raça de Freeza, com poder muito superior às anteriores.",
+      "significado": "",
+      "usuarioAtualId": "freezer",
+      "usuarios": [
+        "freezer"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/render_freezer_perfect_form_by_poh2000-d4n0ewd.webp",
+      "verificar": false
+    },
+    {
+      "id": "forma-dourada",
+      "idApi": 17,
+      "nome": "Forma Dourada",
+      "tipo": "Transformação da Raça de Freeza",
+      "poder": "Corpo dourado e Ki divino: a forma mais forte da raça de Freeza, alcançada por treino extremo.",
+      "significado": "",
+      "usuarioAtualId": "freezer",
+      "usuarios": [
+        "freezer"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/freezer_gold.webp",
+      "verificar": false
+    },
+    {
+      "id": "forma-monstro",
+      "idApi": 18,
+      "nome": "Forma Monstro",
+      "tipo": "Transformação",
+      "poder": "Uma transformação bestial que multiplica a força bruta em troca de controle.",
+      "significado": "",
+      "usuarioAtualId": "zarbon",
+      "usuarios": [
+        "zarbon"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/zarbon monster.webp",
+      "verificar": false
+    },
+    {
+      "id": "forma-imperfeita",
+      "idApi": 19,
+      "nome": "Forma Imperfeita (Cell)",
+      "tipo": "Transformação",
+      "poder": "A primeira forma de um ser artificial que absorve energia e se transforma ao assimilar alvos.",
+      "significado": "",
+      "usuarioAtualId": "celula",
+      "usuarios": [
+        "celula"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/cell imperfect.webp",
+      "verificar": false
+    },
+    {
+      "id": "forma-semiperfeita",
+      "idApi": 20,
+      "nome": "Forma Semi-Perfeita (Cell)",
+      "tipo": "Transformação",
+      "poder": "Forma intermediária que aumenta o Ki e a velocidade após absorver um alvo compatível.",
+      "significado": "",
+      "usuarioAtualId": "celula",
+      "usuarios": [
+        "celula"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/Semi-Perfect_Cell.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-perfeito",
+      "idApi": 21,
+      "nome": "Super Perfeito (Cell)",
+      "tipo": "Transformação",
+      "poder": "A forma perfecta de Cell, com Ki colossal, regeneração e técnicas copiadas.",
+      "significado": "",
+      "usuarioAtualId": "celula",
+      "usuarios": [
+        "celula"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/cell perfect.webp",
+      "verificar": false
+    },
+    {
+      "id": "ultimate",
+      "idApi": 24,
+      "nome": "Ultimate",
+      "tipo": "Transformação",
+      "poder": "Desperta o potencial máximo latente do guerreiro, sem transformação física e com Ki muito maior.",
+      "significado": "",
+      "usuarioAtualId": "gohan",
+      "usuarios": [
+        "gohan"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/gohan_ultimate.webp",
+      "verificar": false
+    },
+    {
+      "id": "gohan-beast",
+      "idApi": 25,
+      "nome": "Gohan Beast",
+      "tipo": "Transformação",
+      "poder": "Uma explosão de instinto e emoção que desperta o poder mais alto de um meio-Saiyajin.",
+      "significado": "",
+      "usuarioAtualId": "gohan",
+      "usuarios": [
+        "gohan"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/beast_gohan___dragon_ball_super_super_hero_by_rmrlr2020_dfbqvta-pre.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-buu",
+      "idApi": 32,
+      "nome": "Super Buu",
+      "tipo": "Transformação Majin",
+      "poder": "Forma mais magra e perigosa de Majin Buu, com Ki muito maior e controle aprimorado.",
+      "significado": "",
+      "usuarioAtualId": "majin-buu",
+      "usuarios": [
+        "majin-buu"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/Super_Buu_Artwork.webp",
+      "verificar": false
+    },
+    {
+      "id": "buu-gotenks",
+      "idApi": 33,
+      "nome": "Buu (Gotenks)",
+      "tipo": "Transformação Majin",
+      "poder": "Majin Buu após absorver Gotenks: ganha poder e acessa técnicas de fusão.",
+      "significado": "",
+      "usuarioAtualId": "majin-buu",
+      "usuarios": [
+        "majin-buu"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/Gotenks-Buu-removebg-preview.webp",
+      "verificar": false
+    },
+    {
+      "id": "buu-gohan",
+      "idApi": 34,
+      "nome": "Buu (Gohan)",
+      "tipo": "Transformação Majin",
+      "poder": "Majin Buu após absorver Gohan: uma das formas mais fortes e equilibradas do vilão.",
+      "significado": "",
+      "usuarioAtualId": "majin-buu",
+      "usuarios": [
+        "majin-buu"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/Super_Buu_Gohan_Absorbido.webp",
+      "verificar": false
+    },
+    {
+      "id": "buu-puro",
+      "idApi": 35,
+      "nome": "Buu Puro",
+      "tipo": "Transformação Majin",
+      "poder": "A forma original e caótica de Majin Buu, guiada apenas pelo instinto destrutivo.",
+      "significado": "",
+      "usuarioAtualId": "majin-buu",
+      "usuarios": [
+        "majin-buu"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/majin buu pure.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-janemba",
+      "idApi": 42,
+      "nome": "Super Janemba",
+      "tipo": "Transformação",
+      "poder": "Forma demoníaca que manipula a realidade e o espaço com poder vindo do Outro Mundo.",
+      "significado": "",
+      "usuarioAtualId": "janemba",
+      "usuarios": [
+        "janemba"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": "https://dragonball-api.com/transformaciones/Super-Janemba_artwork_SDBH.webp",
+      "verificar": false
+    },
+    {
+      "id": "super-saiajin-deus",
+      "idApi": null,
+      "nome": "Super Saiyajin Deus",
+      "tipo": "Transformação Divina",
+      "poder": "A forma divina vermelha alcançada com o ritual dos cinco Saiyajins justos: Ki divino e poder muito acima do Super Saiyajin comum.",
+      "significado": "",
+      "usuarioAtualId": "goku",
+      "usuarios": [
+        "goku",
+        "vegeta"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": null,
+      "verificar": false
+    },
+    {
+      "id": "super-saiajin-rose",
+      "idApi": null,
+      "nome": "Super Saiyajin Rosé",
+      "tipo": "Transformação Divina",
+      "poder": "Ki divino misturado à natureza de um aprendiz de Kaiō-shin; cabelo e aura rosados, com controle frio e letal.",
+      "significado": "",
+      "usuarioAtualId": "goku-black",
+      "usuarios": [
+        "goku-black"
+      ],
+      "elegivelInicial": false,
+      "origem": "transformacao",
+      "imagem": null,
+      "verificar": false
+    }
+  ]
+}

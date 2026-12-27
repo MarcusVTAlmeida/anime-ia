@@ -1,0 +1,52 @@
+{
+  "versaoBase": "1.0.0",
+  "tipos": [
+    {
+      "id": "observacao",
+      "nome": "Percepção de Aura",
+      "descricao": "Ler o fluxo de aura, intenções e emoções ao redor — a base de técnicas como Gyo e En."
+    },
+    {
+      "id": "armamento",
+      "nome": "Ren",
+      "descricao": "Explodir e moldar a própria aura para reforçar o corpo, atacar e defender."
+    },
+    {
+      "id": "rei",
+      "nome": "Aura Especial",
+      "descricao": "Reserva excepcional de aura ou domínio de princípios avançados do Nen."
+    }
+  ],
+  "niveis": [
+    {
+      "nivel": 0,
+      "id": "nenhum",
+      "nome": "Nenhum"
+    },
+    {
+      "nivel": 1,
+      "id": "desperto",
+      "nome": "Desperto"
+    },
+    {
+      "nivel": 2,
+      "id": "iniciante",
+      "nome": "Iniciante"
+    },
+    {
+      "nivel": 3,
+      "id": "intermediario",
+      "nome": "Intermediário"
+    },
+    {
+      "nivel": 4,
+      "id": "avancado",
+      "nome": "Avançado"
+    },
+    {
+      "nivel": 5,
+      "id": "mestre",
+      "nome": "Mestre"
+    }
+  ]
+}

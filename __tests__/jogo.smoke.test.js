@@ -62,8 +62,28 @@ test('abre a sessão de jogo com a campanha salva', async () => {
 
   expect(textos.join(' ')).toContain('Tomas Vento-Oco');
   expect(textos.join(' ')).toContain(campanha.inicio.localNome);
-  expect(textos.join(' ')).toContain('VIDA');
-  expect(textos.join(' ')).toContain('AKUMA NO MI');
-  expect(textos.join(' ')).toContain('ITENS');
+  expect(textos.join(' ')).not.toContain('VIDA');
+  const botoesOpcoes = arvore.root.findAll(
+    no =>
+      no.props?.accessibilityLabel === 'Opções' &&
+      typeof no.props?.onPress === 'function',
+  );
+  expect(botoesOpcoes.length).toBeGreaterThan(0);
+
+  await ReactTestRenderer.act(async () => {
+    botoesOpcoes[0].props.onPress();
+  });
+
+  const textosExpandidos = arvore.root
+    .findAllByType(Text)
+    .map(no => no.props.children)
+    .flat(Infinity)
+    .filter(valor => typeof valor === 'string' || typeof valor === 'number')
+    .join(' ');
+
+  expect(textosExpandidos).toContain('Opções');
+  expect(textosExpandidos).toContain('VIDA');
+  expect(textosExpandidos).toContain('AKUMA NO MI');
+  expect(textosExpandidos).toContain('ITENS');
   expect(textos.join(' ')).toContain('Inícios');
 });

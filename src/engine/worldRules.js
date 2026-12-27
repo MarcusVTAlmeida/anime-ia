@@ -15,6 +15,12 @@ import {
   normalizarTipoEvento,
   temEventoEquivalente,
 } from './eventLog';
+import { iniciarCombate } from './combate';
+import {
+  avaliarProgressoObjetivo,
+  normalizarEtapasObjetivo,
+} from './objetivoCentral';
+import { obterTermosUniverso } from '../universes/termos';
 
 /**
  * Único ponto do app que altera o estado do mundo.
@@ -71,19 +77,42 @@ function limitar(valor, minimo, maximo) {
   return Math.min(maximo, Math.max(minimo, valor));
 }
 
+function conhecimentoDe(contexto = {}) {
+  const k = contexto?.universo?.knowledge;
+  const usar = (nome, padrao) =>
+    typeof k?.[nome] === 'function' ? k[nome].bind(k) : padrao;
+
+  return {
+    getNPC: usar('getNPC', getNPC),
+    getIsland: usar('getIsland', getIsland),
+    getFruta: usar('getFruta', getFruta),
+    getPersonagens: () =>
+      (typeof k?.getPersonagens === 'function'
+        ? k.getPersonagens()
+        : personagensBase) || [],
+    getIlhas: () =>
+      (typeof k?.getIlhas === 'function' ? k.getIlhas() : ilhasBase) || [],
+    getFrutas: () =>
+      (typeof k?.getFrutas === 'function' ? k.getFrutas() : frutasBase) || [],
+    clonarMundo: usar('clonarMundo', clonarMundo),
+    versaoBase: k?.versaoBase || versaoBase,
+  };
+}
+
 function resolverPersonagem(valor, contexto = {}) {
   if (typeof valor !== 'string' || !valor.trim()) {
     return null;
   }
+  const knowledge = conhecimentoDe(contexto);
   const limpo = valor.trim();
-  const direto = getNPC(limpo);
+  const direto = knowledge.getNPC(limpo);
   if (direto) {
     return direto;
   }
   const alvo = slug(limpo);
-  const canonico = personagensBase.find(
-    item => item.id === alvo || slug(item.nome) === alvo,
-  );
+  const canonico = knowledge
+    .getPersonagens()
+    .find(item => item.id === alvo || slug(item.nome) === alvo);
   if (canonico) {
     return canonico;
   }
@@ -115,15 +144,16 @@ function resolverIlha(valor, contexto = {}) {
   if (typeof valor !== 'string' || !valor.trim()) {
     return null;
   }
+  const knowledge = conhecimentoDe(contexto);
   const limpo = valor.trim();
-  const direto = getIsland(limpo);
+  const direto = knowledge.getIsland(limpo);
   if (direto) {
     return direto;
   }
   const alvo = slug(limpo);
-  const canonica = ilhasBase.find(
-    item => item.id === alvo || slug(item.nome) === alvo,
-  );
+  const canonica = knowledge
+    .getIlhas()
+    .find(item => item.id === alvo || slug(item.nome) === alvo);
   if (canonica) {
     return canonica;
   }
@@ -143,18 +173,21 @@ function resolverIlha(valor, contexto = {}) {
   return extra ? { ...extra } : null;
 }
 
-function resolverFruta(valor) {
+function resolverFruta(valor, contexto = {}) {
   if (typeof valor !== 'string' || !valor.trim()) {
     return null;
   }
+  const knowledge = conhecimentoDe(contexto);
   const limpo = valor.trim();
-  const direto = getFruta(limpo);
+  const direto = knowledge.getFruta(limpo);
   if (direto) {
     return direto;
   }
   const alvo = slug(limpo);
   return (
-    frutasBase.find(item => item.id === alvo || slug(item.nome) === alvo) || null
+    knowledge
+      .getFrutas()
+      .find(item => item.id === alvo || slug(item.nome) === alvo) || null
   );
 }
 
@@ -379,6 +412,9 @@ function garantirProcedural(novo, personagem, entrada = {}) {
 export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
   const avisos = [];
   const violacoesGraves = [];
+  const termosUniverso = obterTermosUniverso(contexto?.universo);
+  const termoPoder = termosUniverso.fruta;
+  const termoEnergia = termosUniverso.haki;
   const npcsAlterados = [];
   const hakiAlterado = {};
   const acaoAtaca = /(atacar|atacou|ataque|golpear|golpe|socar|soco|esfaquear|ferir|ameacar|provocar|enfrentar|bater|disparar)/i.test(
@@ -405,10 +441,13 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     pistas: [],
     segredoRevelado: null,
     objetivoConcluido: false,
+    progressoObjetivo: null,
     evento: null,
+    combateIniciado: null,
   };
 
-  const novo = clonarMundo(mundoAtual);
+  const knowledge = conhecimentoDe(contexto);
+  const novo = knowledge.clonarMundo(mundoAtual);
 
   if (!novo) {
     return {
@@ -450,6 +489,11 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     ? novo.jogador.inimigos.filter(item => typeof item === 'string')
     : [];
   novo.eventos = normalizarEventos(novo.eventos);
+  const jogadorSemEnergia = novo.jogador.podeUsarEnergia === false;
+  if (jogadorSemEnergia) {
+    novo.jogador.fruta = null;
+    novo.jogador.haki = { observacao: 0, armamento: 0, rei: 0 };
+  }
 
   const seedCompatibilidade = `compat-${hashString(
     `${novo.criadoEm || ''}|${novo.pontoDaTimeline || ''}|${
@@ -462,7 +506,7 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     seedCompatibilidade,
     novo.eventos,
   );
-  novo.versaoBase = novo.versaoBase || versaoBase;
+  novo.versaoBase = novo.versaoBase || knowledge.versaoBase;
 
   if (!mudancasMundo || typeof mudancasMundo !== 'object') {
     return {
@@ -493,18 +537,29 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
   const personagensEventoBrutos =
     mudancasMundo.eventoPersonagens || eventoObjeto.personagens || [];
 
-  if (mudancasMundo.objetivoConcluido === true) {
-    if (!contexto?.objetivoCriativo) {
-      avisos.push(
-        'Conclusão de objetivo ignorada: a campanha não tem objetivo criativo.',
-      );
-    } else if (!resumoEvento) {
-      avisos.push(
-        'Conclusão de objetivo ignorada: nenhum evento foi descrito.',
-      );
-    } else {
-      alteracoes.objetivoConcluido = true;
-    }
+  const etapasObjetivo = normalizarEtapasObjetivo(contexto?.universo);
+  const objetivoCriativoAtivo = Boolean(contexto?.objetivoCriativo);
+  const avaliacaoObjetivo = avaliarProgressoObjetivo({
+    progressoAtual: contexto?.progressoObjetivo,
+    etapas: etapasObjetivo,
+    mudancasMundo,
+    resumoEvento,
+    objetivoCriativo: contexto?.objetivoCriativo || '',
+    modoCriativo: objetivoCriativoAtivo,
+  });
+  avisos.push(...avaliacaoObjetivo.avisos);
+  if (avaliacaoObjetivo.concluiu) {
+    alteracoes.objetivoConcluido = true;
+  }
+  if (!objetivoCriativoAtivo && etapasObjetivo.length > 0) {
+    alteracoes.progressoObjetivo = {
+      etapa: avaliacaoObjetivo.progresso.etapa,
+      turnosSemAvanco: avaliacaoObjetivo.progresso.turnosSemAvanco,
+      ultimoMarco: avaliacaoObjetivo.progresso.ultimoMarco,
+      avancou: avaliacaoObjetivo.avancou,
+      retrocedeu: avaliacaoObjetivo.retrocedeu,
+      marco: avaliacaoObjetivo.marco,
+    };
   }
 
   if (
@@ -535,7 +590,7 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
           : 'valor inválido';
       avisos.push(`Local desconhecido descartado: ${descricao}.`);
       violacoesGraves.push(
-        `A IA tentou mover o jogador para um local fora da base: ${descricao}.`,
+        `O narrador tentou mover o jogador para um local fora da base: ${descricao}.`,
       );
     }
   }
@@ -548,18 +603,28 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     mudancasMundo.frutaComida !== undefined &&
     String(mudancasMundo.frutaComida).trim()
   ) {
-    const fruta = resolverFruta(mudancasMundo.frutaComida);
-    if (!fruta) {
-      avisos.push('Fruta desconhecida descartada.');
+    if (jogadorSemEnergia) {
+      avisos.push(
+        `Este personagem não pode usar ${termoEnergia.toLowerCase()} nem ${termoPoder.toLowerCase()}s; a mudança foi ignorada.`,
+      );
       violacoesGraves.push(
-        'A IA tentou usar uma fruta que não existe na base de conhecimento.',
+        `O narrador tentou conceder ${termoPoder.toLowerCase()} a um jogador sem ${termoEnergia.toLowerCase()}.`,
+      );
+    } else {
+    const fruta = resolverFruta(mudancasMundo.frutaComida, contexto);
+    if (!fruta) {
+      avisos.push(`${termoPoder} desconhecida descartada.`);
+      violacoesGraves.push(
+        `O narrador tentou usar uma ${termoPoder.toLowerCase()} que não existe na base de conhecimento.`,
       );
     } else if (novo.jogador.fruta === fruta.id) {
       avisos.push(`O jogador já possui ${fruta.nome}; nada mudou.`);
     } else if (!jogadorNaoTemFruta) {
-      avisos.push('O jogador já possui uma fruta; a nova fruta foi ignorada.');
+      avisos.push(
+        `O jogador já possui uma ${termoPoder.toLowerCase()}; a nova foi ignorada.`,
+      );
       violacoesGraves.push(
-        'O jogador tentou comer uma segunda fruta sem perder a primeira.',
+        `O jogador tentou obter uma segunda ${termoPoder.toLowerCase()} sem perder a primeira.`,
       );
     } else {
       const estadoFruta = novo.frutas[fruta.id] || {
@@ -568,12 +633,12 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
       };
       if (!estadoFruta.disponivel) {
         avisos.push(
-          `A fruta ${fruta.nome} está indisponível (dono: ${
+          `A ${termoPoder.toLowerCase()} ${fruta.nome} está indisponível (dono: ${
             estadoFruta.dono || 'desconhecido'
           }).`,
         );
         violacoesGraves.push(
-          `A IA ofereceu ${fruta.nome}, mas a fruta já tem dono ou não pode ser comida.`,
+          `O narrador ofereceu ${fruta.nome}, mas a ${termoPoder.toLowerCase()} já tem dono ou não está disponível.`,
         );
       } else {
         novo.jogador.fruta = fruta.id;
@@ -585,9 +650,14 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
         alteracoes.frutaComida = true;
       }
     }
+    }
   }
 
-  if (mudancasMundo.haki && typeof mudancasMundo.haki === 'object') {
+  if (
+    !jogadorSemEnergia &&
+    mudancasMundo.haki &&
+    typeof mudancasMundo.haki === 'object'
+  ) {
     CHAVES_HAKI.forEach(chave => {
       const resultado = interpretarHaki(
         mudancasMundo.haki[chave],
@@ -595,7 +665,7 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
       );
       if (resultado.tentou && resultado.limitado) {
         avisos.push(
-          `O Haki de ${chave} só evolui um passo por turno.`,
+          `${termoEnergia} de ${chave} só evolui um passo por turno.`,
         );
       }
       if (resultado.nivel !== novo.jogador.haki[chave]) {
@@ -603,6 +673,14 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
         hakiAlterado[chave] = resultado.nivel;
       }
     });
+  } else if (
+    jogadorSemEnergia &&
+    mudancasMundo.haki &&
+    typeof mudancasMundo.haki === 'object'
+  ) {
+    avisos.push(
+      `O jogador não pode usar ${termoEnergia.toLowerCase()}; a mudança foi ignorada.`,
+    );
   }
 
   if (
@@ -754,7 +832,7 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
           typeof entrada.id === 'string' ? entrada.id.slice(0, 80) : '???';
         avisos.push(`NPC desconhecido descartado: ${id}.`);
         violacoesGraves.push(
-          `A IA tentou usar um NPC que não existe na base: ${id}.`,
+          `O narrador tentou usar um NPC que não existe na base: ${id}.`,
         );
         return;
       }
@@ -788,7 +866,7 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
             `Morte/ressurreição de ${personagem.nome} sem justificativa no evento.`,
           );
           violacoesGraves.push(
-            `A IA mudou a vida de ${personagem.nome} sem justificar no evento.`,
+            `O narrador mudou a vida de ${personagem.nome} sem justificar no evento.`,
           );
         } else {
           estado.vivo = entrada.vivo;
@@ -872,12 +950,129 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     avisos.push('A lista de NPCs era inválida e foi ignorada.');
   }
 
+  const combateProposto =
+    mudancasMundo.combate &&
+    typeof mudancasMundo.combate === 'object' &&
+    !Array.isArray(mudancasMundo.combate)
+      ? mudancasMundo.combate
+      : typeof mudancasMundo.combate === 'string' &&
+          mudancasMundo.combate.trim()
+        ? { iniciar: true, npcId: mudancasMundo.combate }
+        : null;
+  const querIniciarExplicito = combateProposto?.iniciar === true;
+  const tipoEventoNormalizado = normalizarTipoEvento(tipoEventoBruto || '');
+
+  const alvoDeCombateValido = idBruto => {
+    const id = texto(idBruto, 80);
+    if (!id) {
+      return null;
+    }
+    const alvo = resolverPersonagem(id, contexto);
+    if (!alvo) {
+      return null;
+    }
+    const estado = novo.personagens[alvo.id];
+    if (!estado || estado.vivo === false) {
+      return null;
+    }
+    const localDoAlvo = estado.local || alvo.local || null;
+    if (localDoAlvo && localDoAlvo !== novo.jogador.localAtual) {
+      return null;
+    }
+    return {
+      id: alvo.id,
+      nome: estado.nome || alvo.nome || alvo.id,
+    };
+  };
+
+  if (novo.combate?.ativo) {
+    if (querIniciarExplicito) {
+      avisos.push('Já existe um combate ativo; o novo confronto foi ignorado.');
+    }
+  } else if (contexto?.bloquearCombate !== true) {
+    let alvoCombate = null;
+    let tentativaExplicita = false;
+
+    if (querIniciarExplicito) {
+      tentativaExplicita = true;
+      alvoCombate = alvoDeCombateValido(
+        combateProposto.npcId || combateProposto.id,
+      );
+      if (!alvoCombate) {
+        avisos.push(
+          'Combate ignorado: o NPC proposto não está presente, está morto ou não existe.',
+        );
+      }
+    }
+
+    if (!alvoCombate && !tentativaExplicita) {
+      const querCombate =
+        tipoEventoNormalizado === 'combate' || acaoAtaca;
+      if (querCombate) {
+        const candidatos = [];
+        const adicionarCandidato = id => {
+          if (id && !candidatos.includes(id)) {
+            candidatos.push(id);
+          }
+        };
+        (Array.isArray(personagensEventoBrutos)
+          ? personagensEventoBrutos
+          : []
+        ).forEach(adicionarCandidato);
+        if (Array.isArray(mudancasMundo.npcs)) {
+          mudancasMundo.npcs.forEach(entrada => {
+            if (!entrada || typeof entrada !== 'object') {
+              return;
+            }
+            adicionarCandidato(entrada.id);
+            if (!entrada.id && entrada.nome) {
+              adicionarCandidato(entrada.nome);
+            }
+          });
+        }
+        Object.entries(novo.personagens).forEach(([id, estado]) => {
+          const presente =
+            !estado?.local || estado.local === novo.jogador.localAtual;
+          if (estado?.hostil && estado.vivo !== false && presente) {
+            adicionarCandidato(id);
+          }
+        });
+        for (const candidato of candidatos) {
+          const valido = alvoDeCombateValido(candidato);
+          if (valido) {
+            alvoCombate = valido;
+            break;
+          }
+        }
+      }
+    }
+
+    if (alvoCombate) {
+      const combate = iniciarCombate(
+        {
+          personagem: contexto?.personagem || {},
+          inimigo: { id: alvoCombate.id, nome: alvoCombate.nome },
+        },
+        contexto?.universo || {},
+      );
+      combate.inimigo.id = alvoCombate.id;
+      combate.inimigo.nome = alvoCombate.nome;
+      novo.combate = combate;
+      alteracoes.combateIniciado = {
+        npcId: alvoCombate.id,
+        nome: alvoCombate.nome,
+      };
+      personagensDoEvento.add(alvoCombate.id);
+    }
+  }
+
   const houveOutraMudanca =
     personagensDoEvento.size > 0 ||
     alteracoes.localAtual ||
     alteracoes.frutaComida ||
     alteracoes.recompensa !== 0 ||
-    Object.keys(hakiAlterado).length > 0;
+    Object.keys(hakiAlterado).length > 0 ||
+    Boolean(alteracoes.combateIniciado);
 
   const resumoFinal =
     resumoEvento ||

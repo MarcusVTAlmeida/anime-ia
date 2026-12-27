@@ -1,0 +1,52 @@
+{
+  "versaoBase": "1.0.0",
+  "tipos": [
+    {
+      "id": "observacao",
+      "nome": "Leitura de Fluxo",
+      "descricao": "Perceber intenções, rastros de energia amaldiçoada e antecipar golpes."
+    },
+    {
+      "id": "armamento",
+      "nome": "Reforço",
+      "descricao": "Envolver o corpo ou uma arma em energia amaldiçoada para ampliar ataque e defesa."
+    },
+    {
+      "id": "rei",
+      "nome": "Domínio",
+      "descricao": "Aptidão rara para expandir um domínio próprio; não se aprende apenas com treino."
+    }
+  ],
+  "niveis": [
+    {
+      "nivel": 0,
+      "id": "nenhum",
+      "nome": "Nenhum"
+    },
+    {
+      "nivel": 1,
+      "id": "desperto",
+      "nome": "Desperto"
+    },
+    {
+      "nivel": 2,
+      "id": "iniciante",
+      "nome": "Iniciante"
+    },
+    {
+      "nivel": 3,
+      "id": "intermediario",
+      "nome": "Intermediário"
+    },
+    {
+      "nivel": 4,
+      "id": "avancado",
+      "nome": "Avançado"
+    },
+    {
+      "nivel": 5,
+      "id": "mestre",
+      "nome": "Mestre"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
   "modo": "remoto",
   "proxyUrl": "https://anime-ia-proxy.marcusfera1857.workers.dev",
-  "timeoutMs": 35000
+  "timeoutMs": 60000
 }

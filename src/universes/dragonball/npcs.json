@@ -1,0 +1,59 @@
+{
+  "npcs": [
+    {
+      "id": "vendedora-lumi",
+      "nome": "Lumi",
+      "apelido": "Olho de Cápsula",
+      "papel": "Vendedora do Mercado de Cápsulas e informante",
+      "localId": "mercado-de-capsulas",
+      "descricao": "Uma jovem de jaqueta laranja e óculos escuros que conhece o preço de cada cápsula usada — e de cada segredo que passa pelo mercado.",
+      "personalidade": "Curiosa, provocadora e rápida para fazer amigos.",
+      "essencia": "Sabe quais caçadores de Esferas do Dragão chegaram à cidade e o que estão comprando.",
+      "segredo": "Guarda uma cápsula antiga que encontrou no deserto e ainda não abriu."
+    },
+    {
+      "id": "mestre-tanque",
+      "nome": "Mestre Tanque",
+      "apelido": "Chave Inglesa",
+      "papel": "Mecânico e inventor da Oficina da Cápsula Corp",
+      "localId": "oficina-capsula-corp",
+      "descricao": "Um homem de macacão manchado de graxa que conserta carros-cápsula, radares e armas antigas com a mesma paciência.",
+      "personalidade": "Reservado, exigente e leal a quem respeita as ferramentas.",
+      "essencia": "Reconhece tecnologia do Exército Red Ribbon e do Exército de Freeza só de olhar.",
+      "segredo": "Está montando um radar que aponta para as Esferas do Dragão sem precisar de cápsula."
+    },
+    {
+      "id": "mestre-ruivo",
+      "nome": "Mestre Ruivo",
+      "apelido": "Punho de Pedra",
+      "papel": "Mestre do Dojô da Estrada do Sul",
+      "localId": "dojo-da-estrada-sul",
+      "descricao": "Um velho de barba ruiva e mãos calejadas que ensina artes marciais para quem aceita treinar de verdade.",
+      "personalidade": "Severo, engraçado e incapaz de ignorar alguém em apuros.",
+      "essencia": "Reconhece lutadores com Ki desperto e sabe quais golpes escondem técnicas perigosas.",
+      "segredo": "Já treinou um aluno que depois entrou para o Exército Red Ribbon."
+    },
+    {
+      "id": "nomade-zen",
+      "nome": "Zen",
+      "apelido": "Passo de Areia",
+      "papel": "Guia e comerciante do Acampamento do Deserto",
+      "localId": "acampamento-do-deserto",
+      "descricao": "Um viajante de capa cor de areia que se move pelas dunas como se conhecesse cada poço e cada rocha.",
+      "personalidade": "Calmo, desconfiado e mais atento do que aparenta.",
+      "essencia": "Percebe tempestades de areia, veículos suspeitos e rastros de caçadores antes dos outros.",
+      "segredo": "Tem um mapa antigo que marca onde uma Esfera do Dragão caiu há muitos anos."
+    },
+    {
+      "id": "agente-lyra",
+      "nome": "Agente Lyra",
+      "apelido": "Olho de Estrela",
+      "papel": "Agente do Posto da Patrulha Galáctica",
+      "localId": "posto-da-patrulha",
+      "descricao": "Uma oficial de uniforme azul que registra cada nave e cada forasteiro que pousa no posto, mesmo quando está fora do expediente.",
+      "personalidade": "Serena, teimosa e difícil de enganar.",
+      "essencia": "Sabe reconhecer ordens falsas do Exército de Freeza e abriga viajantes que precisam sumir por algumas horas.",
+      "segredo": "Ainda não decidiu se obedece à Patrulha do Orgulho ou se segue os próprios ideais."
+    }
+  ]
+}

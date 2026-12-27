@@ -13,8 +13,15 @@ de chamar o OpenCode Go.
 - Limita o corpo a 128 KB e o prompt a 32.000 caracteres (ajustável com
   `MAX_PROMPT_CHARS`).
 - Chama `${OPENCODE_BASE_URL}/chat/completions`.
-- Tenta primeiro todos os modelos pagos do Go, na ordem de custo-benefício.
-- Se nenhum pago responder, tenta os gratuitos do melhor para o pior.
+- Consulta `${OPENCODE_BASE_URL}/models` a cada 10 minutos (com cache em
+  memória) e monta a fila só com os modelos que o provedor realmente oferece
+  hoje; se a consulta falhar, usa o último catálogo descoberto ou a lista fixa
+  de emergência.
+- Tenta primeiro os modelos pagos preferidos (qualidade de narrativa), depois
+  os modelos novos descobertos do mais barato para o mais caro e, por fim, os
+  gratuitos.
+- Se um modelo fixo sumir do provedor ou todos falharem, os modelos novos
+  descobertos assumem automaticamente, sem precisar editar o código.
 - Devolve o JSON recebido do provedor.
 - Responde CORS básico para o app.
 
@@ -32,19 +39,22 @@ No diretório raiz do projeto:
 ```bash
 npm install -g wrangler
 wrangler login
-wrangler deploy worker/index.js \
-  --name anime-ia-ai-proxy \
-  --compatibility-date 2026-11-26
+wrangler deploy
 ```
 
-O comando acima publica o Worker e mostra a URL pública. Copie essa URL para
-`src/ai/config.json`:
+O arquivo `wrangler.jsonc` na raiz já aponta para `worker/index.js`, usa o
+nome `anime-ia-proxy`, a data de compatibilidade `2026-11-26` e o binding de
+KV `MODEL_HEALTH` (namespace criado para a fila adaptativa global). O comando
+publica o Worker e mostra a URL pública (a atual é
+`https://anime-ia-proxy.marcusfera1857.workers.dev`, já configurada em
+`src/ai/config.json`). Se o Worker for publicado em outro endereço, copie a URL
+para `src/ai/config.json`:
 
 ```json
 {
   "modo": "remoto",
-  "proxyUrl": "https://anime-ia-ai-proxy.SEU-SUBDOMINIO.workers.dev",
-  "timeoutMs": 30000
+  "proxyUrl": "https://anime-ia-proxy.SEU-SUBDOMINIO.workers.dev",
+  "timeoutMs": 35000
 }
 ```
 
@@ -55,44 +65,58 @@ Não coloque a chave do provedor no `config.json` nem no app.
 Cadastre os secrets no Worker (nunca no repositório):
 
 ```bash
-wrangler secret put FIREBASE_API_KEY --name anime-ia-ai-proxy
-wrangler secret put OPENCODE_API_KEY --name anime-ia-ai-proxy
+wrangler secret put FIREBASE_API_KEY --name anime-ia-proxy
+wrangler secret put OPENCODE_API_KEY --name anime-ia-proxy
 ```
 
 - `FIREBASE_API_KEY`: Web API key do projeto Firebase, usada somente para
   validar o ID token via `accounts:lookup`.
 - `OPENCODE_API_KEY`: chave do provedor OpenCode Go.
 
+Cadastre as duas como secrets (como acima), não como variáveis comuns do
+dashboard: ao rodar `wrangler deploy` sem elas no `wrangler.jsonc`, variáveis
+comuns que não estejam na configuração são removidas; secrets já cadastrados
+são preservados entre deploys.
+
 Opcionalmente, configure a URL base e o limite de prompt:
 
 ```bash
-wrangler secret put OPENCODE_BASE_URL --name anime-ia-ai-proxy
-wrangler secret put MAX_PROMPT_CHARS --name anime-ia-ai-proxy
+wrangler secret put OPENCODE_BASE_URL --name anime-ia-proxy
+wrangler secret put MAX_PROMPT_CHARS --name anime-ia-proxy
 ```
 
 ## Fila adaptativa global (recomendado)
 
 Sem binding de KV, o Worker aprende a saúde dos modelos apenas dentro de cada
-isolate. Para a fila ser compartilhada entre todos os usuários, crie um
-namespace KV e adicione o binding `MODEL_HEALTH`:
+isolate. Para a fila ser compartilhada entre todos os usuários, o namespace
+`MODEL_HEALTH` já foi criado e o binding está configurado em `wrangler.jsonc`
+na raiz. Se precisar recriar em outra conta:
 
 ```bash
 wrangler kv namespace create MODEL_HEALTH
 ```
 
-Copie o `id` retornado e adicione ao `wrangler.toml` do Worker:
+Copie o `id` retornado e atualize `wrangler.jsonc`:
 
-```toml
-[[kv_namespaces]]
-binding = "MODEL_HEALTH"
-id = "ID_DO_NAMESPACE"
+```jsonc
+{
+  "name": "anime-ia-proxy",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-26",
+  "kv_namespaces": [
+    {
+      "binding": "MODEL_HEALTH",
+      "id": "ID_DO_NAMESPACE"
+    }
+  ]
+}
 ```
 
 Depois faça o deploy com o mesmo nome do seu Worker (no seu caso,
 `anime-ia-proxy`):
 
 ```bash
-wrangler deploy worker/index.js --name anime-ia-proxy --compatibility-date 2026-11-26
+wrangler deploy
 ```
 
 A fila guarda ordem, falhas, lentidões e rebaixamento. Um modelo que falha 2
@@ -107,49 +131,58 @@ O app consulta `GET /status` para mostrar o modelo principal e o cronômetro
 local. A resposta final inclui os headers `X-Anime-IA-Model` e
 `X-Anime-IA-Origem`, usados para mostrar qual modelo realmente respondeu.
 
-A ordem inicial é definida no código e passa a ser ajustada pela fila
-adaptativa. O Worker percorre a lista dentro de um orçamento total de 28
-segundos, com até 24 segundos para o modelo principal e hedge de free. Cada falha de modelo é registrada no log do
-Worker com modelo, status, motivo e duração (sem expor prompt ou token).
-Não é seguro usar 30 segundos por modelo: validação, fallback e resposta
-podem ultrapassar o limite de execução da Cloudflare.
+A ordem vem do catálogo dinâmico do provedor (`GET /models`, cacheado por 10
+minutos) e passa a ser ajustada pela fila adaptativa. Os IDs abaixo são apenas
+a ordem de preferência conhecida: eles só entram se ainda existirem no
+catálogo; modelos novos que apareçam no provedor entram sozinhos, ordenados
+pelo custo estimado. Se o catálogo não puder ser consultado, essa lista fixa
+serve de fallback. O Worker percorre a lista dentro de um orçamento total de 28
+segundos, com até 24 segundos para o modelo principal e hedge de free. Cada
+falha de modelo é registrada no log do Worker com modelo, status, motivo e
+duração (sem expor prompt ou token). Não é seguro usar 30 segundos por modelo:
+validação, fallback e resposta podem ultrapassar o limite de execução da
+Cloudflare.
 
-### Ordem dos pagos
+### Ordem de preferência dos pagos
 
-1. `deepseek-v4.1-flash`
-2. `mimo-v2.6-flash`
-3. `glm-5.3-flash`
-4. `qwen3.8-flash`
-5. `gpt-6-luna`
-6. `claude-haiku-5-5`
-7. `minimax-m3.1-flash`
-8. `hy3`
-9. `minimax-m3`
-10. `glm-5.3`
-11. `qwen3.7-plus`
-12. `hy4`
-13. `gpt-5.6-luna`
-14. `mimo-v2.6-pro`
+1. `claude-haiku-5-5`
+2. `gpt-6-luna`
+3. `deepseek-v4.1-flash`
+4. `mimo-v2.6-flash`
+5. `glm-5.3-flash`
+6. `qwen3.8-flash`
+7. `hy4-flash`
+8. `kimi-k3.2-flash`
+9. `minimax-m3.1-flash`
+10. `mimo-v2.6-pro`
+11. `deepseek-v4.1-flash-fast`
+12. `glm-5.4`
+13. `minimax-m4`
+14. `gpt-5.6-luna`
 15. `deepseek-v4-pro`
-16. `kimi-k2.7-code`
-17. `hy4-preview`
+16. `glm-5.3`
+17. `qwen3.7-plus`
 18. `qwen3.8-max`
 19. `gemini-4-argon`
-20. `qwen4-max`
-21. `grok-4.7`
-22. `step-5-preview`
-23. `kimi-k3.1-pro`
-24. `kimi-k3`
-25. `longcat-2.5`
-26. `muse-spark-1.3-contributor`
-27. `muse-spark-1.2-contributor`
+20. `grok-4.7`
+21. `kimi-k3.1-pro`
+22. `kimi-k3`
+23. `glm-5.3-fast`
+24. `kimi-k3.1-pro-fast`
+25. `muse-ember-1.1`
+26. `subq-savant-1.5`
+27. `subq-savant-1.4`
 
-### Ordem dos gratuitos
+`claude-haiku-5-5` e `gpt-6-luna` custam US$ 0,10/1M de entrada e US$ 0,50/1M
+de saída no Go (limite mensal de US$ 15 cada). `deepseek-v4.1-flash` é o
+fallback de maior franquia (US$ 100/mês) e `hy4-flash` o mais barato por token
+(US$ 0,07/US$ 0,281; franquia de US$ 100/mês). Se um modelo falhar, ficar lento
+ou atingir o limite, a fila segue para o próximo automaticamente.
 
-1. `hungerg-free`
-2. `hy4-flash-free`
-3. `beam-free`
-4. `iceman-contributor-free`
+### Ordem de preferência dos gratuitos
+
+1. `iceman-contributor-free`
+2. `beam-contributor`
 
 Outros valores:
 

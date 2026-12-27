@@ -44,8 +44,8 @@ describe('motor de regras e estado', () => {
     const personagem = personagemValido();
 
     expect(personagem.nome).toBe('Rina Maré-Baixa');
-    expect(personagem.vida).toBe(55);
-    expect(personagem.vidaMaxima).toBe(55);
+    expect(personagem.vida).toBe(12);
+    expect(personagem.vidaMaxima).toBe(12);
     expect(personagem.inventario).toContain('Sabre de treino');
     expect(personagem.inventario).toHaveLength(4);
   });

@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { criarCampanha, criarPersonagem } from '../src/engine/estado';
 import {
   criarRegistroInicio,
+  denunciarInicio,
+  idsDenunciados,
   listarIniciosCompartilhados,
   publicarInicioCompartilhado,
   tituloDoInicio,
@@ -78,5 +80,24 @@ describe('inícios compartilhados', () => {
       id: registro.id,
       titulo: tituloDoInicio(campanha.inicio),
     });
+  });
+
+  test('denúncia local marca o início como oculto', async () => {
+    const { personagem, campanha } = sessao();
+    const registro = criarRegistroInicio({
+      universo,
+      personagem,
+      campanha,
+    });
+
+    await publicarInicioCompartilhado(registro);
+    const resultado = await denunciarInicio({
+      registro,
+      motivo: 'Spam ou golpe',
+    });
+
+    expect(resultado.ok).toBe(true);
+    const ocultos = await idsDenunciados();
+    expect(ocultos.has(registro.id)).toBe(true);
   });
 });

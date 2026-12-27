@@ -1,0 +1,541 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Dattebayo API",
+  "frutas": [
+    {
+      "id": "boil-release",
+      "idApi": 0,
+      "nome": "Boil Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Água e Fogo para gerar vapor corrosivo e aumentar a força física.",
+      "significado": "",
+      "usuarioAtualId": "naruto-uzumaki",
+      "usuarios": [
+        "naruto-uzumaki",
+        "han",
+        "kokuo",
+        "mei-terumi"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "byakugan",
+      "idApi": 1,
+      "nome": "Byakugan",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu do clã Hyūga: visão quase 360°, enxerga a rede de chakra e os pontos de pressão do corpo.",
+      "significado": "",
+      "usuarioAtualId": "hinata-hyuga",
+      "usuarios": [
+        "hinata-hyuga",
+        "ao",
+        "hanabi-hyuga",
+        "hiashi-hyuga",
+        "hizashi-hyuga",
+        "neji-hyuga",
+        "hoheto-hyuga",
+        "iroha-hyuga",
+        "ko-hyuga",
+        "tokuma-hyuga"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "crystal-release",
+      "idApi": 2,
+      "nome": "Crystal Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Transforma matéria em cristais para atacar, prender e se defender.",
+      "significado": "",
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "dark-release",
+      "idApi": 3,
+      "nome": "Dark Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Absorve e manipula o chakra de técnicas inimigas.",
+      "significado": "",
+      "usuarioAtualId": "hiruko-missing-nin",
+      "usuarios": [
+        "hiruko-missing-nin"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "eternal-mangekyo-sharingan",
+      "idApi": 4,
+      "nome": "Eternal Mangekyō Sharingan",
+      "tipo": "Dōjutsu",
+      "poder": "Mangekyō Sharingan imune à perda de visão, obtido ao transplantar os olhos de outro Uchiha.",
+      "significado": "",
+      "usuarioAtualId": "madara-uchiha",
+      "usuarios": [
+        "madara-uchiha",
+        "sasuke-uchiha"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "explosion-release",
+      "idApi": 5,
+      "nome": "Explosion Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Terra e Relâmpago para criar explosões com o próprio chakra.",
+      "significado": "",
+      "usuarioAtualId": "deidara",
+      "usuarios": [
+        "deidara"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "iburi-clans-kekkei-genkai",
+      "idApi": 6,
+      "nome": "Iburi Clan's Kekkei Genkai",
+      "tipo": "Kekkei Genkai de Clã",
+      "poder": "Transforma o corpo em fumaça; instável e ligado ao clã Iburi.",
+      "significado": "",
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "ice-release",
+      "idApi": 7,
+      "nome": "Ice Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Água e Vento para criar e manipular gelo.",
+      "significado": "",
+      "usuarioAtualId": "haku",
+      "usuarios": [
+        "haku"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "isshikis-dojutsu",
+      "idApi": 8,
+      "nome": "Isshiki's Dōjutsu",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu de Isshiki Ōtsutsuki: reduz objetos e técnicas e os guarda em uma dimensão.",
+      "significado": "",
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "jogan",
+      "idApi": 10,
+      "nome": "Jōgan",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu raro de Boruto Uzumaki, ligado ao poder dos Ōtsutsuki.",
+      "significado": "",
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "jugos-clans-kekkei-genkai",
+      "idApi": 11,
+      "nome": "Jūgo's Clan's Kekkei Genkai",
+      "tipo": "Kekkei Genkai de Clã",
+      "poder": "Absorve energia natural e transforma o corpo, com risco de perder o controle.",
+      "significado": "",
+      "usuarioAtualId": "orochimaru",
+      "usuarios": [
+        "orochimaru",
+        "jugo",
+        "kabuto-yakushi"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "ketsuryugan",
+      "idApi": 12,
+      "nome": "Ketsuryūgan",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu do clã Chinoike: genjutsu poderoso e controle de líquidos com ferro.",
+      "significado": "",
+      "usuarioAtualId": "chino",
+      "usuarios": [
+        "chino",
+        "en-oyashiro"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "kurama-clans-kekkei-genkai",
+      "idApi": 13,
+      "nome": "Kurama Clan's Kekkei Genkai",
+      "tipo": "Kekkei Genkai de Clã",
+      "poder": "Genjutsu tão forte que se torna real.",
+      "significado": "",
+      "usuarioAtualId": "yakumo-kurama",
+      "usuarios": [
+        "yakumo-kurama"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "lava-release",
+      "idApi": 14,
+      "nome": "Lava Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Terra e Fogo para moldar lava e rocha derretida.",
+      "significado": "",
+      "usuarioAtualId": "naruto-uzumaki",
+      "usuarios": [
+        "naruto-uzumaki",
+        "kurotsuchi",
+        "roshi",
+        "son-goku",
+        "dodai",
+        "karyu",
+        "onoki",
+        "mei-terumi"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "magnet-release",
+      "idApi": 17,
+      "nome": "Magnet Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Vento e Terra para manipular campos magnéticos, areia e ferro.",
+      "significado": "",
+      "usuarioAtualId": "gaara",
+      "usuarios": [
+        "gaara",
+        "naruto-uzumaki",
+        "shukaku",
+        "rasa",
+        "third-kazekage",
+        "toroi"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "mangekyo-sharingan",
+      "idApi": 19,
+      "nome": "Mangekyō Sharingan",
+      "tipo": "Dōjutsu",
+      "poder": "Evolução rara do Sharingan com técnicas únicas, como Amaterasu e Susanoo; o uso cega o portador.",
+      "significado": "",
+      "usuarioAtualId": "obito-uchiha",
+      "usuarios": [
+        "obito-uchiha",
+        "itachi-uchiha",
+        "kakashi-hatake",
+        "danzo-shimura",
+        "black-zetsu",
+        "shisui-uchiha",
+        "indra-otsutsuki",
+        "fugaku-uchiha",
+        "izuna-uchiha",
+        "naka-uchiha",
+        "naori-uchiha"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "mud-release",
+      "idApi": 21,
+      "nome": "Mud Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Água e Terra para criar e controlar lama.",
+      "significado": "",
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "ranmarus-kekkei-genkai",
+      "idApi": 22,
+      "nome": "Ranmaru's Kekkei Genkai",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu que enxerga através de obstáculos e cria ilusões.",
+      "significado": "",
+      "usuarioAtualId": "ranmaru",
+      "usuarios": [
+        "ranmaru"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "rinha-clans-kekkei-genkai",
+      "idApi": 23,
+      "nome": "Rinha Clan's Kekkei Genkai",
+      "tipo": "Kekkei Genkai de Clã",
+      "poder": "Manipula o próprio corpo para aumentar a força física.",
+      "significado": "",
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "rinnegan",
+      "idApi": 24,
+      "nome": "Rinnegan",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu lendário dos Seis Caminhos: domina gravidade, absorve chakra e revive os mortos.",
+      "significado": "",
+      "usuarioAtualId": "obito-uchiha",
+      "usuarios": [
+        "obito-uchiha",
+        "madara-uchiha",
+        "sasuke-uchiha",
+        "black-zetsu",
+        "nagato"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "ryuzetsus-kekkei-genkai",
+      "idApi": 25,
+      "nome": "Ryūzetsu's Kekkei Genkai",
+      "tipo": "Kekkei Genkai de Clã",
+      "poder": "Sela o chakra de espíritos em corpos vivos.",
+      "significado": "",
+      "usuarioAtualId": "ryuzetsu",
+      "usuarios": [
+        "ryuzetsu"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "sakon-and-ukons-kekkei-genkai",
+      "idApi": 26,
+      "nome": "Sakon and Ukon's Kekkei Genkai",
+      "tipo": "Kekkei Genkai de Clã",
+      "poder": "Dois irmãos que compartilham corpos e se fundem a outras pessoas.",
+      "significado": "",
+      "usuarioAtualId": "orochimaru",
+      "usuarios": [
+        "orochimaru",
+        "kabuto-yakushi"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "scorch-release",
+      "idApi": 27,
+      "nome": "Scorch Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Fogo e Vento para criar calor extremo que desidrata o alvo.",
+      "significado": "",
+      "usuarioAtualId": "pakura",
+      "usuarios": [
+        "pakura"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "senrigan",
+      "idApi": 28,
+      "nome": "Senrigan",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu de Ada: vê qualquer lugar do mundo e o futuro próximo.",
+      "significado": "",
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "sharingan",
+      "idApi": 29,
+      "nome": "Sharingan",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu do clã Uchiha: copia técnicas, enxerga o fluxo de chakra e lança genjutsu.",
+      "significado": "",
+      "usuarioAtualId": "obito-uchiha",
+      "usuarios": [
+        "obito-uchiha",
+        "madara-uchiha",
+        "itachi-uchiha",
+        "kakashi-hatake",
+        "sasuke-uchiha",
+        "danzo-shimura",
+        "black-zetsu",
+        "shisui-uchiha",
+        "indra-otsutsuki",
+        "tekka-uchiha",
+        "fugaku-uchiha",
+        "izuna-uchiha",
+        "kagami-uchiha",
+        "naka-uchiha",
+        "naori-uchiha"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "shikotsumyaku",
+      "idApi": 30,
+      "nome": "Shikotsumyaku",
+      "tipo": "Kekkei Genkai de Clã",
+      "poder": "Kekkei genkai do clã Kaguya: manipula os próprios ossos como armas.",
+      "significado": "",
+      "usuarioAtualId": "orochimaru",
+      "usuarios": [
+        "orochimaru",
+        "kabuto-yakushi",
+        "kimimaro"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "steel-release",
+      "idApi": 31,
+      "nome": "Steel Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Endurece o corpo como aço.",
+      "significado": "",
+      "usuarioAtualId": "hiruko-missing-nin",
+      "usuarios": [
+        "hiruko-missing-nin"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "storm-release",
+      "idApi": 32,
+      "nome": "Storm Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Água e Relâmpago em feixes de energia guiados.",
+      "significado": "",
+      "usuarioAtualId": "madara-uchiha",
+      "usuarios": [
+        "madara-uchiha",
+        "darui",
+        "hiruko-missing-nin"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "swift-release",
+      "idApi": 33,
+      "nome": "Swift Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Concede velocidade sobre-humana.",
+      "significado": "",
+      "usuarioAtualId": "hiruko-missing-nin",
+      "usuarios": [
+        "hiruko-missing-nin"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "tenseigan",
+      "idApi": 34,
+      "nome": "Tenseigan",
+      "tipo": "Dōjutsu",
+      "poder": "Dōjutsu do clã Ōtsutsuki descendente de Hamura, obtido com chakra de Hamura e Byakugan.",
+      "significado": "",
+      "usuarioAtualId": null,
+      "usuarios": [],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "typhoon-release",
+      "idApi": 35,
+      "nome": "Typhoon Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Água e Vento em tempestades destrutivas.",
+      "significado": "",
+      "usuarioAtualId": "nowaki",
+      "usuarios": [
+        "nowaki"
+      ],
+      "elegivelInicial": true,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    },
+    {
+      "id": "wood-release",
+      "idApi": 36,
+      "nome": "Wood Release",
+      "tipo": "Kekkei Genkai",
+      "poder": "Combina Terra e Água para criar e controlar madeira; raro e ligado ao clã Senju.",
+      "significado": "",
+      "usuarioAtualId": "obito-uchiha",
+      "usuarios": [
+        "obito-uchiha",
+        "madara-uchiha",
+        "hashirama-senju",
+        "orochimaru",
+        "danzo-shimura",
+        "asura-otsutsuki",
+        "yamato",
+        "ten-tails",
+        "white-zetsu",
+        "black-zetsu",
+        "moegi-kazamatsuri"
+      ],
+      "elegivelInicial": false,
+      "origem": "kekkei-genkai",
+      "verificar": false
+    }
+  ]
+}

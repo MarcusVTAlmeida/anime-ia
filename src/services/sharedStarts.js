@@ -16,8 +16,14 @@ import {
  */
 
 const CHAVE_LOCAL = '@anime-ia/inicios-compartilhados';
+const CHAVE_DENUNCIAS = '@anime-ia/denuncias-inicios';
 const LIMITE_LOCAL = 50;
 const LIMITE_REMOTO = 50;
+const LIMITE_DENUNCIAS = 100;
+
+// Com esta quantidade de denúncias o início é atualizado para o contador e
+// removido automaticamente do Firestore (regra em firestore.rules).
+export const LIMITE_DENUNCIAS_EXCLUSAO = 5;
 
 function bancoPublico() {
   try {
@@ -152,7 +158,12 @@ export async function listarIniciosCompartilhados(universoId) {
             ? documento.data()
             : documento.data),
         }))
-        .filter(item => item?.id && item?.inicio);
+        .filter(
+          item =>
+            item?.id &&
+            item?.inicio &&
+            Number(item?.denuncias) < LIMITE_DENUNCIAS_EXCLUSAO,
+        );
     } catch {
       remotos = [];
     }
@@ -160,7 +171,11 @@ export async function listarIniciosCompartilhados(universoId) {
 
   const mapa = new Map();
   [...local, ...remotos].forEach(item => {
-    if (!item?.id || !item?.inicio) {
+    if (
+      !item?.id ||
+      !item?.inicio ||
+      Number(item?.denuncias) >= LIMITE_DENUNCIAS_EXCLUSAO
+    ) {
       return;
     }
     if (universoId && item.universoId !== universoId) {
@@ -198,4 +213,129 @@ export async function removerInicioCompartilhado(id) {
   }
 
   return true;
+}
+
+async function lerDenunciasLocais() {
+  try {
+    const bruto = await AsyncStorage.getItem(CHAVE_DENUNCIAS);
+    const lista = bruto ? JSON.parse(bruto) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
+
+async function gravarDenunciasLocais(lista) {
+  await AsyncStorage.setItem(
+    CHAVE_DENUNCIAS,
+    JSON.stringify(
+      (Array.isArray(lista) ? lista : []).slice(0, LIMITE_DENUNCIAS),
+    ),
+  );
+}
+
+/**
+ * IDs de inícios que este dispositivo denunciou. Eles continuam existindo no
+ * servidor, mas ficam ocultos para quem denunciou e são registrados para
+ * revisão.
+ */
+export async function idsDenunciados() {
+  const lista = await lerDenunciasLocais();
+  return new Set(
+    lista.map(item => item?.inicioId).filter(id => typeof id === 'string'),
+  );
+}
+
+/**
+ * Registra uma denúncia de início compartilhado (UGC).
+ * - local: oculta o início para este dispositivo e guarda o histórico;
+ * - remoto: se houver conta, grava em `denunciasInicios` para revisão.
+ */
+export async function denunciarInicio({ registro, motivo, detalhe = '' } = {}) {
+  if (!registro?.id) {
+    return { ok: false, remoto: false };
+  }
+
+  const denuncia = {
+    id: `den-${Date.now().toString(36)}-${Math.random()
+      .toString(36)
+      .slice(2, 8)}`,
+    inicioId: registro.id,
+    motivo: texto(motivo, 80) || 'outro',
+    detalhe: texto(detalhe, 300),
+    universoId: texto(registro.universoId, 60),
+    autorInicio: texto(registro.autorNome, 60),
+    criadoEm: new Date().toISOString(),
+  };
+
+  const atuais = await lerDenunciasLocais();
+  await gravarDenunciasLocais([
+    denuncia,
+    ...atuais.filter(item => item?.inicioId !== denuncia.inicioId),
+  ]);
+
+  let remoto = false;
+  let excluido = false;
+  let jaDenunciado = false;
+  const db = bancoPublico();
+  const usuario = obterUsuarioFirebase();
+
+  if (db && usuario?.uid) {
+    try {
+      const refInicio = db.collection('sharedStarts').doc(registro.id);
+      const idRemoto = `${registro.id}_${usuario.uid}`.slice(0, 120);
+      const refDenuncia = db
+        .collection('denunciasInicios')
+        .doc(idRemoto);
+
+      const resultado = await db.runTransaction(async transacao => {
+        const atual = await transacao.get(refInicio);
+        if (!atual?.exists) {
+          return { existe: false, excluir: false, repetida: false };
+        }
+
+        const existente = await transacao.get(refDenuncia);
+        if (existente?.exists) {
+          return { existe: true, excluir: false, repetida: true };
+        }
+
+        const contador = Number(atual.data()?.denuncias) || 0;
+        const proximo = contador + 1;
+
+        transacao.set(refDenuncia, {
+          ...denuncia,
+          id: idRemoto,
+          reporterUid: usuario.uid,
+        });
+        transacao.update(refInicio, { denuncias: proximo });
+
+        return {
+          existe: true,
+          excluir: proximo >= LIMITE_DENUNCIAS_EXCLUSAO,
+          repetida: false,
+        };
+      });
+
+      remoto = true;
+      jaDenunciado = Boolean(resultado.repetida);
+
+      if (resultado.excluir) {
+        try {
+          await refInicio.delete();
+          excluido = true;
+          const locais = await lerLocal();
+          await gravarLocal(
+            locais.filter(item => item?.id !== registro.id),
+          );
+        } catch {
+          // A regra ainda permite a remoção (denuncias >= 5); a lista já
+          // filtra o documento e ele some da próxima consulta.
+        }
+      }
+    } catch {
+      remoto = false;
+    }
+  }
+
+  return { ok: true, remoto, excluido, jaDenunciado };
 }

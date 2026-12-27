@@ -1,0 +1,39 @@
+{
+  "locais": [
+    {
+      "id": "cantina-da-escola",
+      "nome": "Cantina da Escola de Tóquio",
+      "tipo": "Campus",
+      "descricao": "Mesas de fórmica, vapor de missô e quadros de avisos cobertos de missões. É onde os alunos comentam o que viram — e o que não deveriam ter visto.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "oficina-takeda",
+      "nome": "Oficina do Mestre Takeda",
+      "tipo": "Oficina",
+      "descricao": "Um galpão nos fundos da escola, com fornalha acesa, ferramentas penduradas e caixas de ferramentas amaldiçoadas esperando restauro.",
+      "perigo": "Baixo"
+    },
+    {
+      "id": "estacao-abandonada-kawasaki",
+      "nome": "Estação Abandonada de Kawasaki",
+      "tipo": "Estação",
+      "descricao": "Uma plataforma esquecida tomada por mato e azulejos quebrados. À noite, luzes de trem aparecem onde não há mais trilhos.",
+      "perigo": "Médio"
+    },
+    {
+      "id": "beco-dos-talismas",
+      "nome": "Beco dos Talismãs",
+      "tipo": "Beco",
+      "descricao": "Uma viela estreita em Shinjuku onde portas fechadas exibem talismãs gastos. Quem passa rápido demais sente frio mesmo no verão.",
+      "perigo": "Médio"
+    },
+    {
+      "id": "ruina-do-templo-antigo",
+      "nome": "Ruínas do Templo Antigo",
+      "tipo": "Ruína",
+      "descricao": "Pilares caídos e um sino rachado no alto de uma colina. A vegetação cresce em volta sem nunca tocar o centro do pátio.",
+      "perigo": "Alto"
+    }
+  ]
+}

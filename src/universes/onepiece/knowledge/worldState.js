@@ -40,6 +40,13 @@ function agoraISO(agora) {
   }
 }
 
+function normalizarNivelHaki(valor) {
+  const nivel = Number(valor);
+  return Number.isFinite(nivel)
+    ? Math.min(5, Math.max(0, Math.round(nivel)))
+    : 0;
+}
+
 function personagemNoPonto(personagem, ponto) {
   const definicao = ponto?.personagens?.[personagem.id];
   if (!definicao) {
@@ -105,6 +112,22 @@ export function criarEstadoInicial(
     };
   });
 
+  const poderesIniciais =
+    opcoes.poderesIniciais && typeof opcoes.poderesIniciais === 'object'
+      ? opcoes.poderesIniciais
+      : null;
+  const frutaInicial =
+    poderesIniciais &&
+    typeof poderesIniciais.fruta === 'string' &&
+    estadoFrutas[poderesIniciais.fruta]
+      ? poderesIniciais.fruta
+      : null;
+
+  if (frutaInicial) {
+    // A fruta sorteada no início passa a pertencer somente ao jogador.
+    estadoFrutas[frutaInicial] = { disponivel: false, dono: 'jogador' };
+  }
+
   const localInicial =
     ponto.localInicial ||
     personagens.find(item => item.local)?.local ||
@@ -125,11 +148,11 @@ export function criarEstadoInicial(
     frutas: estadoFrutas,
     personagens: estadoPersonagens,
     jogador: {
-      fruta: null,
+      fruta: frutaInicial,
       haki: {
-        observacao: 0,
-        armamento: 0,
-        rei: 0,
+        observacao: normalizarNivelHaki(poderesIniciais?.haki?.observacao),
+        armamento: normalizarNivelHaki(poderesIniciais?.haki?.armamento),
+        rei: normalizarNivelHaki(poderesIniciais?.haki?.rei),
       },
       recompensa: 0,
       tripulacao: [],
@@ -148,6 +171,20 @@ export function clonarMundo(mundo) {
 
   return {
     ...mundo,
+    ...(mundo.combate && typeof mundo.combate === 'object'
+      ? {
+          combate: {
+            ...mundo.combate,
+            inimigo:
+              mundo.combate.inimigo && typeof mundo.combate.inimigo === 'object'
+                ? { ...mundo.combate.inimigo }
+                : null,
+            log: Array.isArray(mundo.combate.log)
+              ? [...mundo.combate.log]
+              : [],
+          },
+        }
+      : {}),
     frutas: Object.fromEntries(
       Object.entries(mundo.frutas || {}).map(([id, fruta]) => [
         id,
@@ -326,6 +363,55 @@ export function normalizarMundo(mundo) {
   });
 
   novo.eventos = normalizarEventos(novo.eventos);
+
+  if (novo.combate && typeof novo.combate === 'object') {
+    const bruto = novo.combate;
+    const inimigo = bruto.inimigo;
+    if (inimigo && typeof inimigo === 'object') {
+      const vidaMaxima = Math.max(
+        1,
+        Math.round(Number(inimigo.vidaMaxima ?? inimigo.vida) || 1),
+      );
+      novo.combate = {
+        ativo: bruto.ativo !== false && !bruto.resultado,
+        turno: Math.max(1, Math.round(Number(bruto.turno) || 1)),
+        inimigo: {
+          id: typeof inimigo.id === 'string' ? inimigo.id.slice(0, 80) : '',
+          nome:
+            typeof inimigo.nome === 'string' && inimigo.nome.trim()
+              ? inimigo.nome.trim().slice(0, 60)
+              : 'Inimigo',
+          vida: Math.min(
+            vidaMaxima,
+            Math.max(0, Math.round(Number(inimigo.vida) || 0)),
+          ),
+          vidaMaxima,
+          defesa: Math.max(1, Math.round(Number(inimigo.defesa) || 10)),
+          ataque: Math.round(Number(inimigo.ataque) || 0),
+          dano: Math.max(1, Math.round(Number(inimigo.dano) || 1)),
+          descricao:
+            typeof inimigo.descricao === 'string'
+              ? inimigo.descricao.slice(0, 200)
+              : '',
+        },
+        defesaJogador: Math.round(Number(bruto.defesaJogador) || 10),
+        respiroUsado: bruto.respiroUsado === true,
+        resultado:
+          typeof bruto.resultado === 'string' ? bruto.resultado : null,
+        log: Array.isArray(bruto.log)
+          ? bruto.log
+              .filter(item => typeof item === 'string')
+              .slice(-30)
+          : [],
+        atualizadoEm:
+          typeof bruto.atualizadoEm === 'string' ? bruto.atualizadoEm : null,
+      };
+    } else {
+      delete novo.combate;
+    }
+  } else if (novo.combate !== undefined && novo.combate !== null) {
+    delete novo.combate;
+  }
 
   const seedCompatibilidade = `compat-${hashString(
     `${novo.criadoEm || ''}|${novo.pontoDaTimeline || ''}|${

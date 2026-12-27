@@ -1,0 +1,11 @@
+{
+  "name": "anime-ia-proxy",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-26",
+  "kv_namespaces": [
+    {
+      "binding": "MODEL_HEALTH",
+      "id": "6a3ba43fa4e9497282cbf770bdaa9e63"
+    }
+  ]
+}

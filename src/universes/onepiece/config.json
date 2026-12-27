@@ -2,21 +2,113 @@
   "id": "onepiece",
   "nome": "One Piece",
   "subtitulo": "Crônicas dos Mares de Aurora",
-  "descricao": "Explore o mundo canônico de One Piece — ilhas, piratas, frutas e Haki reais — com um protagonista original e consequências persistentes. Um RPG narrativo em que a IA propõe e o código decide o que muda no mundo.",
+  "descricao": "Explore o mundo de One Piece — ilhas, piratas, frutas do diabo e Haki — com um protagonista original. Suas escolhas mudam o rumo da aventura e deixam marcas no mundo.",
   "objetivoCentral": "Encontrar o One Piece e chegar a Laugh Tale, enfrentando inimigos e fazendo aliados cada vez mais poderosos, independentemente do vínculo do protagonista. Mistério original desta campanha, não o final oficial.",
+  "objetivoEtapas": [
+    {
+      "id": "mar-e-tripulacao",
+      "titulo": "O mar chama: tripulação e navio",
+      "descricao": "Formar uma tripulação leal (ou um bando original) e conseguir um navio para zarpar. Apresente um antagonista ativo que também caça a rota de Laugh Tale e faça a primeira viagem render uma pista concreta."
+    },
+    {
+      "id": "rota-proibida",
+      "titulo": "Rota proibida: ilha e Poneglyph",
+      "descricao": "Atravessar o mar até uma ilha perigosa e conseguir com aliados a primeira parte do caminho (Poneglyph, mapa ou sobrevivente). O antagonista deve agir: roubar, emboscar ou tomar reféns; a viagem e o confronto acontecem em cena."
+    },
+    {
+      "id": "cerco-do-inimigo",
+      "titulo": "O cerco do inimigo",
+      "descricao": "O antagonista toma a iniciativa e tenta ficar com as coordenadas. Reúna a tripulação, enfrente ou engane os inimigos em uma batalha decisiva e conquiste as coordenadas de Laugh Tale."
+    },
+    {
+      "id": "laugh-tale",
+      "titulo": "Laugh Tale em cena",
+      "descricao": "No clímax jogável, o antagonista fica frente a frente com a tripulação em Laugh Tale: apresente uma escolha decisiva, faça o confronto final e a descoberta do One Piece acontecerem em cena (resuma só a preparação) e mostre o preço e a consequência.",
+      "requisitoConclusao": {
+        "descricao": "chegar a Laugh Tale e encontrar o One Piece em cena",
+        "grupos": [
+          [
+            "laugh tale"
+          ],
+          [
+            "one piece",
+            "tesouro",
+            "treasure",
+            "tesoro"
+          ],
+          [
+            "chegou",
+            "chegaram",
+            "chegado",
+            "chegada",
+            "alcançou",
+            "alcançaram",
+            "alcançado",
+            "encontrou",
+            "encontraram",
+            "encontrado",
+            "encontrada",
+            "descobriu",
+            "descobriram",
+            "descoberto",
+            "descoberta",
+            "achou",
+            "acharam",
+            "avistou",
+            "pisou",
+            "adentrou",
+            "found",
+            "discovered",
+            "reached",
+            "arrived",
+            "llegó",
+            "llego",
+            "llegaron",
+            "encontró",
+            "encontraron",
+            "descubrió",
+            "descubrieron",
+            "alcanzó",
+            "alcanzaron",
+            "halló",
+            "hallaron"
+          ]
+        ]
+      }
+    }
+  ],
   "emoji": "🏴‍☠️",
+  "rotulos": {
+    "fruta": "Fruta",
+    "frutaLongo": "Akuma no Mi",
+    "haki": "Haki",
+    "arma": "Arma",
+    "moeda": "Belly",
+    "unidadeRecompensa": "Berries",
+    "grupo": "tripulação",
+    "hakiTipos": {
+      "observacao": "Observação",
+      "armamento": "Armamento",
+      "rei": "Rei"
+    },
+    "inimigoPadrao": "Corsário sem nome",
+    "navegante": "Navegante",
+    "semPoder": "Sem fruta",
+    "maestria": "Domínio"
+  },
   "tema": {
-    "primaria": "#0B4F6C",
-    "secundaria": "#1B7F9E",
-    "destaque": "#D1493F",
-    "fundo": "#F7F2E7",
-    "superficie": "#FFFFFF",
-    "texto": "#1C2B33",
-    "textoSecundario": "#5B6B73",
-    "borda": "#E2D9C8",
-    "vida": "#C4443B",
-    "sucesso": "#2E7D5B",
-    "aviso": "#B7791F"
+    "primaria": "#0B3C56",
+    "secundaria": "#1D8FA8",
+    "destaque": "#D24A3B",
+    "fundo": "#F6F1E6",
+    "superficie": "#FFFDF8",
+    "texto": "#14242D",
+    "textoSecundario": "#5C6D75",
+    "borda": "#E6DDCD",
+    "vida": "#C8453C",
+    "sucesso": "#2F8A62",
+    "aviso": "#C0841F",
+    "dourado": "#C9A227"
   },
   "atributos": [
     {
@@ -86,30 +178,61 @@
     "pontosAtributos": 10,
     "atributoMin": 3,
     "atributoMax": 8,
-    "vidaBase": 30,
-    "vidaPorResistencia": 5,
-    "inventarioInicial": [
-      "Cantil de água",
-      "Mapa rasgado das Ilhas Partidas",
-      "Corda de sisal"
-    ],
+    "vidaBase": 7,
+    "vidaPorResistencia": 1,
+    "inventarioInicial": [],
+    "inventarioPorEstilo": {
+      "lamina-de-mare": [
+        "Cantil de água",
+        "Mapa rasgado das Ilhas Partidas",
+        "Pedra de amolar"
+      ],
+      "punho-da-ancora": [
+        "Ração seca",
+        "Corda de sisal",
+        "Bandagem de linho"
+      ],
+      "passo-da-nevoa": [
+        "Cantil de água",
+        "Faca de arremesso",
+        "Lenço escuro"
+      ],
+      "voz-do-corsario": [
+        "Cantil de água",
+        "Baralho marcado",
+        "Frasco de tinta"
+      ],
+      "couraca-de-coral": [
+        "Kit de curativos",
+        "Corda de sisal",
+        "Ração seca"
+      ]
+    },
     "moedaInicial": 120,
     "nomeMoeda": "Belly"
   },
   "combate": {
     "defesaBase": 10,
     "danoBase": 4,
-    "vidaInimigoPadrao": 24,
-    "defesaInimigoPadrao": 11,
-    "ataqueInimigoPadrao": 2,
-    "danoInimigoPadrao": 4
+    "vidaInimigoPadrao": 16,
+    "defesaInimigoPadrao": 10,
+    "ataqueInimigoPadrao": 1,
+    "danoInimigoPadrao": 2,
+    "nomeInimigoPadrao": "Corsário sem nome"
   },
   "limites": {
     "vidaMaxima": 200,
-    "variacaoVidaPorTurno": 30,
+    "variacaoVidaPorTurno": 10,
     "itensPorTurno": 3,
     "itensMaximos": 20,
     "tamanhoMaximoItem": 48
+  },
+  "poderesIniciais": {
+    "chanceFruta": 0.45,
+    "chanceHaki": 0.4,
+    "chanceHakiRei": 0.05,
+    "chanceArma": 0.35,
+    "chanceArmaDeNome": 0.03
   },
   "objetivosCriativos": [
     "Conhecer Monkey D. Luffy",
@@ -130,6 +253,8 @@
     "textoConvite": "Baixe o AnimeIA e comece sua própria história."
   },
   "textos": {
+    "criacaoIntroducao": "Você é alguém que acaba de entrar no mundo de One Piece. A história parte do cânone e muda conforme suas ações e escolhas.",
+    "poderesAjuda": "Poderes são opcionais: você pode nascer sem nenhum e conquistar fruta, Haki ou arma durante a história. Uma fruta é exclusiva de quem a comeu.",
     "boasVindas": "O mar não perdoa quem navega sem história. A sua começa agora.",
     "placeholderAcao": "Descreva o que seu personagem faz...",
     "acaoLivreTitulo": "Ação livre",
@@ -170,5 +295,85 @@
       "recompensa": "60 Belly",
       "status": "pendente"
     }
-  ]
+  ],
+  "arcoInicial": {
+    "antagonista": "Um capitão rival (ou caçador de recompensas) que também caça o caminho para Laugh Tale, tem uma tripulação própria e não hesita em afundar, roubar ou sequestrar quem cruzar seu rumo.",
+    "ganchos": [
+      {
+        "id": "carta-do-cartografo",
+        "titulo": "O mapa que vale uma fortuna",
+        "vinculos": [
+          "viajante",
+          "tripulacao-original",
+          "marinheiro"
+        ],
+        "aberturas": [
+          "Em {local}, um cartógrafo ferido cambaleia até você com um tubo de mapas debaixo do casaco. Atrás dele, os capangas de um capitão rival viram barris no cais e fecham a saída: quem entregar o tubo recebe uma bolsa de Belly; quem esconder vira alvo. O cartógrafo jura que o mapa marca uma ilha que não existe em carta nenhuma — e que o capitão rival afundaria um navio inteiro para ficar com ela.",
+          "A chuva castiga o cais de {local} quando um homem ferido agarra seu braço: \"Esse mapa aponta para além dos mapas conhecidos. O capitão que me caça está a três quarteirões.\" No fim da rua, lanternas e lâminas se aproximam. Do outro lado da baía, um navio de bandeira negra levanta âncora."
+        ],
+        "problemas": [
+          "O cartógrafo tem uma pista concreta do caminho para Laugh Tale, mas o capitão rival quer o mapa e a cabeça dele antes do amanhecer.",
+          "Os capangas do capitão rival estão prestes a cercar o cais; o cartógrafo precisa de um navio e de alguém que saiba lutar."
+        ],
+        "objetivos": [
+          "Escapar com o cartógrafo e o mapa, conquistar um navio e dar o primeiro passo rumo a uma tripulação e a Laugh Tale."
+        ],
+        "escolhas": [
+          "Emboscar os capangas no beco e tomar o mapa à força.",
+          "Negociar com o cartógrafo: proteção em troca de lugar no navio e lealdade.",
+          "Roubar uma chalupa no cais e zarpar antes que o cerco feche.",
+          "Entregar um mapa falso ao capitão rival e seguir seus homens até o esconderijo."
+        ]
+      },
+      {
+        "id": "navio-bandeira-negra",
+        "titulo": "O navio de bandeira negra",
+        "vinculos": [
+          "tripulacao-original",
+          "viajante",
+          "marinheiro"
+        ],
+        "aberturas": [
+          "Um navio de bandeira negra atraca em {local} e seu capitão anuncia em voz alta: só zarpa quem tiver um mapa para o fim do mar. A tripulação dele arrasta um prisioneiro acorrentado pelo cais — um navegador que diz ter visto Laugh Tale. Antes que você decida, o capitão aponta para você: \"Você aí. Tem cara de quem conhece uma rota.\"",
+          "No porto de {local}, o navio do capitão rival está sendo carregado para uma viagem misteriosa. Um navegador preso na amurada grita para quem estiver na doca que conhece o caminho até Laugh Tale. A tripulação do capitão finge não ouvir — e dois homens armados já se aproximam de você."
+        ],
+        "problemas": [
+          "O capitão rival sequestrou o único navegador que conhece a rota e obriga quem sabe navegar a entrar na tripulação dele."
+        ],
+        "objetivos": [
+          "Tomar o navio ou o navegador das mãos do capitão rival e formar sua própria tripulação para zarpar rumo a Laugh Tale."
+        ],
+        "escolhas": [
+          "Desafiar o capitão diante da tripulação dele para tomar o comando do navio.",
+          "Negociar com o navegador preso e planejar uma fuga com ele.",
+          "Se aproximar do navio à noite e roubar o mapa do capitão.",
+          "Libertar o navegador durante o tumulto e correr para o mar num bote."
+        ]
+      },
+      {
+        "id": "fruta-do-inimigo",
+        "titulo": "A fruta que o inimigo quer",
+        "vinculos": [
+          "viajante",
+          "tripulacao-original",
+          "morador"
+        ],
+        "aberturas": [
+          "Em {local}, uma mensageira sem fôlego esbarra em você carregando uma caixa trancada. Bate um cheiro doce e estranho vindo dela. Pelas ruas, marinheiros de um capitão rival derrubam barracas gritando o nome dela. \"É a Akuma no Mi que ele quer\", ela sussurra. \"Leve isso para longe e eu abro o caminho para o mar.\""
+        ],
+        "problemas": [
+          "O capitão rival quer a fruta e a mensageira; ela oferece uma rota secreta e um lugar na tripulação de um navio que parte ao amanhecer."
+        ],
+        "objetivos": [
+          "Escapar do capitão rival com a mensageira, a fruta e a rota para o mar, conquistando seus primeiros aliados e um navio."
+        ],
+        "escolhas": [
+          "Enfrentar os marinheiros na praça e abrir caminho à força.",
+          "Trocar a fruta por uma passagem no navio do capitão rival e libertar a mensageira depois.",
+          "Esconder a caixa e a mensageira no porão de um navio atracado.",
+          "Comer a fruta ali mesmo, na frente dos homens do capitão, e encarar o cerco."
+        ]
+      }
+    ]
+  }
 }

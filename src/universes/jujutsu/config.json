@@ -1,0 +1,476 @@
+{
+  "id": "jujutsu",
+  "nome": "Jujutsu Kaisen",
+  "subtitulo": "Feiticeiros e Maldições",
+  "descricao": "Entre no mundo de Jujutsu Kaisen: feiticeiros, espíritos amaldiçoados, técnicas herdadas e ferramentas amaldiçoadas. Enfrente maldições, escolha seu caminho e mude o destino da feitiçaria.",
+  "objetivoCentral": "Enfrentar a ameaça dos espíritos amaldiçoados e impedir que Ryomen Sukuna recupere seu poder total, decidindo o futuro do mundo jujutsu.",
+  "objetivoEtapas": [
+    {
+      "id": "dedo-e-aliados",
+      "titulo": "A ameaça desperta",
+      "descricao": "Um dedo de Sukuna ou um artefato amaldiçoado surge na cidade e uma facção inimiga tenta usá-lo. Reúna os primeiros aliados feiticeiros e derrote a ameaça imediata em cena, descobrindo o plano maior."
+    },
+    {
+      "id": "veu-e-traidores",
+      "titulo": "Véu e traição",
+      "descricao": "Viaje a Tóquio ou Kyoto atrás de um aliado ou técnica capaz de conter Sukuna. Um traidor ou seguidor do inimigo age: enfrente-o, exponha-o ou negocie com custo, sem repetir a mesma investigação."
+    },
+    {
+      "id": "interceptar-sukuna",
+      "titulo": "A ofensiva contra Sukuna",
+      "descricao": "Sukuna ou seus seguidores avançam para recuperar poder. Reúna forças e ataque uma etapa concreta do plano (ritual, relíquia ou aliado-chave), mesmo que o inimigo reaja com violência e reviravolta."
+    },
+    {
+      "id": "confronto-final",
+      "titulo": "O confronto decisivo",
+      "descricao": "No clímax jogável, Sukuna ou seu arauto fica frente a frente com você e os aliados: apresente uma escolha decisiva, faça o confronto final acontecer em cena (resuma só a preparação), mostre o preço e o novo futuro do jujutsu.",
+      "requisitoConclusao": {
+        "descricao": "o confronto final contra Sukuna e o novo futuro da feitiçaria em cena",
+        "grupos": [
+          [
+            "sukuna"
+          ],
+          [
+            "derrotou",
+            "derrotaram",
+            "derrotado",
+            "derrotada",
+            "derroté",
+            "derrotó",
+            "derrotaron",
+            "selou",
+            "selado",
+            "selada",
+            "selló",
+            "sello",
+            "sellaron",
+            "venceu",
+            "venceram",
+            "vencido",
+            "vencida",
+            "venció",
+            "vencieron",
+            "exorcizou",
+            "exorcizado",
+            "exorcizó",
+            "impediu",
+            "impediram",
+            "impedido",
+            "impidió",
+            "impidieron",
+            "conteve",
+            "contido",
+            "contuvo",
+            "separou",
+            "separado",
+            "separó",
+            "interrompeu",
+            "interrumpió",
+            "destruiu",
+            "destruído",
+            "destruyó",
+            "defeated",
+            "sealed",
+            "stopped",
+            "prevented",
+            "contained",
+            "exorcised",
+            "freno",
+            "frenó",
+            "acabó con",
+            "acabo con"
+          ]
+        ]
+      }
+    }
+  ],
+  "emoji": "👁️",
+  "cena": "cidade",
+  "rotulos": {
+    "fruta": "Técnica",
+    "frutaLongo": "Técnica Amaldiçoada",
+    "haki": "Energia Amaldiçoada",
+    "arma": "Ferramenta",
+    "moeda": "Ienes",
+    "unidadeRecompensa": "iene",
+    "grupo": "equipe",
+    "hakiTipos": {
+      "observacao": "Leitura de Fluxo",
+      "armamento": "Reforço",
+      "rei": "Domínio"
+    },
+    "inimigoPadrao": "Espírito Amaldiçoado",
+    "navegante": "Feiticeiro",
+    "semPoder": "Sem técnica",
+    "semEnergia": "Sem energia amaldiçoada",
+    "maestria": "Maestria"
+  },
+  "tema": {
+    "primaria": "#2B1B4B",
+    "secundaria": "#6B3FA0",
+    "destaque": "#C0392B",
+    "fundo": "#F5F1F7",
+    "superficie": "#FFFFFF",
+    "texto": "#1D1626",
+    "textoSecundario": "#635A70",
+    "borda": "#E4DDEC",
+    "vida": "#C0392B",
+    "sucesso": "#2E8B57",
+    "aviso": "#D98E04",
+    "dourado": "#D4A017"
+  },
+  "atributos": [
+    {
+      "chave": "forca",
+      "nome": "Força",
+      "descricao": "Potência dos golpes e capacidade de sustentar combate corpo a corpo."
+    },
+    {
+      "chave": "agilidade",
+      "nome": "Agilidade",
+      "descricao": "Reflexos, esquiva e velocidade para ler e responder a ataques."
+    },
+    {
+      "chave": "resistencia",
+      "nome": "Resistência",
+      "descricao": "Fôlego para suportar dano, treinos e longas batalhas, além dos pontos de vida."
+    },
+    {
+      "chave": "percepcao",
+      "nome": "Percepção",
+      "descricao": "Notar rastros de energia amaldiçoada, intenções e armadilhas antes que seja tarde."
+    },
+    {
+      "chave": "carisma",
+      "nome": "Carisma",
+      "descricao": "Negociar com clãs, acalmar aliados e impor presença diante de maldições."
+    }
+  ],
+  "estilosDeLuta": [
+    {
+      "id": "punho-amaldicoado",
+      "nome": "Punho Amaldiçoado",
+      "descricao": "Combate corpo a corpo reforçado por energia amaldiçoada. Cada soco carrega impacto concentrado.",
+      "atributoPrincipal": "forca",
+      "armaInicial": "Manoplas de treino"
+    },
+    {
+      "id": "lamina-amaldicoada",
+      "nome": "Lâmina Amaldiçoada",
+      "descricao": "Esgrima precisa com cortes rápidos e passos econômicos. Vence quem encontra a abertura primeiro.",
+      "atributoPrincipal": "agilidade",
+      "armaInicial": "Katana de treino"
+    },
+    {
+      "id": "passos-sombra",
+      "nome": "Passos da Sombra",
+      "descricao": "Movimento silencioso e ataques surpresa. Transforma o cenário em vantagem antes do primeiro golpe.",
+      "atributoPrincipal": "percepcao",
+      "armaInicial": "Adaga de arremesso"
+    },
+    {
+      "id": "voz-do-feiticeiro",
+      "nome": "Voz do Feiticeiro",
+      "descricao": "Presença, blefe e negociação. Enfraquece a determinação do inimigo antes da luta começar.",
+      "atributoPrincipal": "carisma",
+      "armaInicial": "Bastão amaldiçoado"
+    },
+    {
+      "id": "barreira-tenaz",
+      "nome": "Barreira Tenaz",
+      "descricao": "Defesa paciente e contra-ataques. Aguenta o cerco e devolve o impacto no momento certo.",
+      "atributoPrincipal": "resistencia",
+      "armaInicial": "Escudo de treino"
+    }
+  ],
+  "criacao": {
+    "pontosAtributos": 10,
+    "atributoMin": 3,
+    "atributoMax": 8,
+    "vidaBase": 7,
+    "vidaPorResistencia": 1,
+    "inventarioInicial": [],
+    "inventarioPorEstilo": {
+      "punho-amaldicoado": [
+        "Onigiri",
+        "Bandagem",
+        "Cantil de água"
+      ],
+      "lamina-amaldicoada": [
+        "Cantil de água",
+        "Pedra de amolar",
+        "Bolo de arroz"
+      ],
+      "passos-sombra": [
+        "Cantil de água",
+        "Faca de arremesso",
+        "Chá gelado"
+      ],
+      "voz-do-feiticeiro": [
+        "Cantil de água",
+        "Cartão de transporte",
+        "Chá verde"
+      ],
+      "barreira-tenaz": [
+        "Kit de curativos",
+        "Bolinho de feijão",
+        "Cantil de água"
+      ]
+    },
+    "moedaInicial": 20000,
+    "nomeMoeda": "Ienes"
+  },
+  "combate": {
+    "defesaBase": 10,
+    "danoBase": 4,
+    "vidaInimigoPadrao": 16,
+    "defesaInimigoPadrao": 10,
+    "ataqueInimigoPadrao": 1,
+    "danoInimigoPadrao": 2,
+    "nomeInimigoPadrao": "Espírito Amaldiçoado"
+  },
+  "limites": {
+    "vidaMaxima": 200,
+    "variacaoVidaPorTurno": 10,
+    "itensPorTurno": 3,
+    "itensMaximos": 20,
+    "tamanhoMaximoItem": 48
+  },
+  "nascimento": {
+    "origens": [
+      {
+        "id": "humano",
+        "nome": "Feiticeiro humano",
+        "peso": 50,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.8,
+        "podeTerFerramenta": true,
+        "descricao": "Humano nascido com energia amaldiçoada. Pode ter ou não uma Técnica Amaldiçoada inata e pode usar ferramentas amaldiçoadas."
+      },
+      {
+        "id": "restricao-corpo",
+        "nome": "Restrição Celestial — Corpo",
+        "peso": 10,
+        "podeUsarEnergia": false,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": true,
+        "chanceFerramenta": 0.85,
+        "chanceFerramentaDeNome": 0.08,
+        "descricao": "Nasceu sem energia amaldiçoada em troca de um corpo sobre-humano. Não usa técnicas nem energia, compensando com força física, reflexos e ferramentas."
+      },
+      {
+        "id": "restricao-energia",
+        "nome": "Restrição Celestial — Energia",
+        "peso": 6,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": false,
+        "energiaInicial": {
+          "observacao": 2,
+          "armamento": 2,
+          "rei": 0
+        },
+        "descricao": "Nasceu com um corpo frágil em troca de uma reserva vasta de energia amaldiçoada. Não tem técnica inata, mas controla energia em nível elevado para a idade."
+      },
+      {
+        "id": "espirito-amaldicoado",
+        "nome": "Espírito Amaldiçoado",
+        "peso": 18,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 1,
+        "podeTerFerramenta": false,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "descricao": "Nasceu como maldição, formado pelo medo e ressentimento humanos. Tem uma Técnica Amaldiçoada inata, é invisível para pessoas comuns e se sustenta de energia amaldiçoada."
+      },
+      {
+        "id": "hibrido",
+        "nome": "Híbrido de Maldição",
+        "peso": 6,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 1,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 0,
+          "rei": 0
+        },
+        "descricao": "Nascido entre humano e maldição, como uma Criação Maldita. Tem corpo humano, técnica inata e energia amaldiçoada, mas carrega a natureza de uma maldição."
+      },
+      {
+        "id": "corpo-amaldicoado",
+        "nome": "Corpo Amaldiçoado",
+        "peso": 10,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": false,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "descricao": "Um corpo construído e animado por energia amaldiçoada, como um boneco amaldiçoado. Usa energia, não possui técnica inata e tem resistência incomum."
+      }
+    ],
+    "chanceEnergia": 0.45,
+    "chanceEnergiaReforco": 0.35,
+    "chanceDominio": 0.04,
+    "chanceFerramenta": 0.35,
+    "chanceFerramentaDeNome": 0.03,
+    "tracosRaros": [
+      {
+        "id": "seis-olhos",
+        "nome": "Seis Olhos",
+        "chance": 0.04,
+        "apenasOrigens": [
+          "humano"
+        ],
+        "tecnicaGarantida": "limitless",
+        "descricao": "Traço hereditário raríssimo do clã Gojo: enxerga o fluxo de energia amaldiçoada com precisão extrema e quase não desperdiça energia. Pode vir acompanhado da Técnica Ilimitado."
+      }
+    ]
+  },
+  "objetivosCriativos": [
+    "Proteger seus colegas no Incidente de Shibuya",
+    "Selar Ryomen Sukuna de vez",
+    "Derrotar Mahito sem deixar vítimas",
+    "Impedir o Jogo de Extermínio",
+    "Dominar o Black Flash",
+    "Sobreviver ao Jogo de Extermínio",
+    "Descobrir o plano de Kenjaku",
+    "Enfrentar Satoru Gojo em um duelo de treino",
+    "Escapar da Escola Técnica de Kyoto com uma relíquia",
+    "Formar uma equipe lendária de feiticeiros"
+  ],
+  "compartilhamento": {
+    "downloadUrl": "",
+    "textoConvite": "Baixe o AnimeIA e comece sua própria história."
+  },
+  "textos": {
+    "criacaoIntroducao": "Você acaba de entrar no mundo de Jujutsu Kaisen. A história começa agora e muda conforme suas ações e escolhas.",
+    "poderesAjuda": "Você pode nascer como feiticeiro humano, espírito amaldiçoado, híbrido, corpo amaldiçoado ou com Restrição Celestial. Técnicas, energia amaldiçoada e traços raros variam conforme a origem.",
+    "boasVindas": "Entre a escola e as maldições, cada escolha cobra um preço. A sua história começa agora.",
+    "placeholderAcao": "Descreva o que seu personagem faz...",
+    "acaoLivreTitulo": "Ação livre",
+    "narrativaInicialTitulo": "Prólogo",
+    "missaoVazia": "Nenhuma missão anotada no seu diário.",
+    "escolhasTitulo": "O que você faz?",
+    "historicoTitulo": "Diário de missões",
+    "dica": "Suas escolhas mudam o mundo jujutsu. Não existe caminho errado, apenas consequências."
+  },
+  "cenaInicial": {
+    "localId": "tokyo-jujutsu-high",
+    "narrativa": "A chuva fina cai sobre o campus da Escola Técnica de Jujutsu de Tóquio. Atrás dos portões, corredores de madeira escondem salas seladas com talismãs e o eco distante de treinos. Satoru Gojo espera por você debaixo do beiral, com as mãos nos bolsos e um sorriso difícil de decifrar. Perto da entrada, Megumi Fushiguro observa uma sombra que se move entre as árvores, enquanto Nobara Kugisaki ajusta o martelo no cinto e resmunga sobre o atraso. Um espírito amaldiçoado foi sentido nos arredores do dormitório — e a escola quer saber o que você é capaz de fazer. Você tem uma mochila leve, nenhuma reputação e uma energia que ainda não sabe controlar. Ainda.",
+    "escolhas": [
+      "Seguir Gojo até a sala de briefings e ouvir o que ele tem a dizer.",
+      "Aproximar-se de Megumi e perguntar o que ele está observando.",
+      "Conversar com Nobara e descobrir o que ela sabe sobre a missão."
+    ]
+  },
+  "missoesIniciais": [
+    {
+      "id": "espirito-do-dormitorio",
+      "titulo": "O espírito do dormitório",
+      "descricao": "Dizem que algo ronda o dormitório da Escola de Tóquio à noite. Descobrir o que é e por que ninguém quer falar sobre isso.",
+      "recompensa": "5000 Ienes",
+      "status": "pendente"
+    },
+    {
+      "id": "cortina-em-shibuya",
+      "titulo": "Cortina sobre Shibuya",
+      "descricao": "Uma cortina misteriosa começou a se fechar nos arredores da Estação de Shibuya. Investigar antes que civis fiquem presos.",
+      "recompensa": "8000 Ienes",
+      "status": "pendente"
+    },
+    {
+      "id": "reliquia-da-escola",
+      "titulo": "A relíquia da escola",
+      "descricao": "Uma ferramenta amaldiçoada desapareceu do depósito da escola. Encontrá-la antes que alguém a use sem preparo.",
+      "recompensa": "4000 Ienes",
+      "status": "pendente"
+    }
+  ],
+  "arcoInicial": {
+    "antagonista": "Uma facção de feiticeiros renegados e espíritos amaldiçoados que trabalha para libertar Sukuna e recuperar seu poder total.",
+    "ganchos": [
+      {
+        "id": "dedo-na-cidade",
+        "titulo": "O dedo que caiu na cidade",
+        "vinculos": [
+          "estudante",
+          "escola-canonica",
+          "equipe-original"
+        ],
+        "aberturas": [
+          "O alarme de {local} dispara antes do amanhecer: um dedo de Sukuna foi encontrado no subsolo de uma estação, e espíritos amaldiçoados já cercam o quarteirão. Um grupo de feiticeiros renegados quer ficar com a relíquia para alimentar o plano de Sukuna. Do outro lado do véu, você sente energia amaldiçoada subindo."
+        ],
+        "problemas": [
+          "Feiticeiros renegados vão levar o dedo de Sukuna antes da equipe de exorcismo chegar; quem ficar com ele decide o próximo passo do inimigo."
+        ],
+        "objetivos": [
+          "Reunir os primeiros aliados, derrotar os renegados em cena e ficar com o dedo — ou destruí-lo — para atrapalhar o plano de Sukuna."
+        ],
+        "escolhas": [
+          "Entrar no quarteirão agora e enfrentar os renegados e a maldição.",
+          "Selar a estação com os aliados e forçar os inimigos a lutar em terreno preparado.",
+          "Negociar com um feiticeiro renegado que parece hesitar em servir a Sukuna.",
+          "Deixar que levem o dedo e seguir a aura deles até o esconderijo."
+        ]
+      },
+      {
+        "id": "veu-e-traidor",
+        "titulo": "Véu e traição",
+        "vinculos": [
+          "escola-canonica",
+          "estudante",
+          "independente"
+        ],
+        "aberturas": [
+          "Um véu negro desce sobre parte de {local} e prende civis e feiticeiros lá dentro. A missão era evacuar a área, mas alguém corta sua rota e sussurra uma oferta: entregue o selo que você carrega e o véu se abre para os civis. A voz diz que trabalha para Sukuna — e que seu aliado mais próximo está comprando tempo com mentiras."
+        ],
+        "problemas": [
+          "Um traidor ligado a Sukuna usa civis como reféns para tomar o selo da sua equipe; o parceiro dele finge ajudar."
+        ],
+        "objetivos": [
+          "Descobrir o traidor, proteger os civis e escapar do véu com o selo, reunindo aliados para o confronto maior."
+        ],
+        "escolhas": [
+          "Aceitar a oferta do inimigo e armar uma cilada quando ele vier buscar o selo.",
+          "Expor o traidor na frente da equipe e atacar o ponto de comando do véu.",
+          "Convencer o traidor a mudar de lado oferecendo uma saída que Sukuna jamais daria.",
+          "Atravessar o véu sozinho e enfrentar quem está no centro do ritual."
+        ]
+      },
+      {
+        "id": "leilao-amaldicoado",
+        "titulo": "O leilão amaldiçoado",
+        "vinculos": [
+          "independente",
+          "escola-canonica",
+          "equipe-original"
+        ],
+        "aberturas": [
+          "Em {local}, um leilão clandestino põe à venda uma relíquia capaz de reforçar o selo de Sukuna. Feiticeiros renegados, clãs rivais e espíritos disfarçados disputam o mesmo lote. O leiloeiro anuncia que o pagamento será aceito em sangue — e os lances param quando a luz apaga."
+        ],
+        "problemas": [
+          "A relíquia que pode conter Sukuna será entregue ao melhor lance; a facção do inimigo está desesperada para levá-la e não aceita perder."
+        ],
+        "objetivos": [
+          "Garantir a relíquia, aliar-se a quem também quer deter Sukuna e sair do leilão vivo, com o plano do inimigo atrasado."
+        ],
+        "escolhas": [
+          "Invadir o leilão de armas em punho e tomar a relíquia à força.",
+          "Enganar os renegados com um lance falso e roubar a relíquia no caos.",
+          "Negociar com um clã rival: proteção conjunta em troca de usar a relíquia contra Sukuna.",
+          "Seguir o vencedor do leilão até o esconderijo e atacar quando ele estiver sozinho."
+        ]
+      }
+    ]
+  }
+}

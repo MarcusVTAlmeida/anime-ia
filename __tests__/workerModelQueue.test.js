@@ -2,8 +2,12 @@ import worker, {
   MODELOS_GRATUITOS,
   MODELOS_PAGOS,
   corridaComHedge,
+  descobrirCatalogoModelos,
   estadoPadraoModelos,
   executarModelos,
+  extrairModelosCatalogo,
+  limparCacheCatalogoModelos,
+  montarCatalogoDinamico,
   normalizarEstadoModelos,
   ordemDisponivelModelos,
   registrarFalhaModelo,
@@ -13,7 +17,30 @@ import worker, {
 
 const AGORA = Date.UTC(2026, 10, 28, 12, 0, 0);
 
+function requisicaoPost() {
+  return {
+    method: 'POST',
+    headers: {
+      get: nome => {
+        const chave = String(nome).toLowerCase();
+        if (chave === 'authorization') return 'Bearer token-teste';
+        if (chave === 'content-length') return '100';
+        return null;
+      },
+    },
+    text: async () =>
+      JSON.stringify({
+        messages: [{ role: 'user', content: 'teste' }],
+        tarefa: 'turno',
+      }),
+  };
+}
+
 describe('fila adaptativa de modelos do Worker', () => {
+  beforeEach(() => {
+    limparCacheCatalogoModelos();
+  });
+
   test('a ordem padrão coloca pagos antes dos gratuitos e completa ausentes', () => {
     const padrao = estadoPadraoModelos();
 
@@ -29,7 +56,7 @@ describe('fila adaptativa de modelos do Worker', () => {
     });
 
     expect(parcial.ordem[0]).toBe(MODELOS_GRATUITOS[0]);
-    expect(parcial.ordem[1]).toBe(MODELOS_PAGOS[0]);
+    expect(parcial.ordem).toContain(MODELOS_PAGOS[0]);
     expect(parcial.ordem).toHaveLength(
       MODELOS_PAGOS.length + MODELOS_GRATUITOS.length,
     );
@@ -348,36 +375,41 @@ describe('fila adaptativa de modelos do Worker', () => {
 
   test('handler POST valida o fluxo completo e expõe o modelo usado', async () => {
     const fetchOriginal = global.fetch;
-    const fetchMock = jest
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ users: [{ localId: 'uid-teste' }] }),
-      })
-      .mockResolvedValueOnce({
+    const fetchMock = jest.fn(async endereco => {
+      const url = String(endereco);
+      if (url.endsWith('/models')) {
+        return {
+          ok: true,
+          json: async () => ({
+            data: [
+              {
+                id: MODELOS_PAGOS[0],
+                type: 'chat',
+                cost: { text: { input: { price: 0.1 }, output: { price: 0.5 } } },
+              },
+              {
+                id: MODELOS_GRATUITOS[0],
+                type: 'chat',
+                cost: { text: { input: { price: 0 }, output: { price: 0 } } },
+              },
+            ],
+          }),
+        };
+      }
+      if (url.includes('accounts:lookup')) {
+        return {
+          ok: true,
+          json: async () => ({ users: [{ localId: 'uid-teste' }] }),
+        };
+      }
+      return {
         ok: true,
         json: async () => ({
           choices: [{ message: { content: '{"narrativa":"ok"}' } }],
         }),
-      });
+      };
+    });
     global.fetch = fetchMock;
-
-    const request = {
-      method: 'POST',
-      headers: {
-        get: nome => {
-          const chave = String(nome).toLowerCase();
-          if (chave === 'authorization') return 'Bearer token-teste';
-          if (chave === 'content-length') return '100';
-          return null;
-        },
-      },
-      text: async () =>
-        JSON.stringify({
-          messages: [{ role: 'user', content: 'teste' }],
-          tarefa: 'turno',
-        }),
-    };
 
     const env = {
       FIREBASE_API_KEY: 'firebase-teste',
@@ -387,7 +419,7 @@ describe('fila adaptativa de modelos do Worker', () => {
     const ctx = { waitUntil: promessa => promessa };
 
     try {
-      const resposta = await worker.fetch(request, env, ctx);
+      const resposta = await worker.fetch(requisicaoPost(), env, ctx);
       expect(resposta.status).toBe(200);
       expect(resposta.headers.get('x-anime-ia-model')).toBe(
         MODELOS_PAGOS[0],
@@ -412,5 +444,288 @@ describe('fila adaptativa de modelos do Worker', () => {
     expect(ordem).toHaveLength(
       MODELOS_PAGOS.length + MODELOS_GRATUITOS.length,
     );
+  });
+
+  test('extrai do catálogo do provedor só chats de texto e marca gratuitos por custo zero', () => {
+    const modelos = extrairModelosCatalogo({
+      data: [
+        {
+          id: 'modelo-pago',
+          type: 'chat',
+          modalities: { output: ['text'] },
+          cost: { text: { input: { price: 0.1 }, output: { price: 0.5 } } },
+        },
+        {
+          id: 'modelo-free',
+          type: 'chat',
+          cost: { text: { input: { price: 0 }, output: { price: 0 } } },
+        },
+        {
+          id: 'modelo-decisao',
+          type: 'decision',
+          cost: { text: { input: { price: 0 }, output: { price: 0 } } },
+        },
+        { id: 'modelo-embedding', type: 'embedding', cost: null },
+        {
+          id: 'modelo-imagem',
+          type: 'chat',
+          modalities: { output: ['image'] },
+        },
+        {
+          id: 'modelo-free',
+          type: 'chat',
+          cost: { text: { input: { price: 0 }, output: { price: 0 } } },
+        },
+      ],
+    });
+
+    expect(modelos).toEqual([
+      {
+        id: 'modelo-pago',
+        gratuito: false,
+        custo: { entrada: 0.1, saida: 0.5 },
+      },
+      {
+        id: 'modelo-free',
+        gratuito: true,
+        custo: { entrada: 0, saida: 0 },
+      },
+    ]);
+  });
+
+  test('monta a fila com preferidos disponíveis, modelos novos por custo e gratuitos', () => {
+    const catalogo = montarCatalogoDinamico([
+      {
+        id: MODELOS_PAGOS[1],
+        gratuito: false,
+        custo: { entrada: 0.1, saida: 0.5 },
+      },
+      { id: 'novo-caro', gratuito: false, custo: { entrada: 1, saida: 3 } },
+      {
+        id: 'novo-barato',
+        gratuito: false,
+        custo: { entrada: 0.05, saida: 0.2 },
+      },
+      { id: 'novo-free', gratuito: true, custo: { entrada: 0, saida: 0 } },
+      {
+        id: MODELOS_GRATUITOS[0],
+        gratuito: true,
+        custo: { entrada: 0, saida: 0 },
+      },
+    ]);
+
+    expect(catalogo.pagos).toEqual([
+      MODELOS_PAGOS[1],
+      'novo-barato',
+      'novo-caro',
+    ]);
+    expect(catalogo.gratuitos).toEqual([
+      MODELOS_GRATUITOS[0],
+      'novo-free',
+    ]);
+    expect(estadoPadraoModelos(catalogo).ordem).toEqual([
+      ...catalogo.pagos,
+      ...catalogo.gratuitos,
+    ]);
+  });
+
+  test('se todos os modelos fixos sumirem, a fila usa os modelos descobertos', () => {
+    const catalogo = montarCatalogoDinamico([
+      { id: 'z-modelo', gratuito: false, custo: { entrada: 0.2, saida: 0.4 } },
+      { id: 'a-modelo', gratuito: false, custo: { entrada: 0.1, saida: 0.1 } },
+    ]);
+
+    expect(catalogo.pagos).toEqual(['a-modelo', 'z-modelo']);
+    expect(catalogo.gratuitos).toEqual([]);
+    expect(estadoPadraoModelos(catalogo).ordem).toEqual([
+      'a-modelo',
+      'z-modelo',
+    ]);
+  });
+
+  test('catálogo novo insere modelos na posição relativa e preserva rebaixados', () => {
+    const catalogoBase = { pagos: ['a', 'b', 'c'], gratuitos: ['f'] };
+    let estado = estadoPadraoModelos(catalogoBase);
+
+    estado = registrarFalhaModelo(estado, 'a', 'timeout', AGORA, catalogoBase);
+    estado = registrarFalhaModelo(
+      estado,
+      'a',
+      'timeout',
+      AGORA + 1,
+      catalogoBase,
+    );
+    expect(estado.ordem).toEqual(['b', 'c', 'f', 'a']);
+
+    const catalogoNovo = {
+      pagos: ['a', 'novo', 'b', 'c'],
+      gratuitos: ['f'],
+    };
+    const normalizado = normalizarEstadoModelos(estado, catalogoNovo);
+
+    expect(normalizado.ordem).toEqual(['b', 'novo', 'c', 'f', 'a']);
+    expect(normalizado.estatisticas.a.rebaixado).toBe(true);
+    expect(normalizado.estatisticas.novo.falhas).toBe(0);
+
+    const removido = normalizarEstadoModelos(estado, {
+      pagos: ['b', 'c'],
+      gratuitos: [],
+    });
+    expect(removido.ordem).toEqual(['b', 'c']);
+    expect(removido.estatisticas.a).toBeUndefined();
+  });
+
+  test('descobrirCatalogoModelos busca /models, cacheia e cai para a lista fixa em falha', async () => {
+    const fetchOriginal = global.fetch;
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [
+          {
+            id: 'modelo-descoberto',
+            type: 'chat',
+            cost: { text: { input: { price: 0.2 }, output: { price: 0.4 } } },
+          },
+        ],
+      }),
+    });
+    global.fetch = fetchMock;
+    const avisoOriginal = console.warn;
+    console.warn = jest.fn();
+    const env = {
+      OPENCODE_API_KEY: 'chave-teste',
+      OPENCODE_BASE_URL: 'https://catalogo.exemplo/v1',
+    };
+
+    try {
+      const catalogo = await descobrirCatalogoModelos(env, { agora: 1000 });
+      expect(catalogo.pagos).toEqual(['modelo-descoberto']);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toBe(
+        'https://catalogo.exemplo/v1/models',
+      );
+
+      const cacheado = await descobrirCatalogoModelos(env, { agora: 2000 });
+      expect(cacheado).toEqual(catalogo);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      fetchMock.mockResolvedValueOnce({ ok: false, status: 503 });
+      const manteveUltimo = await descobrirCatalogoModelos(env, {
+        forcar: true,
+        agora: 3000,
+      });
+      expect(manteveUltimo.pagos).toEqual(['modelo-descoberto']);
+
+      fetchMock.mockResolvedValueOnce({ ok: false, status: 503 });
+      const fallback = await descobrirCatalogoModelos(
+        {
+          ...env,
+          OPENCODE_BASE_URL: 'https://outro-provedor.exemplo/v1',
+        },
+        { agora: 4000 },
+      );
+      expect(fallback.pagos).toEqual(MODELOS_PAGOS);
+      expect(fallback.gratuitos).toEqual(MODELOS_GRATUITOS);
+    } finally {
+      global.fetch = fetchOriginal;
+      console.warn = avisoOriginal;
+    }
+  });
+
+  test('executarModelos usa o catálogo dinâmico quando os modelos fixos não existem mais', async () => {
+    const fetchOriginal = global.fetch;
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ choices: [] }),
+    });
+    global.fetch = fetchMock;
+
+    try {
+      const resultado = await executarModelos({
+        mensagens: [{ role: 'user', content: 'teste' }],
+        env: {
+          OPENCODE_API_KEY: 'chave-teste',
+          OPENCODE_BASE_URL: 'https://provedor.exemplo/v1',
+        },
+        ctx: null,
+        uid: 'uid-teste',
+        tarefa: 'turno',
+        estado: estadoPadraoModelos(),
+        catalogo: { pagos: ['modelo-novo'], gratuitos: ['free-novo'] },
+      });
+
+      expect(resultado.ok).toBe(true);
+      expect(resultado.modelo).toBe('modelo-novo');
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe(
+        'modelo-novo',
+      );
+    } finally {
+      global.fetch = fetchOriginal;
+    }
+  });
+
+  test('handler usa automaticamente modelos novos quando os fixos somem do provedor', async () => {
+    const fetchOriginal = global.fetch;
+    const fetchMock = jest.fn(async endereco => {
+      const url = String(endereco);
+      if (url.endsWith('/models')) {
+        return {
+          ok: true,
+          json: async () => ({
+            data: [
+              {
+                id: 'novo-modelo-b',
+                type: 'chat',
+                cost: { text: { input: { price: 0.2 }, output: { price: 0.4 } } },
+              },
+              {
+                id: 'novo-modelo-a',
+                type: 'chat',
+                cost: { text: { input: { price: 0.1 }, output: { price: 0.2 } } },
+              },
+            ],
+          }),
+        };
+      }
+      if (url.includes('accounts:lookup')) {
+        return {
+          ok: true,
+          json: async () => ({ users: [{ localId: 'uid-novo' }] }),
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          choices: [{ message: { content: '{"narrativa":"ok"}' } }],
+        }),
+      };
+    });
+    global.fetch = fetchMock;
+    const env = {
+      FIREBASE_API_KEY: 'firebase-teste',
+      OPENCODE_API_KEY: 'opencode-teste',
+      OPENCODE_BASE_URL: 'https://novo-catalogo.exemplo/v1',
+    };
+    const ctx = { waitUntil: promessa => promessa };
+
+    try {
+      const resposta = await worker.fetch(requisicaoPost(), env, ctx);
+      expect(resposta.status).toBe(200);
+      expect(resposta.headers.get('x-anime-ia-model')).toBe(
+        'novo-modelo-a',
+      );
+
+      const statusResposta = await worker.fetch(
+        { method: 'GET' },
+        env,
+        ctx,
+      );
+      const status = await statusResposta.json();
+      expect(status.principal).toBe('novo-modelo-a');
+      expect(status.ordem).toEqual(['novo-modelo-a', 'novo-modelo-b']);
+    } finally {
+      global.fetch = fetchOriginal;
+    }
   });
 });

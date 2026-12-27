@@ -402,7 +402,7 @@ describe('tela de login no modo local', () => {
       .filter(valor => typeof valor === 'string')
       .join(' ');
 
-    expect(textos).toContain('Firebase ainda não está configurado');
+    expect(textos).toContain('A conta online ainda não está disponível aqui');
     expect(textos).toContain('Continuar no modo local');
   });
 });

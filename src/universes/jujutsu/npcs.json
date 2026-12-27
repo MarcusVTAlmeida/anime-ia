@@ -1,0 +1,59 @@
+{
+  "npcs": [
+    {
+      "id": "emi-sato",
+      "nome": "Emi Sato",
+      "apelido": "Mãos de Arroz",
+      "papel": "Atendente da cantina da Escola Técnica de Tóquio",
+      "localId": "tokyo-jujutsu-high",
+      "descricao": "Uma mulher de avental azul que conhece o nome de todos os alunos e finge não ouvir as conversas mais perigosas.",
+      "personalidade": "Pragmática, calorosa e mais atenta do que aparenta.",
+      "essencia": "Sabe quais alunos estão evitando as aulas e quais maldições rondam o campus.",
+      "segredo": "Guarda bilhetes anônimos deixados por alunos que desapareceram em missões."
+    },
+    {
+      "id": "mestre-takeda",
+      "nome": "Mestre Takeda",
+      "apelido": "Forja Silenciosa",
+      "papel": "Ferreiro e restaurador de ferramentas amaldiçoadas",
+      "localId": "tokyo-jujutsu-high",
+      "descricao": "Um homem de barba grisalha e mãos cheias de cicatrizes de queimaduras que trabalha em uma oficina nos fundos da escola.",
+      "personalidade": "Reservado, exigente e leal a quem respeita o material.",
+      "essencia": "Reconhece a origem de quase qualquer ferramenta amaldiçoada e cobra caro por reparos.",
+      "segredo": "Está restaurando uma ferramenta antiga que não consta em nenhum registro da escola."
+    },
+    {
+      "id": "rafael-moura",
+      "nome": "Rafael Moura",
+      "apelido": "Passo de Vento",
+      "papel": "Feiticeiro intercambista da Escola de Kyoto",
+      "localId": "kyoto-jujutsu-high",
+      "descricao": "Um jovem de cabelo cacheado e uniforme amassado que fala rápido e anota tudo em um caderno surrado.",
+      "personalidade": "Curioso, provocador e rápido para fazer amigos.",
+      "essencia": "Conhece os corredores e rumores das duas escolas, mas não necessariamente a verdade.",
+      "segredo": "Foi enviado para observar os alunos de Tóquio durante o evento de intercâmbio."
+    },
+    {
+      "id": "nina-alves",
+      "nome": "Nina Alves",
+      "apelido": "Fio de Prata",
+      "papel": "Mensageira independente em Shibuya",
+      "localId": "shibuya-station",
+      "descricao": "Uma entregadora de jaqueta cinza que se move por Shibuya como se conhecesse cada saída secreta da estação.",
+      "personalidade": "Desconfiada, engraçada e incapaz de ignorar alguém em apuros.",
+      "essencia": "Percebe cortinas, fechamentos de estação e movimentação estranha antes dos civis.",
+      "segredo": "Tem uma irmã não feiticeira que desapareceu dentro de uma cortina."
+    },
+    {
+      "id": "dona-hana",
+      "nome": "Dona Hana",
+      "apelido": "Zeladora do Templo",
+      "papel": "Zeladora de um pequeno templo em Shinjuku",
+      "localId": "shinjuku",
+      "descricao": "Uma senhora de kimono escuro que varre a entrada do templo todas as manhãs, mesmo quando chove.",
+      "personalidade": "Serena, teimosa e difícil de enganar.",
+      "essencia": "Sabe reconhecer talismãs falsos e abriga pessoas que precisam sumir por algumas horas.",
+      "segredo": "O templo esconde uma passagem antiga usada por feiticeiros antes da criação das escolas."
+    }
+  ]
+}

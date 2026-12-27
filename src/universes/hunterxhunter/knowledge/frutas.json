@@ -1,0 +1,1030 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Hunterpedia + comunidade HxH (curadoria)",
+  "frutas": [
+    {
+      "id": "jajanken",
+      "idApi": null,
+      "nome": "Jajanken",
+      "tipo": "Reforço",
+      "poder": "Concentra aura no punho e escolhe entre Pedra (impacto), Papel (rajada de aura) ou Tesoura (corte).",
+      "significado": "",
+      "usuarioAtualId": "gon-freecss",
+      "usuarios": [
+        "gon-freecss"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "bungee-gum",
+      "idApi": null,
+      "nome": "Bungee Gum",
+      "tipo": "Transmutação",
+      "poder": "Aura elástica e grudenta que imita borracha e chiclete.",
+      "significado": "",
+      "usuarioAtualId": "hisoka-morow",
+      "usuarios": [
+        "hisoka-morow"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "texture-surprise",
+      "idApi": null,
+      "nome": "Texture Surprise",
+      "tipo": "Transmutação",
+      "poder": "Cobre superfícies com uma camada de aura que imita texturas e mensagens.",
+      "significado": "",
+      "usuarioAtualId": "hisoka-morow",
+      "usuarios": [
+        "hisoka-morow"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "lightning-palm",
+      "idApi": null,
+      "nome": "Lightning Palm",
+      "tipo": "Transmutação",
+      "poder": "Eletrifica a aura na palma da mão para choques e golpes elétricos.",
+      "significado": "",
+      "usuarioAtualId": "killua-zoldyck",
+      "usuarios": [
+        "killua-zoldyck"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "thunderbolt",
+      "idApi": null,
+      "nome": "Thunderbolt",
+      "tipo": "Transmutação",
+      "poder": "Lança uma descarga elétrica à distância com aura transformada em eletricidade.",
+      "significado": "",
+      "usuarioAtualId": "killua-zoldyck",
+      "usuarios": [
+        "killua-zoldyck"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "godspeed",
+      "idApi": null,
+      "nome": "Godspeed",
+      "tipo": "Transmutação",
+      "poder": "Reveste o corpo de eletricidade e reage em velocidade sobre-humana; Whirlwind e Speed of Lightning são aplicações.",
+      "significado": "",
+      "usuarioAtualId": "killua-zoldyck",
+      "usuarios": [
+        "killua-zoldyck"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "chain-jail",
+      "idApi": null,
+      "nome": "Chain Jail",
+      "tipo": "Materialização",
+      "poder": "Corrente que prende o alvo com força absoluta, mas só pode ser usada contra a Trupe Fantasma.",
+      "significado": "",
+      "usuarioAtualId": "kurapika",
+      "usuarios": [
+        "kurapika"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "dowsing-chain",
+      "idApi": null,
+      "nome": "Dowsing Chain",
+      "tipo": "Materialização",
+      "poder": "Corrente que rastreia pessoas e detecta mentiras.",
+      "significado": "",
+      "usuarioAtualId": "kurapika",
+      "usuarios": [
+        "kurapika"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "judgment-chain",
+      "idApi": null,
+      "nome": "Judgment Chain",
+      "tipo": "Materialização",
+      "poder": "Corrente com uma lâmina que impõe uma regra ao coração do alvo.",
+      "significado": "",
+      "usuarioAtualId": "kurapika",
+      "usuarios": [
+        "kurapika"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "holy-chain",
+      "idApi": null,
+      "nome": "Holy Chain",
+      "tipo": "Materialização",
+      "poder": "Corrente que acelera a cura de ferimentos.",
+      "significado": "",
+      "usuarioAtualId": "kurapika",
+      "usuarios": [
+        "kurapika"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "steal-chain",
+      "idApi": null,
+      "nome": "Steal Chain",
+      "tipo": "Materialização",
+      "poder": "Corrente que rouba temporariamente o Hatsu de outro usuário de Nen.",
+      "significado": "",
+      "usuarioAtualId": "kurapika",
+      "usuarios": [
+        "kurapika"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "emperor-time",
+      "idApi": null,
+      "nome": "Emperor Time",
+      "tipo": "Especialização",
+      "poder": "Desperta todos os tipos de Nen, mas consome a expectativa de vida enquanto os olhos escarlates estão ativos.",
+      "significado": "",
+      "usuarioAtualId": "kurapika",
+      "usuarios": [
+        "kurapika"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "remote-punch",
+      "idApi": null,
+      "nome": "Remote Punch",
+      "tipo": "Emissão",
+      "poder": "Projeta um punho de aura à distância.",
+      "significado": "",
+      "usuarioAtualId": "leorio-paradinight",
+      "usuarios": [
+        "leorio-paradinight",
+        "ging-freecss"
+      ],
+      "elegivelInicial": true,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "doctors-judgment",
+      "idApi": null,
+      "nome": "Doctor's Judgment",
+      "tipo": "Emissão",
+      "poder": "Usa aura emitida para diagnóstico e tratamento médico.",
+      "significado": "",
+      "usuarioAtualId": "leorio-paradinight",
+      "usuarios": [
+        "leorio-paradinight"
+      ],
+      "elegivelInicial": true,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "skill-hunter",
+      "idApi": null,
+      "nome": "Skill Hunter",
+      "tipo": "Especialização",
+      "poder": "Rouba o Hatsu de outros usuários ao cumprir condições e o guarda em um livro.",
+      "significado": "",
+      "usuarioAtualId": "chrollo-lucilfer",
+      "usuarios": [
+        "chrollo-lucilfer"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "indoor-fish",
+      "idApi": null,
+      "nome": "Indoor Fish",
+      "tipo": "Especialização",
+      "poder": "Invoca peixes de aura que devoram o alvo em espaços fechados.",
+      "significado": "",
+      "usuarioAtualId": "chrollo-lucilfer",
+      "usuarios": [
+        "chrollo-lucilfer"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "fun-fun-cloth",
+      "idApi": null,
+      "nome": "Fun Fun Cloth",
+      "tipo": "Especialização",
+      "poder": "Um manto de aura que encolhe e guarda o que cobre.",
+      "significado": "",
+      "usuarioAtualId": "chrollo-lucilfer",
+      "usuarios": [
+        "chrollo-lucilfer"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "gallery-fake",
+      "idApi": null,
+      "nome": "Gallery Fake",
+      "tipo": "Especialização",
+      "poder": "Cria cópias perfeitas de objetos por um dia.",
+      "significado": "",
+      "usuarioAtualId": "kortopi",
+      "usuarios": [
+        "kortopi",
+        "chrollo-lucilfer"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "blinky",
+      "idApi": null,
+      "nome": "Blinky",
+      "tipo": "Materialização",
+      "poder": "Aspirador de aura que suga objetos e coisas que a usuária considera descartáveis.",
+      "significado": "",
+      "usuarioAtualId": "shizuku-murasaki",
+      "usuarios": [
+        "shizuku-murasaki"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "ripper-cyclotron",
+      "idApi": null,
+      "nome": "Ripper Cyclotron",
+      "tipo": "Reforço",
+      "poder": "Gira o braço para acumular aura e desferir um soco devastador.",
+      "significado": "",
+      "usuarioAtualId": "phinks-magcub",
+      "usuarios": [
+        "phinks-magcub"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "pain-packer",
+      "idApi": null,
+      "nome": "Pain Packer",
+      "tipo": "Transmutação",
+      "poder": "Transforma a dor recebida em uma armadura de aura que devolve o dano.",
+      "significado": "",
+      "usuarioAtualId": "feitan-portor",
+      "usuarios": [
+        "feitan-portor"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "rising-sun",
+      "idApi": null,
+      "nome": "Rising Sun",
+      "tipo": "Transmutação",
+      "poder": "Cria um sol de aura incandescente que incinera tudo ao redor.",
+      "significado": "",
+      "usuarioAtualId": "feitan-portor",
+      "usuarios": [
+        "feitan-portor"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "big-bang-impact",
+      "idApi": null,
+      "nome": "Big Bang Impact",
+      "tipo": "Reforço",
+      "poder": "Soco concentrado de aura com poder de explosão.",
+      "significado": "",
+      "usuarioAtualId": "uvogin",
+      "usuarios": [
+        "uvogin"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "nen-stitches",
+      "idApi": null,
+      "nome": "Nen Stitches",
+      "tipo": "Transmutação",
+      "poder": "Fios de aura que costuram ferimentos e objetos.",
+      "significado": "",
+      "usuarioAtualId": "machi-komacine",
+      "usuarios": [
+        "machi-komacine"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "psychometry",
+      "idApi": null,
+      "nome": "Psychometry",
+      "tipo": "Especialização",
+      "poder": "Lê memórias de objetos ao tocá-los.",
+      "significado": "",
+      "usuarioAtualId": "pakunoda",
+      "usuarios": [
+        "pakunoda"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "memory-bomb",
+      "idApi": null,
+      "nome": "Memory Bomb",
+      "tipo": "Especialização",
+      "poder": "Dispara memórias em forma de bala de aura.",
+      "significado": "",
+      "usuarioAtualId": "pakunoda",
+      "usuarios": [
+        "pakunoda"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "hundred-type-guanyin",
+      "idApi": null,
+      "nome": "100-Type Guanyin Bodhisattva",
+      "tipo": "Reforço",
+      "poder": "Manifesta cem braços de aura que golpeiam em sequência.",
+      "significado": "",
+      "usuarioAtualId": "isaac-netero",
+      "usuarios": [
+        "isaac-netero"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "zero-hand",
+      "idApi": null,
+      "nome": "Zero Hand",
+      "tipo": "Reforço",
+      "poder": "Libera toda a aura restante em um único feixe devastador.",
+      "significado": "",
+      "usuarioAtualId": "isaac-netero",
+      "usuarios": [
+        "isaac-netero"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "terpsichora",
+      "idApi": null,
+      "nome": "Terpsichora",
+      "tipo": "Especialização",
+      "poder": "Manipula o corpo da usuária como uma marionete para lutar além dos limites.",
+      "significado": "",
+      "usuarioAtualId": "neferpitou",
+      "usuarios": [
+        "neferpitou"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "doctor-blythe",
+      "idApi": null,
+      "nome": "Doctor Blythe",
+      "tipo": "Especialização",
+      "poder": "Manifesta uma boneca cirurgiã para tratar ferimentos graves.",
+      "significado": "",
+      "usuarioAtualId": "neferpitou",
+      "usuarios": [
+        "neferpitou"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "aura-synthesis",
+      "idApi": null,
+      "nome": "Aura Synthesis",
+      "tipo": "Emissão",
+      "poder": "Absorve aura e potencial de quem devora, crescendo em poder.",
+      "significado": "",
+      "usuarioAtualId": "meruem",
+      "usuarios": [
+        "meruem"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "rage-blast",
+      "idApi": null,
+      "nome": "Rage Blast",
+      "tipo": "Emissão",
+      "poder": "Dispara uma explosão de aura em forma de leque.",
+      "significado": "",
+      "usuarioAtualId": "meruem",
+      "usuarios": [
+        "meruem",
+        "menthuthuyoupi"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "photon",
+      "idApi": null,
+      "nome": "Photon",
+      "tipo": "Emissão",
+      "poder": "Dispara pequenas rajadas de aura em sequência.",
+      "significado": "",
+      "usuarioAtualId": "meruem",
+      "usuarios": [
+        "meruem"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "crazy-slots",
+      "idApi": null,
+      "nome": "Crazy Slots",
+      "tipo": "Materialização",
+      "poder": "Sorteia uma arma aleatória de um slot numerado; a arma fica mais forte conforme a sorte.",
+      "significado": "",
+      "usuarioAtualId": "kite",
+      "usuarios": [
+        "kite"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "hakoware",
+      "idApi": null,
+      "nome": "Hakoware",
+      "tipo": "Materialização",
+      "poder": "Marca o alvo com juros de aura: quanto mais tempo passa, mais aura é cobrada até a falência.",
+      "significado": "",
+      "usuarioAtualId": "knuckle-bine",
+      "usuarios": [
+        "knuckle-bine"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "deep-purple",
+      "idApi": null,
+      "nome": "Deep Purple",
+      "tipo": "Manipulação",
+      "poder": "Cria soldados de fumaça de aura que obedecem ao usuário.",
+      "significado": "",
+      "usuarioAtualId": "morel-mackernasey",
+      "usuarios": [
+        "morel-mackernasey"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "smoky-jail",
+      "idApi": null,
+      "nome": "Smoky Jail",
+      "tipo": "Manipulação",
+      "poder": "Prende alguém dentro de uma jaula de fumaça de aura.",
+      "significado": "",
+      "usuarioAtualId": "morel-mackernasey",
+      "usuarios": [
+        "morel-mackernasey"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "perfect-plan",
+      "idApi": null,
+      "nome": "Perfect Plan",
+      "tipo": "Especialização",
+      "poder": "Torna o usuário invisível e indetectável ao prender a respiração.",
+      "significado": "",
+      "usuarioAtualId": "meleoron",
+      "usuarios": [
+        "meleoron"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "gods-accomplice",
+      "idApi": null,
+      "nome": "God's Accomplice",
+      "tipo": "Especialização",
+      "poder": "Estende a invisibilidade de Perfect Plan a quem o usuário tocar.",
+      "significado": "",
+      "usuarioAtualId": "meleoron",
+      "usuarios": [
+        "meleoron"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "little-flower",
+      "idApi": null,
+      "nome": "Little Flower",
+      "tipo": "Materialização",
+      "poder": "Marca o alvo com uma flor de aura que explode após uma contagem.",
+      "significado": "",
+      "usuarioAtualId": "genthru",
+      "usuarios": [
+        "genthru"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "countdown",
+      "idApi": null,
+      "nome": "Countdown",
+      "tipo": "Materialização",
+      "poder": "Imprime uma contagem regressiva de aura no alvo até a explosão.",
+      "significado": "",
+      "usuarioAtualId": "genthru",
+      "usuarios": [
+        "genthru"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "exorcism",
+      "idApi": null,
+      "nome": "Exorcism",
+      "tipo": "Materialização",
+      "poder": "Exorciza maldições e efeitos de Nen.",
+      "significado": "",
+      "usuarioAtualId": "abengane",
+      "usuarios": [
+        "abengane"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "cross-game",
+      "idApi": null,
+      "nome": "Cross Game",
+      "tipo": "Emissão",
+      "poder": "Cria barreiras e prisões de aura e obriga o alvo a um jogo de perguntas.",
+      "significado": "",
+      "usuarioAtualId": "mizaistom-nana",
+      "usuarios": [
+        "mizaistom-nana"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "hide-and-seek",
+      "idApi": null,
+      "nome": "Hide and Seek",
+      "tipo": "Emissão",
+      "poder": "Cria um portal de aura para um espaço escondido; Scream teleporta o alvo para fora.",
+      "significado": "",
+      "usuarioAtualId": "knov",
+      "usuarios": [
+        "knov"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "magical-esthetician",
+      "idApi": null,
+      "nome": "Magical Esthetician",
+      "tipo": "Transmutação",
+      "poder": "Massageia e remodela o corpo com aura, podendo rejuvenescer ou curar.",
+      "significado": "",
+      "usuarioAtualId": "biscuit-krueger",
+      "usuarios": [
+        "biscuit-krueger"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "body-transformation",
+      "idApi": null,
+      "nome": "Body Transformation",
+      "tipo": "Transmutação",
+      "poder": "Transforma o corpo em uma forma musculosa e mais forte.",
+      "significado": "",
+      "usuarioAtualId": "biscuit-krueger",
+      "usuarios": [
+        "biscuit-krueger"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "enchanting-music",
+      "idApi": null,
+      "nome": "Enchanting Music",
+      "tipo": "Emissão",
+      "poder": "Toca uma melodia de aura que induz emoções e revela intenções.",
+      "significado": "",
+      "usuarioAtualId": "senritsu",
+      "usuarios": [
+        "senritsu"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "lovely-ghostwriter",
+      "idApi": null,
+      "nome": "Lovely Ghostwriter",
+      "tipo": "Especialização",
+      "poder": "Escreve previsões do futuro em forma de poema quando entra em transe.",
+      "significado": "",
+      "usuarioAtualId": "neon-nostrade",
+      "usuarios": [
+        "neon-nostrade"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "laplace-devil",
+      "idApi": null,
+      "nome": "Laplace Devil",
+      "tipo": "Especialização",
+      "poder": "Manifesta um demônio de aura que revela informações e executa ordens.",
+      "significado": "",
+      "usuarioAtualId": "tserriednich-hui-guo-rou",
+      "usuarios": [
+        "tserriednich-hui-guo-rou"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "contagion",
+      "idApi": null,
+      "nome": "Contagion",
+      "tipo": "Especialização",
+      "poder": "Espalha o Nen por contato, transformando quem é infectado em aliado da usuária.",
+      "significado": "",
+      "usuarioAtualId": "morena-prudo",
+      "usuarios": [
+        "morena-prudo"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "cats-name",
+      "idApi": null,
+      "nome": "Cat's Name",
+      "tipo": "Especialização",
+      "poder": "Invoca um gato de aura que mata quem responder errado à pergunta do usuário.",
+      "significado": "",
+      "usuarioAtualId": "camilla-hui-guo-rou",
+      "usuarios": [
+        "camilla-hui-guo-rou"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "benjamin-baton",
+      "idApi": null,
+      "nome": "Benjamin Baton",
+      "tipo": "Especialização",
+      "poder": "Herda os Hatsu dos soldados de Benjamin após a morte deles.",
+      "significado": "",
+      "usuarioAtualId": "benjamin-hui-guo-rou",
+      "usuarios": [
+        "benjamin-hui-guo-rou"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "grimmel-dissonance",
+      "idApi": null,
+      "nome": "Grimmel the Dissonance",
+      "tipo": "Especialização",
+      "poder": "Dispara flechas de aura que seguem regras do grupo.",
+      "significado": "",
+      "usuarioAtualId": "halkenburg-hui-guo-rou",
+      "usuarios": [
+        "halkenburg-hui-guo-rou"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "dragon-dive",
+      "idApi": null,
+      "nome": "Dragon Dive",
+      "tipo": "Emissão",
+      "poder": "Dispara rajadas de aura em forma de dragão do alto.",
+      "significado": "",
+      "usuarioAtualId": "zeno-zoldyck",
+      "usuarios": [
+        "zeno-zoldyck"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "explosive-orbs",
+      "idApi": null,
+      "nome": "Explosive Orbs",
+      "tipo": "Emissão",
+      "poder": "Cria orbes de aura explosivos à distância.",
+      "significado": "",
+      "usuarioAtualId": "silva-zoldyck",
+      "usuarios": [
+        "silva-zoldyck"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "needle-people",
+      "idApi": null,
+      "nome": "Needle People",
+      "tipo": "Manipulação",
+      "poder": "Espeta agulhas de aura em pessoas para controlar seus corpos.",
+      "significado": "",
+      "usuarioAtualId": "illumi-zoldyck",
+      "usuarios": [
+        "illumi-zoldyck"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "aura-burst",
+      "idApi": null,
+      "nome": "Aura Burst",
+      "tipo": "Emissão",
+      "poder": "Dispara um jato bruto de aura pelas mãos.",
+      "significado": "",
+      "usuarioAtualId": "riehlvelt",
+      "usuarios": [
+        "riehlvelt"
+      ],
+      "elegivelInicial": true,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "battle-waltz",
+      "idApi": null,
+      "nome": "Battle Waltz",
+      "tipo": "Reforço",
+      "poder": "Gira o corpo com aura para criar um redemoinho de golpes.",
+      "significado": "",
+      "usuarioAtualId": "gido",
+      "usuarios": [
+        "gido"
+      ],
+      "elegivelInicial": true,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "snake-arm",
+      "idApi": null,
+      "nome": "Snake Arm",
+      "tipo": "Transmutação",
+      "poder": "Alonga e fortalece o braço como uma serpente de aura.",
+      "significado": "",
+      "usuarioAtualId": "gel",
+      "usuarios": [
+        "gel"
+      ],
+      "elegivelInicial": true,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "biohazard",
+      "idApi": null,
+      "nome": "Biohazard",
+      "tipo": "Materialização",
+      "poder": "Cria uma nuvem tóxica de aura em área.",
+      "significado": "",
+      "usuarioAtualId": "hinrigh-biganduffno",
+      "usuarios": [
+        "hinrigh-biganduffno"
+      ],
+      "elegivelInicial": true,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "body-and-soul",
+      "idApi": null,
+      "nome": "Body and Soul",
+      "tipo": "Emissão",
+      "poder": "Dispara a própria aura para ler e atacar o alvo.",
+      "significado": "",
+      "usuarioAtualId": "lynch-fullbokko",
+      "usuarios": [
+        "lynch-fullbokko"
+      ],
+      "elegivelInicial": true,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "erigeron",
+      "idApi": null,
+      "nome": "Erigeron",
+      "tipo": "Reforço",
+      "poder": "Concentra aura para aumentar o poder de golpes e projéteis.",
+      "significado": "",
+      "usuarioAtualId": "bill",
+      "usuarios": [
+        "bill"
+      ],
+      "elegivelInicial": true,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "double-machine-gun",
+      "idApi": null,
+      "nome": "Double Machine Gun",
+      "tipo": "Emissão",
+      "poder": "Dispara rajadas rápidas de balas de aura pelos dois punhos.",
+      "significado": "",
+      "usuarioAtualId": "franklin-bordeaux",
+      "usuarios": [
+        "franklin-bordeaux"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "black-voice",
+      "idApi": null,
+      "nome": "Black Voice",
+      "tipo": "Manipulação",
+      "poder": "Usa um celular e antenas de aura para controlar o corpo de quem recebe a chamada.",
+      "significado": "",
+      "usuarioAtualId": "shalnark-ryuseih",
+      "usuarios": [
+        "shalnark-ryuseih",
+        "chrollo-lucilfer"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "autopilot",
+      "idApi": null,
+      "nome": "Autopilot",
+      "tipo": "Manipulação",
+      "poder": "Assume o controle do próprio corpo com uma programação definida, lutando em piloto automático.",
+      "significado": "",
+      "usuarioAtualId": "shalnark-ryuseih",
+      "usuarios": [
+        "shalnark-ryuseih"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "hanzo-skill-4",
+      "idApi": null,
+      "nome": "Hanzo Skill 4",
+      "tipo": "Transmutação",
+      "poder": "Técnica ninja de Hanzo que combina velocidade, fumaça e ilusões para confundir o alvo.",
+      "significado": "",
+      "usuarioAtualId": "hanzou",
+      "usuarios": [
+        "hanzou"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "eleven-black-children",
+      "idApi": null,
+      "nome": "Eleven Black Children",
+      "tipo": "Emissão",
+      "poder": "Cria onze pequenos bonecos de aura que rastreiam e atacam o alvo.",
+      "significado": "",
+      "usuarioAtualId": "sachmono-tocino",
+      "usuarios": [
+        "sachmono-tocino"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    },
+    {
+      "id": "three-monkeys",
+      "idApi": null,
+      "nome": "Three Monkeys",
+      "tipo": "Desconhecido",
+      "poder": "Três macacos de aura que auxiliam o usuário em combate e tarefas.",
+      "significado": "",
+      "usuarioAtualId": "saiyuu",
+      "usuarios": [
+        "saiyuu"
+      ],
+      "elegivelInicial": false,
+      "origem": "hatsu",
+      "verificar": false
+    }
+  ]
+}

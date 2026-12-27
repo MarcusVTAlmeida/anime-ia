@@ -1,0 +1,59 @@
+{
+  "npcs": [
+    {
+      "id": "dona-ume",
+      "nome": "Dona Ume",
+      "apelido": "Mãos de Caldo",
+      "papel": "Cozinheira do estande Ichiraku",
+      "localId": "estande-ichiraku",
+      "descricao": "Uma mulher de avental laranja que mexe a panela com uma colher de pau enorme e conhece o pedido de cada cliente antes de ele sentar.",
+      "personalidade": "Pragmática, calorosa e mais atenta do que aparenta.",
+      "essencia": "Sabe quais genin estão evitando o treino e quais ninjas chegam feridos tarde da noite.",
+      "segredo": "Guarda bilhetes anônimos deixados por clientes que desapareceram em missões."
+    },
+    {
+      "id": "mestre-genzo",
+      "nome": "Mestre Genzō",
+      "apelido": "Pincel Silencioso",
+      "papel": "Selador de pergaminhos e restaurador de ferramentas ninja",
+      "localId": "oficina-de-selos",
+      "descricao": "Um homem de barba grisalha e dedos manchados de tinta que trabalha em uma oficina cheia de pergaminhos pendurados e kunais esperando reparo.",
+      "personalidade": "Reservado, exigente e leal a quem respeita o material.",
+      "essencia": "Reconhece o selo de quase qualquer pergaminho e cobra caro por reparos.",
+      "segredo": "Está restaurando um pergaminho antigo que não consta em nenhum registro da vila."
+    },
+    {
+      "id": "kiko",
+      "nome": "Kiko",
+      "apelido": "Rosto de Barro",
+      "papel": "Vendedor de máscaras e informante do Beco das Máscaras",
+      "localId": "beco-das-mascaras",
+      "descricao": "Um jovem de cabelo cacheado e máscara de raposa levantada na testa que fala rápido e anota tudo em um caderno surrado.",
+      "personalidade": "Curioso, provocador e rápido para fazer amigos.",
+      "essencia": "Conhece os boatos dos corredores da vila, mas não necessariamente a verdade.",
+      "segredo": "Foi contratado para observar os ninjas que passam pelo beco durante o exame."
+    },
+    {
+      "id": "capitao-ren",
+      "nome": "Capitão Ren",
+      "apelido": "Olho na Estrada",
+      "papel": "Chūnin responsável pelo posto de fronteira do País do Fogo",
+      "localId": "posto-de-fronteira",
+      "descricao": "Um homem de armadura leve e olhar cansado que confere cada carroça que cruza a fronteira, mesmo quando chove.",
+      "personalidade": "Desconfiado, engraçado e incapaz de ignorar alguém em apuros.",
+      "essencia": "Percebe caravanas suspeitas, selos falsos e movimentação estranha antes dos civis.",
+      "segredo": "Tem um irmão que abandonou a vila e agora trabalha como mensageiro para um grupo renegado."
+    },
+    {
+      "id": "hana-passaro",
+      "nome": "Hana",
+      "apelido": "Passo de Corvo",
+      "papel": "Mensageira da fronteira que treina na clareira",
+      "localId": "clareira-do-rio",
+      "descricao": "Uma mensageira de capa cinza que se move pela clareira como se conhecesse cada pedra e cada raiz do lugar.",
+      "personalidade": "Serena, teimosa e difícil de enganar.",
+      "essencia": "Sabe reconhecer selos falsos e abriga viajantes que precisam sumir por algumas horas.",
+      "segredo": "A clareira esconde uma passagem antiga usada por ninjas antes da criação das grandes vilas."
+    }
+  ]
+}

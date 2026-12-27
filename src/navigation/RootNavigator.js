@@ -1,25 +1,56 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import CriacaoScreen from '../screens/CriacaoScreen';
-import HomeScreen from '../screens/HomeScreen';
 import LoginScreen from '../screens/LoginScreen';
-import UniversoScreen from '../screens/UniversoScreen';
+import { acessoRapidoAtivo } from '../services/acessoRapido';
+import { useIdioma } from '../i18n';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
-import { TEMA_BASE, obterTema } from '../ui/tema';
+import { obterTema } from '../ui/tema';
 import JogoTabs from './JogoTabs';
+import RootTabs from './RootTabs';
 
 const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
+  const { t } = useIdioma();
+  const temaAtual = obterTema(null);
+  const [rotaInicial, setRotaInicial] = useState(null);
+
+  useEffect(() => {
+    let ativo = true;
+
+    acessoRapidoAtivo().then(rapido => {
+      if (ativo) {
+        setRotaInicial(rapido ? 'Principal' : 'Login');
+      }
+    });
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  if (!rotaInicial) {
+    return (
+      <View
+        style={[estilos.abertura, { backgroundColor: temaAtual.fundo }]}
+      >
+        <ActivityIndicator size="large" color={temaAtual.primaria} />
+      </View>
+    );
+  }
+
   return (
     <Stack.Navigator
+      initialRouteName={rotaInicial}
       screenOptions={{
-        headerStyle: { backgroundColor: TEMA_BASE.fundo },
-        headerTintColor: TEMA_BASE.primaria,
-        headerTitleStyle: { fontWeight: '800', color: TEMA_BASE.texto },
+        headerStyle: { backgroundColor: temaAtual.fundo },
+        headerTintColor: temaAtual.primaria,
+        headerTitleStyle: { fontWeight: '800', color: temaAtual.texto },
         headerShadowVisible: false,
-        headerBackTitle: 'Voltar',
-        contentStyle: { backgroundColor: TEMA_BASE.fundo },
+        headerBackTitle: t('nav.back'),
+        contentStyle: { backgroundColor: temaAtual.fundo },
       }}
     >
       <Stack.Screen
@@ -29,35 +60,21 @@ export default function RootNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{ title: 'Universos' }}
-      />
-      <Stack.Screen
-        name="Universo"
-        component={UniversoScreen}
-        options={({ route }) => {
-          const universo = getUniverso(route.params?.universoId);
-          const tema = obterTema(universo);
-          return {
-            title: universo?.config?.nome || 'Universo',
-            headerStyle: { backgroundColor: tema.fundo },
-            headerTintColor: tema.primaria,
-            headerTitleStyle: { fontWeight: '800', color: tema.texto },
-            contentStyle: { backgroundColor: tema.fundo },
-          };
-        }}
+        name="Principal"
+        component={RootTabs}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="Criacao"
         component={CriacaoScreen}
+        initialParams={{ universoId: UNIVERSO_PADRAO }}
         options={({ route }) => {
           const universo = getUniverso(route.params?.universoId);
           const tema = obterTema(universo);
           return {
-            title: 'Criar personagem',
+            title: t('nav.criar'),
             headerStyle: { backgroundColor: tema.fundo },
-            headerTintColor: tema.primaria,
+            headertintColor: tema.acento || tema.primaria,
             headerTitleStyle: { fontWeight: '800', color: tema.texto },
             contentStyle: { backgroundColor: tema.fundo },
           };
@@ -71,3 +88,11 @@ export default function RootNavigator() {
     </Stack.Navigator>
   );
 }
+
+const estilos = StyleSheet.create({
+  abertura: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

@@ -16,68 +16,344 @@ const CORS_HEADERS = {
   'Access-Control-Max-Age': '86400',
 };
 
-const MAX_BODY_BYTES = 128 * 1024;
+const MAX_BODY_BYTES = 512 * 1024;
 const DEFAULT_MAX_PROMPT_CHARS = 32000;
+// Desafio semanal: prompt maior para usar o máximo da base de conhecimento.
+const MAX_PROMPT_CHARS_DESAFIO = 210000;
 const MAX_MENSAGENS = 12;
-// O Worker inteiro precisa caber com folga no limite de ~30s da Cloudflare.
-// Por isso o primeiro modelo pode receber até 24s, mas o total continua em 28s.
-const TIMEOUT_POR_MODELO_MS = 24000;
-const TEMPO_TOTAL_MODELOS_MS = 28000;
+// Normal/RPG: até ~1 minuto no total para tecer a história com qualidade.
+// O primeiro modelo pode usar até 45s; o hedge gratuito entra aos 25s e só
+// assume aos 45s se o pago ainda não tiver respondido. O desafio semanal ignora
+// esses limites (perfil "desafio"): sem tempo máximo e sem hedge.
+const TIMEOUT_POR_MODELO_MS = 45000;
+const TEMPO_TOTAL_MODELOS_MS = 55000;
 const DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
 
-// Hedge: o free começa a trabalhar após 15s do início do pago, mas só
-// assume a resposta aos 20s se o pago ainda não tiver vencido.
-const GRACE_FREE_MS = 15000;
-const GRACE_FREE_ABERTURA_MS = 15000;
-const HEDGE_DECIDE_MS = 20000;
+const GRACE_FREE_MS = 25000;
+const GRACE_FREE_ABERTURA_MS = 25000;
+const HEDGE_DECIDE_MS = 45000;
 
 // Manutenção automática da fila global.
 const LIMITE_FALHAS_CONSECUTIVAS = 2;
 const LIMITE_LENTIDAO_CONSECUTIVAS = 3;
 const CACHE_ESTADO_MODELOS_MS = 10000;
 const CHAVE_ESTADO_MODELOS = 'modelos:v1';
+// Catálogo de modelos do provedor (GET /models) cacheado por 10 minutos.
+const CACHE_CATALOGO_MS = 10 * 60 * 1000;
+const TIMEOUT_CATALOGO_MS = 2000;
 
-// Ordem dos pagos por custo-benefício para prompts longos e respostas curtas.
-// Os modelos com restrição regional/treinamento ficam no fim da fila paga.
+// Ordem dos pagos: qualidade de narrativa primeiro, com fallback para modelos
+// mais baratos e com maior franquia mensal no Go. Todos caem para o próximo
+// da fila em caso de falha, lentidão ou limite.
 export const MODELOS_PAGOS = [
+  'claude-haiku-5-5',
+  'gpt-6-luna',
   'deepseek-v4.1-flash',
   'mimo-v2.6-flash',
   'glm-5.3-flash',
   'qwen3.8-flash',
-  'gpt-6-luna',
-  'claude-haiku-5-5',
+  'hy4-flash',
+  'kimi-k3.2-flash',
   'minimax-m3.1-flash',
-  'hy3',
-  'minimax-m3',
+  'mimo-v2.6-pro',
+  'deepseek-v4.1-flash-fast',
+  'glm-5.4',
+  'minimax-m4',
+  'gpt-5.6-luna',
+  'deepseek-v4-pro',
   'glm-5.3',
   'qwen3.7-plus',
-  'hy4',
-  'gpt-5.6-luna',
-  'mimo-v2.6-pro',
-  'deepseek-v4-pro',
-  'kimi-k2.7-code',
-  'hy4-preview',
   'qwen3.8-max',
   'gemini-4-argon',
-  'qwen4-max',
   'grok-4.7',
-  'step-5-preview',
   'kimi-k3.1-pro',
   'kimi-k3',
-  'longcat-2.5',
-  'muse-spark-1.3-contributor',
-  'muse-spark-1.2-contributor',
+  'glm-5.3-fast',
+  'kimi-k3.1-pro-fast',
+  'muse-ember-1.1',
+  'subq-savant-1.5',
+  'subq-savant-1.4',
 ];
 
 // Ordem dos gratuitos do melhor para o pior.
 export const MODELOS_GRATUITOS = [
-  'hungerg-free',
-  'hy4-flash-free',
-  'beam-free',
   'iceman-contributor-free',
+  'beam-contributor',
 ];
 
-const TODOS_MODELOS = [...MODELOS_PAGOS, ...MODELOS_GRATUITOS];
+const CATALOGO_PADRAO = { pagos: MODELOS_PAGOS, gratuitos: MODELOS_GRATUITOS };
+
+function obterBaseUrl(env) {
+  return String(env?.OPENCODE_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '');
+}
+
+function normalizarCatalogo(catalogo) {
+  if (!catalogo || typeof catalogo !== 'object') {
+    return CATALOGO_PADRAO;
+  }
+
+  const vistos = new Set();
+  const limpar = lista =>
+    (Array.isArray(lista) ? lista : [])
+      .map(item => (typeof item === 'string' ? item.trim() : ''))
+      .filter(id => {
+        if (!id || vistos.has(id)) {
+          return false;
+        }
+        vistos.add(id);
+        return true;
+      });
+
+  const pagos = limpar(catalogo.pagos);
+  const gratuitos = limpar(catalogo.gratuitos);
+
+  if (!pagos.length && !gratuitos.length) {
+    return CATALOGO_PADRAO;
+  }
+
+  return { pagos, gratuitos };
+}
+
+function idsDoCatalogo(catalogo) {
+  return [...catalogo.pagos, ...catalogo.gratuitos];
+}
+
+function precoNumero(valor) {
+  const numero = Number(valor);
+  return Number.isFinite(numero) && numero >= 0 ? numero : null;
+}
+
+function custoDoModelo(item) {
+  const custo = item?.cost?.text;
+  const entradaBruta =
+    custo?.input && typeof custo.input === 'object'
+      ? custo.input.price
+      : custo?.input;
+  const saidaBruta =
+    custo?.output && typeof custo.output === 'object'
+      ? custo.output.price
+      : custo?.output;
+  const entrada = precoNumero(entradaBruta);
+  const saida = precoNumero(saidaBruta);
+
+  if (entrada === null && saida === null) {
+    return null;
+  }
+
+  return { entrada: entrada ?? 0, saida: saida ?? 0 };
+}
+
+function custoEstimado(modelo) {
+  if (!modelo?.custo) {
+    return Number.POSITIVE_INFINITY;
+  }
+  // O prompt de história é bem maior que a resposta; entrada pesa mais.
+  return modelo.custo.entrada * 6 + modelo.custo.saida;
+}
+
+/**
+ * Lê a resposta de GET /models do provedor e devolve só modelos de chat com
+ * saída em texto, já classificados em pagos e gratuitos (custo zero).
+ */
+export function extrairModelosCatalogo(corpo) {
+  const lista = Array.isArray(corpo?.data)
+    ? corpo.data
+    : Array.isArray(corpo?.models)
+      ? corpo.models
+      : Array.isArray(corpo)
+        ? corpo
+        : [];
+  const vistos = new Set();
+  const modelos = [];
+
+  lista.forEach(item => {
+    const id =
+      typeof item === 'string'
+        ? item.trim()
+        : typeof item?.id === 'string'
+          ? item.id.trim()
+          : '';
+
+    if (!id || vistos.has(id)) {
+      return;
+    }
+
+    const tipo = typeof item?.type === 'string' ? item.type.trim() : '';
+    if (tipo && tipo !== 'chat' && tipo !== 'model') {
+      return;
+    }
+
+    const saida = item?.modalities?.output;
+    if (Array.isArray(saida) && saida.length && !saida.includes('text')) {
+      return;
+    }
+
+    const custo = custoDoModelo(item);
+    const gratuito = custo
+      ? custo.entrada === 0 && custo.saida === 0
+      : MODELOS_GRATUITOS.includes(id) || /-free$/i.test(id);
+
+    vistos.add(id);
+    modelos.push({ id, gratuito, custo });
+  });
+
+  return modelos;
+}
+
+/**
+ * Monta a fila a partir dos modelos que o provedor realmente oferece hoje:
+ * primeiro os preferidos conhecidos (na ordem de qualidade), depois os
+ * modelos novos pagos do mais barato para o mais caro e, por fim, os
+ * gratuitos. Assim, se um modelo fixo sumir, a fila se ajusta sozinha.
+ */
+export function montarCatalogoDinamico(descobertos) {
+  const porId = new Map();
+
+  (Array.isArray(descobertos) ? descobertos : []).forEach(item => {
+    const id = typeof item?.id === 'string' ? item.id.trim() : '';
+    if (!id || porId.has(id)) {
+      return;
+    }
+    porId.set(id, {
+      id,
+      gratuito: Boolean(item.gratuito),
+      custo: item.custo || null,
+    });
+  });
+
+  const pagos = [];
+  const gratuitos = [];
+  const adicionados = new Set();
+
+  const adicionar = id => {
+    const modelo = porId.get(id);
+    if (!modelo || adicionados.has(id)) {
+      return;
+    }
+    adicionados.add(id);
+    if (modelo.gratuito) {
+      gratuitos.push(id);
+    } else {
+      pagos.push(id);
+    }
+  };
+
+  MODELOS_PAGOS.forEach(adicionar);
+  MODELOS_GRATUITOS.forEach(adicionar);
+
+  const restantes = [...porId.values()].filter(
+    modelo => !adicionados.has(modelo.id),
+  );
+  const outrosPagos = restantes
+    .filter(modelo => !modelo.gratuito)
+    .sort((a, b) => {
+      const diferenca = custoEstimado(a) - custoEstimado(b);
+      return diferenca !== 0 ? diferenca : a.id.localeCompare(b.id);
+    });
+  const outrosGratuitos = restantes
+    .filter(modelo => modelo.gratuito)
+    .sort((a, b) => a.id.localeCompare(b.id));
+
+  outrosPagos.forEach(modelo => {
+    adicionados.add(modelo.id);
+    pagos.push(modelo.id);
+  });
+  outrosGratuitos.forEach(modelo => {
+    adicionados.add(modelo.id);
+    gratuitos.push(modelo.id);
+  });
+
+  return { pagos, gratuitos };
+}
+
+/** @type {{ chave: string|null, valor: {pagos: string[], gratuitos: string[]}|null, expiraEm: number }} */
+let cacheCatalogoModelos = {
+  chave: null,
+  valor: null,
+  expiraEm: 0,
+};
+
+export function limparCacheCatalogoModelos() {
+  cacheCatalogoModelos = { chave: null, valor: null, expiraEm: 0 };
+}
+
+/**
+ * Busca os modelos disponíveis no provedor (GET /models), com cache em
+ * memória. Se a consulta falhar, usa o último catálogo descoberto ou a lista
+ * fixa de emergência — o Worker nunca fica sem modelos por causa disso.
+ */
+export async function descobrirCatalogoModelos(env, opcoes = {}) {
+  const agora = Number.isFinite(opcoes.agora) ? opcoes.agora : Date.now();
+  const baseUrl = obterBaseUrl(env);
+
+  if (
+    !opcoes.forcar &&
+    cacheCatalogoModelos.valor &&
+    cacheCatalogoModelos.chave === baseUrl &&
+    cacheCatalogoModelos.expiraEm > agora
+  ) {
+    return cacheCatalogoModelos.valor;
+  }
+
+  if (!env?.OPENCODE_API_KEY) {
+    return CATALOGO_PADRAO;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(),
+    Math.max(500, Number(opcoes.timeoutMs) || TIMEOUT_CATALOGO_MS),
+  );
+
+  try {
+    const resposta = await fetch(`${baseUrl}/models`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${env.OPENCODE_API_KEY}`,
+        Accept: 'application/json',
+        'User-Agent': 'anime-ia-worker/1.0',
+      },
+      signal: controller.signal,
+    });
+
+    if (!resposta.ok) {
+      throw new Error(`HTTP ${resposta.status}`);
+    }
+
+    const corpo = await resposta.json();
+    const catalogo = montarCatalogoDinamico(extrairModelosCatalogo(corpo));
+
+    if (!catalogo.pagos.length && !catalogo.gratuitos.length) {
+      throw new Error('catálogo vazio');
+    }
+
+    cacheCatalogoModelos = {
+      chave: baseUrl,
+      valor: catalogo,
+      expiraEm: agora + CACHE_CATALOGO_MS,
+    };
+
+    return catalogo;
+  } catch (falha) {
+    if (cacheCatalogoModelos.valor && cacheCatalogoModelos.chave === baseUrl) {
+      return cacheCatalogoModelos.valor;
+    }
+
+    console.warn(
+      '[worker/ia] não foi possível listar os modelos do provedor; usando a lista fixa',
+      falha?.message || falha,
+    );
+    return CATALOGO_PADRAO;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function ehGratuito(modelo, gratuitos = MODELOS_GRATUITOS) {
+  return Array.isArray(gratuitos)
+    ? gratuitos.includes(modelo)
+    : MODELOS_GRATUITOS.includes(modelo);
+}
 
 /**
  * @typedef {Object} EstatisticaModelo
@@ -97,19 +373,18 @@ const TODOS_MODELOS = [...MODELOS_PAGOS, ...MODELOS_GRATUITOS];
  * @property {string} atualizadoEm
  */
 
-export function ehGratuito(modelo) {
-  return MODELOS_GRATUITOS.includes(modelo);
-}
-
 /**
  * @returns {EstadoModelos}
  */
-export function estadoPadraoModelos() {
+export function estadoPadraoModelos(catalogo = CATALOGO_PADRAO) {
+  const atual = normalizarCatalogo(catalogo);
+  const ordem = idsDoCatalogo(atual);
+
   return {
     versao: 1,
-    ordem: [...TODOS_MODELOS],
+    ordem,
     estatisticas: Object.fromEntries(
-      TODOS_MODELOS.map(modelo => [
+      ordem.map(modelo => [
         modelo,
         {
           falhas: 0,
@@ -127,37 +402,57 @@ export function estadoPadraoModelos() {
 
 /**
  * @param {any} bruto
+ * @param {{pagos?: string[], gratuitos?: string[]}} [catalogo]
  * @returns {EstadoModelos}
  */
-export function normalizarEstadoModelos(bruto) {
-  const base = estadoPadraoModelos();
+export function normalizarEstadoModelos(
+  bruto,
+  catalogo = CATALOGO_PADRAO,
+) {
+  const atual = normalizarCatalogo(catalogo);
+  const base = estadoPadraoModelos(atual);
 
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) {
     return base;
   }
 
+  const ordemCatalogo = idsDoCatalogo(atual);
+  const indiceCatalogo = new Map(
+    ordemCatalogo.map((modelo, indice) => [modelo, indice]),
+  );
   const vistos = new Set();
   const ordem = [];
   const ordemBruta = Array.isArray(bruto.ordem) ? bruto.ordem : [];
 
   ordemBruta.forEach(valor => {
     const modelo = typeof valor === 'string' ? valor.trim() : '';
-    if (TODOS_MODELOS.includes(modelo) && !vistos.has(modelo)) {
+    if (indiceCatalogo.has(modelo) && !vistos.has(modelo)) {
       vistos.add(modelo);
       ordem.push(modelo);
     }
   });
 
-  TODOS_MODELOS.forEach(modelo => {
-    if (!vistos.has(modelo)) {
-      vistos.add(modelo);
-      ordem.push(modelo);
+  // Modelos que passaram a existir no provedor entram na posição relativa
+  // do catálogo, sem bagunçar a ordem adaptativa dos que já estavam na fila.
+  ordemCatalogo.forEach(modelo => {
+    if (vistos.has(modelo)) {
+      return;
     }
+
+    const indice = indiceCatalogo.get(modelo);
+    let posicao = 0;
+    ordem.forEach(existente => {
+      if (indiceCatalogo.get(existente) < indice) {
+        posicao += 1;
+      }
+    });
+    ordem.splice(posicao, 0, modelo);
+    vistos.add(modelo);
   });
 
   /** @type {Record<string, EstatisticaModelo>} */
   const estatisticas = {};
-  TODOS_MODELOS.forEach(modelo => {
+  ordem.forEach(modelo => {
     const brutoStats =
       bruto.estatisticas && typeof bruto.estatisticas === 'object'
         ? bruto.estatisticas[modelo] || {}
@@ -193,8 +488,11 @@ export function normalizarEstadoModelos(bruto) {
   };
 }
 
-export function ordemDisponivelModelos(estado) {
-  return normalizarEstadoModelos(estado).ordem;
+export function ordemDisponivelModelos(
+  estado,
+  catalogo = CATALOGO_PADRAO,
+) {
+  return normalizarEstadoModelos(estado, catalogo).ordem;
 }
 
 function moverModeloParaFim(estado, modelo) {
@@ -207,8 +505,9 @@ export function registrarFalhaModelo(
   modelo,
   motivo = 'falha',
   agora = Date.now(),
+  catalogo = CATALOGO_PADRAO,
 ) {
-  const normalizado = normalizarEstadoModelos(estado);
+  const normalizado = normalizarEstadoModelos(estado, catalogo);
   const stats = normalizado.estatisticas[modelo];
   if (!stats) {
     return normalizado;
@@ -233,8 +532,9 @@ export function registrarLentidaoModelo(
   estado,
   modelo,
   agora = Date.now(),
+  catalogo = CATALOGO_PADRAO,
 ) {
-  const normalizado = normalizarEstadoModelos(estado);
+  const normalizado = normalizarEstadoModelos(estado, catalogo);
   const stats = normalizado.estatisticas[modelo];
   if (!stats) {
     return normalizado;
@@ -257,9 +557,10 @@ export function registrarSucessoModelo(
   estado,
   modelo,
   agora = Date.now(),
-  { promover = true } = {},
+  { promover = true, catalogo = CATALOGO_PADRAO } = {},
 ) {
-  const normalizado = normalizarEstadoModelos(estado);
+  const atual = normalizarCatalogo(catalogo);
+  const normalizado = normalizarEstadoModelos(estado, atual);
   const stats = normalizado.estatisticas[modelo];
   if (!stats) {
     return normalizado;
@@ -274,7 +575,11 @@ export function registrarSucessoModelo(
   stats.ultimoSucesso = new Date(agora).toISOString();
   stats.ultimoErro = null;
 
-  if (promover && !ehGratuito(modelo) && estavaRebaixado) {
+  if (
+    promover &&
+    !ehGratuito(modelo, atual.gratuitos) &&
+    estavaRebaixado
+  ) {
     const indice = normalizado.ordem.indexOf(modelo);
     if (indice > 0) {
       const anterior = normalizado.ordem[indice - 1];
@@ -296,7 +601,8 @@ let cacheEstadoModelos = {
 };
 let avisoKvEmitido = false;
 
-async function lerEstadoModelos(env) {
+async function lerEstadoModelos(env, catalogo = CATALOGO_PADRAO) {
+  const atual = normalizarCatalogo(catalogo);
   const agora = Date.now();
   const temKvGet = typeof env?.MODEL_HEALTH?.get === 'function';
 
@@ -311,7 +617,7 @@ async function lerEstadoModelos(env) {
     cacheEstadoModelos?.valor &&
     cacheEstadoModelos.expiraEm > agora
   ) {
-    return normalizarEstadoModelos(cacheEstadoModelos.valor);
+    return normalizarEstadoModelos(cacheEstadoModelos.valor, atual);
   }
 
   let bruto = null;
@@ -325,7 +631,8 @@ async function lerEstadoModelos(env) {
   }
 
   const estado = normalizarEstadoModelos(
-    bruto || estadoMemoriaModelos || estadoPadraoModelos(),
+    bruto || estadoMemoriaModelos || estadoPadraoModelos(atual),
+    atual,
   );
   estadoMemoriaModelos = estado;
   cacheEstadoModelos = {
@@ -333,11 +640,16 @@ async function lerEstadoModelos(env) {
     expiraEm: agora + CACHE_ESTADO_MODELOS_MS,
   };
 
-  return normalizarEstadoModelos(estado);
+  return normalizarEstadoModelos(estado, atual);
 }
 
-async function gravarEstadoModelos(env, estado, ctx) {
-  const normalizado = normalizarEstadoModelos(estado);
+async function gravarEstadoModelos(
+  env,
+  estado,
+  ctx,
+  catalogo = CATALOGO_PADRAO,
+) {
+  const normalizado = normalizarEstadoModelos(estado, catalogo);
   estadoMemoriaModelos = normalizado;
   cacheEstadoModelos = {
     valor: normalizado,
@@ -489,17 +801,18 @@ async function chamarProvedor(
     };
   }
 
-  const baseUrl = String(env.OPENCODE_BASE_URL || DEFAULT_BASE_URL).replace(
-    /\/+$/,
-    '',
-  );
+  const baseUrl = obterBaseUrl(env);
   const controller = controllerExterno || new AbortController();
   const inicio = Date.now();
   let motivoAbort = null;
-  const timer = setTimeout(() => {
-    motivoAbort = 'timeout';
-    controller.abort();
-  }, Math.max(1000, timeoutMs));
+  // timeoutMs <= 0 significa sem limite de tempo (perfil desafio).
+  const timer =
+    Number(timeoutMs) > 0
+      ? setTimeout(() => {
+          motivoAbort = 'timeout';
+          controller.abort();
+        }, Math.max(1000, timeoutMs))
+      : null;
 
   try {
     const resposta = await fetch(`${baseUrl}/chat/completions`, {
@@ -749,20 +1062,34 @@ export async function executarModelos({
   ctx,
   uid,
   tarefa,
-  estado,
+  estado: estadoInicial,
+  catalogo = CATALOGO_PADRAO,
+  tempoTotalMs = TEMPO_TOTAL_MODELOS_MS,
+  perfil = 'normal',
 }) {
+  const catalogoAtual = normalizarCatalogo(catalogo);
+  let estado = normalizarEstadoModelos(estadoInicial, catalogoAtual);
   const inicio = Date.now();
+  const ilimitado = perfil === 'desafio';
+  const limiteMs = ilimitado
+    ? Number.POSITIVE_INFINITY
+    : Math.max(
+        1000,
+        Number(tempoTotalMs) || TEMPO_TOTAL_MODELOS_MS,
+      );
   const graceMs =
     tarefa === 'abertura' ? GRACE_FREE_ABERTURA_MS : GRACE_FREE_MS;
   const tentados = new Set();
   const falhasGerais = [];
+  const ehGratuitoAtual = modelo =>
+    ehGratuito(modelo, catalogoAtual.gratuitos);
   let priorizarGratuito = false;
 
-  while (Date.now() - inicio < TEMPO_TOTAL_MODELOS_MS) {
-    const ordem = ordemDisponivelModelos(estado);
+  while (ilimitado || Date.now() - inicio < limiteMs) {
+    const ordem = ordemDisponivelModelos(estado, catalogoAtual);
     const pendentes = ordem.filter(modelo => !tentados.has(modelo));
     const principalId = priorizarGratuito
-      ? pendentes.find(ehGratuito) || pendentes[0]
+      ? pendentes.find(ehGratuitoAtual) || pendentes[0]
       : pendentes[0];
 
     if (!principalId) {
@@ -770,9 +1097,11 @@ export async function executarModelos({
     }
 
     tentados.add(principalId);
-    const restante = TEMPO_TOTAL_MODELOS_MS - (Date.now() - inicio);
+    const restante = ilimitado
+      ? Number.POSITIVE_INFINITY
+      : limiteMs - (Date.now() - inicio);
 
-    if (restante < 1000) {
+    if (!ilimitado && restante < 1000) {
       break;
     }
 
@@ -781,14 +1110,17 @@ export async function executarModelos({
       env,
       uid,
       modelo: principalId,
-      timeoutMs: Math.min(TIMEOUT_POR_MODELO_MS, restante),
+      timeoutMs: ilimitado ? 0 : Math.min(TIMEOUT_POR_MODELO_MS, restante),
     });
 
-    const fallbackId = ehGratuito(principalId)
-      ? null
-      : ordem.find(
-          modelo => !tentados.has(modelo) && ehGratuito(modelo),
-        );
+    // Desafio semanal: sem hedge e sem tempo máximo; espera o modelo de maior
+    // qualidade terminar e só cai para o próximo da fila se ele falhar.
+    const fallbackId =
+      ilimitado || ehGratuitoAtual(principalId)
+        ? null
+        : ordem.find(
+            modelo => !tentados.has(modelo) && ehGratuitoAtual(modelo),
+          );
 
     const iniciarFallback = () => {
       if (!fallbackId || tentados.has(fallbackId)) {
@@ -796,8 +1128,7 @@ export async function executarModelos({
       }
 
       tentados.add(fallbackId);
-      const restanteFallback =
-        TEMPO_TOTAL_MODELOS_MS - (Date.now() - inicio);
+      const restanteFallback = limiteMs - (Date.now() - inicio);
 
       if (restanteFallback < 1000) {
         return null;
@@ -816,8 +1147,8 @@ export async function executarModelos({
       principal,
       principalId,
       iniciarFallback,
-      graceMs: Math.min(graceMs, restante),
-      decideMs: Math.min(HEDGE_DECIDE_MS, restante),
+      graceMs: ilimitado ? 0 : Math.min(graceMs, restante),
+      decideMs: ilimitado ? 0 : Math.min(HEDGE_DECIDE_MS, restante),
     });
 
     if (resultado.ok) {
@@ -828,12 +1159,14 @@ export async function executarModelos({
             principalId,
             'falha antes do fallback',
             Date.now(),
+            catalogoAtual,
           );
         } else {
           estado = registrarLentidaoModelo(
             estado,
             principalId,
             Date.now(),
+            catalogoAtual,
           );
         }
 
@@ -841,21 +1174,23 @@ export async function executarModelos({
           estado,
           resultado.modelo,
           Date.now(),
-          { promover: false },
+          { promover: false, catalogo: catalogoAtual },
         );
       } else {
         estado = registrarSucessoModelo(
           estado,
           resultado.modelo,
           Date.now(),
+          { catalogo: catalogoAtual },
         );
       }
 
-      await gravarEstadoModelos(env, estado, ctx);
+      await gravarEstadoModelos(env, estado, ctx, catalogoAtual);
       console.log('[worker/ia] resposta', {
         modelo: resultado.modelo,
         origem: resultado.origem,
         tarefa,
+        perfil,
         ms: Date.now() - inicio,
         modeloMs: resultado.ms || null,
       });
@@ -887,6 +1222,7 @@ export async function executarModelos({
         falha.modelo,
         falha.motivo || 'falha',
         Date.now(),
+        catalogoAtual,
       );
       console.warn('[worker/ia] modelo falhou', {
         ...falha,
@@ -897,9 +1233,9 @@ export async function executarModelos({
     // Depois de qualquer falha, os frees cobrem a resposta atual. Se todos
     // falharem, o próximo pago da fila é tentado. O segundo pago vira
     // principal nas próximas requisições se o primeiro for rebaixado.
-    priorizarGratuito = true;
+    priorizarGratuito = !ilimitado;
 
-    await gravarEstadoModelos(env, estado, ctx);
+    await gravarEstadoModelos(env, estado, ctx, catalogoAtual);
   }
 
   return { ok: false, falhas: falhasGerais, estado };
@@ -912,8 +1248,9 @@ export default {
     }
 
     if (request.method === 'GET') {
-      const estado = await lerEstadoModelos(env);
-      const ordem = ordemDisponivelModelos(estado);
+      const catalogo = await descobrirCatalogoModelos(env);
+      const estado = await lerEstadoModelos(env, catalogo);
+      const ordem = ordemDisponivelModelos(estado, catalogo);
 
       return json({
         ok: true,
@@ -928,6 +1265,7 @@ export default {
       return erro('Método não permitido.', 405);
     }
 
+    const inicioRequisicao = Date.now();
     const contentLength = Number(request.headers.get('content-length') || 0);
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
       return erro('Corpo da requisição muito grande.', 413);
@@ -957,18 +1295,32 @@ export default {
       return erro('JSON inválido.', 400);
     }
 
-    const maxPromptChars = Math.max(
-      4000,
-      Number(env.MAX_PROMPT_CHARS) || DEFAULT_MAX_PROMPT_CHARS,
-    );
+    const perfil = dados?.perfil === 'desafio' ? 'desafio' : 'normal';
+    const maxPromptChars =
+      perfil === 'desafio'
+        ? Math.max(
+            4000,
+            Number(env.MAX_PROMPT_CHARS_DESAFIO) ||
+              MAX_PROMPT_CHARS_DESAFIO,
+          )
+        : Math.max(
+            4000,
+            Number(env.MAX_PROMPT_CHARS) || DEFAULT_MAX_PROMPT_CHARS,
+          );
     const mensagens = normalizarMensagens(dados, maxPromptChars);
     if (!mensagens) {
       return erro('Envie mensagens ou prompt válidos.', 400);
     }
 
     let uid;
+    let catalogo = CATALOGO_PADRAO;
     try {
-      uid = await validarIdToken(token, env);
+      const [uidValidado, catalogoDescoberto] = await Promise.all([
+        validarIdToken(token, env),
+        descobrirCatalogoModelos(env),
+      ]);
+      uid = uidValidado;
+      catalogo = catalogoDescoberto || CATALOGO_PADRAO;
     } catch (falha) {
       const erroCapturado = /** @type {any} */ (falha);
       console.error(
@@ -985,14 +1337,24 @@ export default {
     const tarefa = dados?.tarefa === 'abertura' ? 'abertura' : 'turno';
     let resultado;
     try {
-      const estado = await lerEstadoModelos(env);
+      const estado = await lerEstadoModelos(env, catalogo);
+      const tempoRestante =
+        perfil === 'desafio'
+          ? 0
+          : Math.max(
+              3000,
+              TEMPO_TOTAL_MODELOS_MS - (Date.now() - inicioRequisicao),
+            );
       resultado = await executarModelos({
         mensagens,
         env,
         ctx,
         uid,
         tarefa,
+        perfil,
         estado,
+        catalogo,
+        tempoTotalMs: tempoRestante,
       });
     } catch (falha) {
       const erroCapturado = /** @type {any} */ (falha);

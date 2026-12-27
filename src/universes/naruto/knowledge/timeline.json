@@ -1,0 +1,617 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Dattebayo API",
+  "pontos": [
+    {
+      "id": "inicio",
+      "nome": "Início na Vila da Folha",
+      "ordem": 1,
+      "contexto": "Você começa em Konohagakure, na época em que Naruto Uzumaki, Sasuke Uchiha e Sakura Haruno formam o Time 7 sob Kakashi Hatake. A Akatsuki age nas sombras e o Exame Chūnin se aproxima.",
+      "localInicial": "konohagakure",
+      "personagens": {
+        "jiraiya": {
+          "local": null
+        },
+        "tsunade": {
+          "local": null
+        },
+        "orochimaru": {
+          "local": null
+        },
+        "kabuto-yakushi": {
+          "local": null
+        },
+        "itachi-uchiha": {
+          "local": null
+        },
+        "kisame-hoshigaki": {
+          "local": null
+        },
+        "deidara": {
+          "local": null
+        },
+        "sasori": {
+          "local": null
+        },
+        "hidan": {
+          "local": null
+        },
+        "kakuzu": {
+          "local": null
+        },
+        "konan": {
+          "local": null
+        },
+        "nagato": {
+          "local": null
+        },
+        "obito-uchiha": {
+          "local": null
+        },
+        "minato-namikaze": {
+          "vivo": false,
+          "local": null
+        },
+        "kushina-uzumaki": {
+          "vivo": false,
+          "local": null
+        },
+        "hashirama-senju": {
+          "vivo": false,
+          "local": null
+        },
+        "tobirama-senju": {
+          "vivo": false,
+          "local": null
+        },
+        "sakumo-hatake": {
+          "vivo": false,
+          "local": null
+        },
+        "fugaku-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "mikoto-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "rin-nohara": {
+          "vivo": false,
+          "local": null
+        },
+        "shisui-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "madara-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "izuna-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "kaguya-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "hagoromo-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "hamura-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "indra-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "asura-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "mito-uzumaki": {
+          "vivo": false,
+          "local": null
+        },
+        "yahiko": {
+          "vivo": false,
+          "local": null
+        }
+      },
+      "frutas": {
+        "sharingan": "sasuke-uchiha",
+        "mangekyo-sharingan": "itachi-uchiha",
+        "eternal-mangekyo-sharingan": "sasuke-uchiha",
+        "rinnegan": "nagato",
+        "byakugan": "hinata-hyuga",
+        "wood-release": "hashirama-senju",
+        "shikotsumyaku": "kimimaro",
+        "ice-release": "haku",
+        "lava-release": "mei-terumi",
+        "boil-release": "mei-terumi",
+        "magnet-release": "gaara",
+        "storm-release": "darui",
+        "explosion-release": "deidara",
+        "scorch-release": "pakura"
+      }
+    },
+    {
+      "id": "exame-chunin",
+      "nome": "Exame Chūnin",
+      "ordem": 2,
+      "contexto": "As três etapas do Exame Chūnin reúnem genin de várias vilas em Konohagakure. Orochimaru infiltrou-se na prova e o Terceiro Hokage morreu protegendo a vila durante a invasão.",
+      "localInicial": "konohagakure",
+      "personagens": {
+        "hiruzen-sarutobi": {
+          "vivo": false,
+          "local": null
+        },
+        "jiraiya": {
+          "local": null
+        },
+        "tsunade": {
+          "local": null
+        },
+        "orochimaru": {
+          "local": null
+        },
+        "kabuto-yakushi": {
+          "local": null
+        },
+        "gaara": {
+          "local": "konohagakure"
+        },
+        "temari": {
+          "local": "konohagakure"
+        },
+        "kankuro": {
+          "local": "konohagakure"
+        },
+        "itachi-uchiha": {
+          "local": null
+        },
+        "kisame-hoshigaki": {
+          "local": null
+        },
+        "deidara": {
+          "local": null
+        },
+        "sasori": {
+          "local": null
+        },
+        "hidan": {
+          "local": null
+        },
+        "kakuzu": {
+          "local": null
+        },
+        "konan": {
+          "local": null
+        },
+        "nagato": {
+          "local": null
+        },
+        "obito-uchiha": {
+          "local": null
+        },
+        "minato-namikaze": {
+          "vivo": false,
+          "local": null
+        },
+        "kushina-uzumaki": {
+          "vivo": false,
+          "local": null
+        },
+        "hashirama-senju": {
+          "vivo": false,
+          "local": null
+        },
+        "tobirama-senju": {
+          "vivo": false,
+          "local": null
+        },
+        "sakumo-hatake": {
+          "vivo": false,
+          "local": null
+        },
+        "fugaku-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "mikoto-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "rin-nohara": {
+          "vivo": false,
+          "local": null
+        },
+        "shisui-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "madara-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "izuna-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "kaguya-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "hagoromo-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "hamura-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "indra-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "asura-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "mito-uzumaki": {
+          "vivo": false,
+          "local": null
+        },
+        "yahiko": {
+          "vivo": false,
+          "local": null
+        }
+      },
+      "frutas": {
+        "sharingan": "sasuke-uchiha",
+        "mangekyo-sharingan": "itachi-uchiha",
+        "eternal-mangekyo-sharingan": "sasuke-uchiha",
+        "rinnegan": "nagato",
+        "byakugan": "hinata-hyuga",
+        "wood-release": "hashirama-senju",
+        "shikotsumyaku": "kimimaro",
+        "ice-release": "haku",
+        "lava-release": "mei-terumi",
+        "boil-release": "mei-terumi",
+        "magnet-release": "gaara",
+        "storm-release": "darui",
+        "explosion-release": "deidara",
+        "scorch-release": "pakura"
+      }
+    },
+    {
+      "id": "akatsuki",
+      "nome": "Ataque da Akatsuki",
+      "ordem": 3,
+      "contexto": "Dois anos e meio depois, a Akatsuki caça os jinchūriki para selar as nove bestas de cauda. Sasuke treina com Orochimaru e o Kazekage Gaara foi sequestrado.",
+      "localInicial": "sunagakure",
+      "personagens": {
+        "sasuke-uchiha": {
+          "local": "otogakure"
+        },
+        "hiruzen-sarutobi": {
+          "vivo": false,
+          "local": null
+        },
+        "jiraiya": {
+          "local": null
+        },
+        "orochimaru": {
+          "local": "otogakure"
+        },
+        "kabuto-yakushi": {
+          "local": "otogakure"
+        },
+        "itachi-uchiha": {
+          "local": null
+        },
+        "kisame-hoshigaki": {
+          "local": null
+        },
+        "deidara": {
+          "local": null
+        },
+        "sasori": {
+          "local": null
+        },
+        "hidan": {
+          "local": null
+        },
+        "kakuzu": {
+          "local": null
+        },
+        "konan": {
+          "local": null
+        },
+        "nagato": {
+          "local": null
+        },
+        "obito-uchiha": {
+          "local": null
+        },
+        "minato-namikaze": {
+          "vivo": false,
+          "local": null
+        },
+        "kushina-uzumaki": {
+          "vivo": false,
+          "local": null
+        },
+        "hashirama-senju": {
+          "vivo": false,
+          "local": null
+        },
+        "tobirama-senju": {
+          "vivo": false,
+          "local": null
+        },
+        "sakumo-hatake": {
+          "vivo": false,
+          "local": null
+        },
+        "fugaku-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "mikoto-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "rin-nohara": {
+          "vivo": false,
+          "local": null
+        },
+        "shisui-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "madara-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "izuna-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "kaguya-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "hagoromo-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "hamura-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "indra-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "asura-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "mito-uzumaki": {
+          "vivo": false,
+          "local": null
+        },
+        "yahiko": {
+          "vivo": false,
+          "local": null
+        }
+      },
+      "frutas": {
+        "sharingan": "sasuke-uchiha",
+        "mangekyo-sharingan": "itachi-uchiha",
+        "eternal-mangekyo-sharingan": "sasuke-uchiha",
+        "rinnegan": "nagato",
+        "byakugan": "hinata-hyuga",
+        "wood-release": "hashirama-senju",
+        "shikotsumyaku": "kimimaro",
+        "ice-release": "haku",
+        "lava-release": "mei-terumi",
+        "boil-release": "mei-terumi",
+        "magnet-release": "gaara",
+        "storm-release": "darui",
+        "explosion-release": "deidara",
+        "scorch-release": "pakura"
+      }
+    },
+    {
+      "id": "guerra-ninja",
+      "nome": "Quarta Guerra Ninja",
+      "ordem": 4,
+      "contexto": "A Aliança Shinobi enfrenta o exército de Zetsu, a Akatsuki e os reanimados da Técnica de Reencarnação Impura. O plano do Olho da Lua e o despertar de Kaguya Ōtsutsuki ameaçam o mundo inteiro.",
+      "localInicial": "campo-de-guerra",
+      "personagens": {
+        "naruto-uzumaki": {
+          "local": "campo-de-guerra"
+        },
+        "sasuke-uchiha": {
+          "local": null
+        },
+        "sakura-haruno": {
+          "local": "campo-de-guerra"
+        },
+        "kakashi-hatake": {
+          "local": "campo-de-guerra"
+        },
+        "hiruzen-sarutobi": {
+          "vivo": false,
+          "local": null
+        },
+        "shikamaru-nara": {
+          "local": "campo-de-guerra"
+        },
+        "hinata-hyuga": {
+          "local": "campo-de-guerra"
+        },
+        "rock-lee": {
+          "local": "campo-de-guerra"
+        },
+        "might-guy": {
+          "local": "campo-de-guerra"
+        },
+        "asuma-sarutobi": {
+          "vivo": false,
+          "local": null
+        },
+        "jiraiya": {
+          "vivo": false,
+          "local": null
+        },
+        "orochimaru": {
+          "local": null
+        },
+        "kabuto-yakushi": {
+          "local": null
+        },
+        "gaara": {
+          "local": "campo-de-guerra"
+        },
+        "killer-b": {
+          "local": "campo-de-guerra"
+        },
+        "itachi-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "kisame-hoshigaki": {
+          "vivo": false,
+          "local": null
+        },
+        "deidara": {
+          "vivo": false,
+          "local": null
+        },
+        "sasori": {
+          "vivo": false,
+          "local": null
+        },
+        "hidan": {
+          "local": null
+        },
+        "kakuzu": {
+          "local": null
+        },
+        "konan": {
+          "vivo": false,
+          "local": null
+        },
+        "nagato": {
+          "vivo": false,
+          "local": null
+        },
+        "obito-uchiha": {
+          "local": null
+        },
+        "minato-namikaze": {
+          "vivo": false,
+          "local": null
+        },
+        "kushina-uzumaki": {
+          "vivo": false,
+          "local": null
+        },
+        "hashirama-senju": {
+          "vivo": false,
+          "local": null
+        },
+        "tobirama-senju": {
+          "vivo": false,
+          "local": null
+        },
+        "sakumo-hatake": {
+          "vivo": false,
+          "local": null
+        },
+        "fugaku-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "mikoto-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "rin-nohara": {
+          "vivo": false,
+          "local": null
+        },
+        "shisui-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "madara-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "izuna-uchiha": {
+          "vivo": false,
+          "local": null
+        },
+        "kaguya-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "hagoromo-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "hamura-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "indra-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "asura-otsutsuki": {
+          "vivo": false,
+          "local": null
+        },
+        "mito-uzumaki": {
+          "vivo": false,
+          "local": null
+        },
+        "yahiko": {
+          "vivo": false,
+          "local": null
+        },
+        "chiyo": {
+          "vivo": false,
+          "local": null
+        },
+        "kimimaro": {
+          "vivo": false,
+          "local": null
+        }
+      },
+      "frutas": {
+        "sharingan": "sasuke-uchiha",
+        "mangekyo-sharingan": "itachi-uchiha",
+        "eternal-mangekyo-sharingan": "sasuke-uchiha",
+        "rinnegan": "nagato",
+        "byakugan": "hinata-hyuga",
+        "wood-release": "hashirama-senju",
+        "shikotsumyaku": "kimimaro",
+        "ice-release": "haku",
+        "lava-release": "mei-terumi",
+        "boil-release": "mei-terumi",
+        "magnet-release": "gaara",
+        "storm-release": "darui",
+        "explosion-release": "deidara",
+        "scorch-release": "pakura"
+      }
+    }
+  ]
+}

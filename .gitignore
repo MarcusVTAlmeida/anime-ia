@@ -81,13 +81,17 @@ functions/.env.*
 .firebase/
 firebase-debug.log
 
-# Cloudflare Worker: secrets locais
+# Cloudflare Worker: cache e secrets locais
+.wrangler/
 worker/.dev.vars
 worker/.wrangler/
 
 # Base completa da wiki (fora do bundle; gere com scripts/importWiki.js)
 knowledge-db/
 import-personagens.log
+
+# Backups locais (APKs, saves, exports e caches de importação)
+/backups/
 
 # Yarn
 .yarn/*

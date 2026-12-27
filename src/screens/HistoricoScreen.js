@@ -1,17 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
   ScrollView,
   Share,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
+import Text from '../ui/Texto';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { normalizarEventos } from '../engine/eventLog';
 import { useGame } from '../navigation/GameContext';
 import { tituloDoInicio } from '../services/sharedStarts';
+import { registrarEvento } from '../services/telemetria';
+import { montarCapitulos } from '../ui/capitulos';
 import {
   Botao,
   Cartao,
@@ -49,8 +51,8 @@ function montarTextoCompartilhamento({
   });
   const linhas = [
     `🏴‍☠️ ${titulo}`,
-    `Uma história de ${personagem?.nome || 'um navegante'} em ${
-      universo?.config?.nome || 'One Piece'
+    `Uma história de ${personagem?.nome || 'um protagonista'} em ${
+      universo?.config?.nome || 'um universo de anime'
     }.`,
     abertura ? `ABERTURA\n${String(abertura).slice(0, 900)}` : '',
     epilogo ? `FIM\n${String(epilogo).slice(0, 700)}` : '',
@@ -78,6 +80,7 @@ export default function HistoricoScreen() {
     campanha,
     personagem,
   } = useGame();
+  const [limiteTurnos, setLimiteTurnos] = useState(30);
 
   if (carregando) {
     return (
@@ -86,7 +89,7 @@ export default function HistoricoScreen() {
         edges={['left', 'right']}
       >
         <View style={estilos.centro}>
-          <ActivityIndicator size="large" color={tema.primaria} />
+          <ActivityIndicator size="large" color={tema.acento || tema.primaria} />
           <Text style={[estilos.statusTexto, { color: tema.textoSecundario }]}>
             Abrindo o histórico da aventura...
           </Text>
@@ -128,6 +131,8 @@ export default function HistoricoScreen() {
         escolhas: [],
       }));
   const epilogo = campanha?.epilogo || '';
+  const capitulos = montarCapitulos(historico);
+  const turnosVisiveis = historico.slice(0, limiteTurnos);
   const escolhasIniciais =
     campanha?.aberturaIA?.escolhas?.length
       ? campanha.aberturaIA.escolhas
@@ -149,6 +154,10 @@ export default function HistoricoScreen() {
         title: titulo,
         message: textoCompartilhavel,
       });
+      registrarEvento('share_clicked', {
+        origem: 'historico',
+        universoId: universo?.config?.id,
+      });
     } catch {
       // O usuário pode cancelar o compartilhamento.
     }
@@ -162,6 +171,10 @@ export default function HistoricoScreen() {
     try {
       if (await Linking.canOpenURL(url)) {
         await Linking.openURL(url);
+        registrarEvento('share_clicked', {
+          origem: 'historico-whatsapp',
+          universoId: universo?.config?.id,
+        });
         return;
       }
     } catch {
@@ -246,6 +259,43 @@ export default function HistoricoScreen() {
           ) : null}
         </Cartao>
 
+        {capitulos.length ? (
+          <>
+            <TituloSecao tema={tema}>Capítulos</TituloSecao>
+            <View style={estilos.lista}>
+              {capitulos.map(capitulo => (
+                <Cartao key={`capitulo-${capitulo.numero}`} tema={tema}>
+                  <View style={estilos.linhaEvento}>
+                    <Etiqueta
+                      texto={`CAPÍTULO ${capitulo.numero}`}
+                      cor={tema.acento || tema.primaria}
+                      fundo={comAlfa(tema.acento || tema.primaria, 0.1)}
+                    />
+                    <Etiqueta
+                      texto={`TURNOS ${capitulo.inicio}–${capitulo.fim}`}
+                      cor={tema.textoSecundario}
+                      fundo={comAlfa(tema.texto, 0.07)}
+                    />
+                  </View>
+                  <Text
+                    style={[estilos.tituloCapitulo, { color: tema.texto }]}
+                  >
+                    {capitulo.titulo}
+                  </Text>
+                  <Text
+                    style={[
+                      estilos.resumoCapitulo,
+                      { color: tema.textoSecundario },
+                    ]}
+                  >
+                    {capitulo.resumo}
+                  </Text>
+                </Cartao>
+              ))}
+            </View>
+          </>
+        ) : null}
+
         <TituloSecao tema={tema}>Sua jornada</TituloSecao>
         {historico.length === 0 ? (
           <Cartao tema={tema} style={estilos.vazio}>
@@ -255,13 +305,13 @@ export default function HistoricoScreen() {
           </Cartao>
         ) : (
           <View style={estilos.lista}>
-            {historico.map(turno => (
+            {turnosVisiveis.map(turno => (
               <Cartao key={`turno-${turno.numero}`} tema={tema}>
                 <View style={estilos.linhaEvento}>
                   <Etiqueta
                     texto={`TURNO ${turno.numero}`}
-                    cor={tema.primaria}
-                    fundo={comAlfa(tema.primaria, 0.1)}
+                    cor={tema.acento || tema.primaria}
+                    fundo={comAlfa(tema.acento || tema.primaria, 0.1)}
                   />
                 </View>
                 <Text style={[estilos.rotuloTurno, { color: tema.textoSecundario }]}>
@@ -290,6 +340,23 @@ export default function HistoricoScreen() {
             ))}
           </View>
         )}
+
+        {historico.length > limiteTurnos ? (
+          <View style={estilos.maisTurnos}>
+            <Text
+              style={[estilos.contadorTurnos, { color: tema.textoSecundario }]}
+            >
+              {`Mostrando ${turnosVisiveis.length} de ${historico.length} turnos`}
+            </Text>
+            <Botao
+              titulo="Mostrar mais turnos"
+              tema={tema}
+              tipo="secundario"
+              onPress={() => setLimiteTurnos(total => total + 30)}
+              style={estilos.botaoMaisTurnos}
+            />
+          </View>
+        ) : null}
 
         {epilogo ? (
           <>
@@ -321,8 +388,8 @@ export default function HistoricoScreen() {
                 <View style={estilos.linhaEvento}>
                   <Etiqueta
                     texto={`#${evento.ordem}`}
-                    cor={tema.primaria}
-                    fundo={comAlfa(tema.primaria, 0.1)}
+                    cor={tema.acento || tema.primaria}
+                    fundo={comAlfa(tema.acento || tema.primaria, 0.1)}
                   />
                   <Etiqueta
                     texto={evento.tipo}
@@ -362,8 +429,8 @@ export default function HistoricoScreen() {
                   </Text>
                   <Etiqueta
                     texto={item.relacao}
-                    cor={tema.primaria}
-                    fundo={comAlfa(tema.primaria, 0.1)}
+                    cor={tema.acento || tema.primaria}
+                    fundo={comAlfa(tema.acento || tema.primaria, 0.1)}
                   />
                 </View>
                 {item.memorias.map((memoria, indice) => (
@@ -438,6 +505,18 @@ const estilos = StyleSheet.create({
     gap: ESPACO.md,
     marginTop: ESPACO.sm,
   },
+  maisTurnos: {
+    marginTop: ESPACO.md,
+    alignItems: 'center',
+    gap: ESPACO.xs,
+  },
+  contadorTurnos: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  botaoMaisTurnos: {
+    alignSelf: 'stretch',
+  },
   vazio: {
     marginTop: ESPACO.sm,
   },
@@ -456,6 +535,17 @@ const estilos = StyleSheet.create({
     fontSize: FONTE.corpo,
     lineHeight: 22,
     marginTop: ESPACO.sm,
+  },
+  tituloCapitulo: {
+    fontSize: FONTE.corpo,
+    fontWeight: '800',
+    lineHeight: 21,
+    marginTop: ESPACO.sm,
+  },
+  resumoCapitulo: {
+    fontSize: FONTE.pequena,
+    lineHeight: 19,
+    marginTop: ESPACO.xs,
   },
   detalhe: {
     fontSize: FONTE.pequena,

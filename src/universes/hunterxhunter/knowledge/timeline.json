@@ -1,0 +1,614 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "AniList + Kitsu + Hunterpedia",
+  "pontos": [
+    {
+      "id": "exame-hunter",
+      "nome": "Exame Hunter",
+      "ordem": 1,
+      "contexto": "O Exame Hunter reúne candidatos de todo o mundo em provas secretas e perigosas. Gon Freecss, Killua Zoldyck, Kurapika e Leorio se conhecem na corrida por uma licença que abre qualquer porta — e Hisoka observa todos como possíveis frutas maduras.",
+      "localInicial": "exame-hunter",
+      "personagens": {
+        "killua-zoldyck": {
+          "local": "exame-hunter"
+        },
+        "isaac-netero": {
+          "local": "exame-hunter"
+        },
+        "kite": {
+          "local": "ilha-da-baleia"
+        },
+        "mito-freecss": {
+          "local": "ilha-da-baleia"
+        },
+        "tonpa": {
+          "local": "exame-hunter"
+        },
+        "ponzu": {
+          "local": "exame-hunter"
+        }
+      },
+      "frutas": {
+        "jajanken": "gon-freecss",
+        "bungee-gum": "hisoka-morow",
+        "texture-surprise": "hisoka-morow",
+        "chain-jail": "kurapika",
+        "judgment-chain": "kurapika",
+        "emperor-time": "kurapika",
+        "lightning-palm": "killua-zoldyck",
+        "godspeed": "killua-zoldyck",
+        "skill-hunter": "chrollo-lucilfer",
+        "hundred-type-guanyin": "isaac-netero",
+        "zero-hand": "isaac-netero",
+        "terpsichora": "neferpitou",
+        "aura-synthesis": "meruem",
+        "rage-blast": "meruem",
+        "crazy-slots": "kite",
+        "hakoware": "knuckle-bine",
+        "deep-purple": "morel-mackernasey",
+        "perfect-plan": "meleoron",
+        "little-flower": "genthru",
+        "laplace-devil": "tserriednich-hui-guo-rou",
+        "contagion": "morena-prudo",
+        "cats-name": "camilla-hui-guo-rou",
+        "benjamin-baton": "benjamin-hui-guo-rou",
+        "grimmel-dissonance": "halkenburg-hui-guo-rou",
+        "pain-packer": "feitan-portor",
+        "big-bang-impact": "uvogin",
+        "blinky": "shizuku-murasaki",
+        "ripper-cyclotron": "phinks-magcub",
+        "magical-esthetician": "biscuit-krueger",
+        "cross-game": "mizaistom-nana",
+        "hide-and-seek": "knov",
+        "dragon-dive": "zeno-zoldyck",
+        "explosive-orbs": "silva-zoldyck",
+        "needle-people": "illumi-zoldyck"
+      }
+    },
+    {
+      "id": "torre-do-ceu",
+      "nome": "Torre do Céu",
+      "ordem": 2,
+      "contexto": "Na Torre do Céu, Gon e Killua sobem os andares lutando por prêmios e descobrem o Nen sob a tutela de Wing e Zushi. Acima do 200º andar, Hisoka espera por adversários à altura.",
+      "localInicial": "torre-do-ceu",
+      "personagens": {
+        "killua-zoldyck": {
+          "local": "torre-do-ceu"
+        },
+        "kurapika": {
+          "local": "cidade-de-yorknew"
+        },
+        "leorio-paradinight": {
+          "local": "cidade-de-yorknew"
+        },
+        "gon-freecss": {
+          "local": "torre-do-ceu"
+        },
+        "hisoka-morow": {
+          "local": "torre-do-ceu"
+        },
+        "kite": {
+          "local": "ilha-da-baleia"
+        },
+        "mito-freecss": {
+          "local": "ilha-da-baleia"
+        },
+        "wing": {
+          "local": "torre-do-ceu"
+        }
+      },
+      "frutas": {
+        "jajanken": "gon-freecss",
+        "bungee-gum": "hisoka-morow",
+        "texture-surprise": "hisoka-morow",
+        "chain-jail": "kurapika",
+        "judgment-chain": "kurapika",
+        "emperor-time": "kurapika",
+        "lightning-palm": "killua-zoldyck",
+        "godspeed": "killua-zoldyck",
+        "skill-hunter": "chrollo-lucilfer",
+        "hundred-type-guanyin": "isaac-netero",
+        "zero-hand": "isaac-netero",
+        "terpsichora": "neferpitou",
+        "aura-synthesis": "meruem",
+        "rage-blast": "meruem",
+        "crazy-slots": "kite",
+        "hakoware": "knuckle-bine",
+        "deep-purple": "morel-mackernasey",
+        "perfect-plan": "meleoron",
+        "little-flower": "genthru",
+        "laplace-devil": "tserriednich-hui-guo-rou",
+        "contagion": "morena-prudo",
+        "cats-name": "camilla-hui-guo-rou",
+        "benjamin-baton": "benjamin-hui-guo-rou",
+        "grimmel-dissonance": "halkenburg-hui-guo-rou",
+        "pain-packer": "feitan-portor",
+        "big-bang-impact": "uvogin",
+        "blinky": "shizuku-murasaki",
+        "ripper-cyclotron": "phinks-magcub",
+        "magical-esthetician": "biscuit-krueger",
+        "cross-game": "mizaistom-nana",
+        "hide-and-seek": "knov",
+        "dragon-dive": "zeno-zoldyck",
+        "explosive-orbs": "silva-zoldyck",
+        "needle-people": "illumi-zoldyck"
+      }
+    },
+    {
+      "id": "yorknew",
+      "nome": "Cidade de Yorknew",
+      "ordem": 3,
+      "contexto": "A Cidade de Yorknew se prepara para o leilão subterrâneo, e a Trupe Fantasma planeja roubá-lo. Kurapika caça os assassinos do clã Kurta enquanto Gon, Killua e Leorio tentam ganhar dinheiro — e a máfia contrata os Zoldyck para matar os ladrões.",
+      "localInicial": "cidade-de-yorknew",
+      "personagens": {
+        "killua-zoldyck": {
+          "local": "cidade-de-yorknew"
+        },
+        "kurapika": {
+          "local": "cidade-de-yorknew"
+        },
+        "leorio-paradinight": {
+          "local": "cidade-de-yorknew"
+        },
+        "gon-freecss": {
+          "local": "cidade-de-yorknew"
+        },
+        "hisoka-morow": {
+          "local": "cidade-de-yorknew"
+        },
+        "zeno-zoldyck": {
+          "local": "cidade-de-yorknew"
+        },
+        "silva-zoldyck": {
+          "local": "cidade-de-yorknew"
+        },
+        "senritsu": {
+          "local": "cidade-de-yorknew"
+        },
+        "kite": {
+          "local": "ilha-da-baleia"
+        },
+        "mito-freecss": {
+          "local": "ilha-da-baleia"
+        },
+        "basho": {
+          "local": "cidade-de-yorknew"
+        }
+      },
+      "frutas": {
+        "jajanken": "gon-freecss",
+        "bungee-gum": "hisoka-morow",
+        "texture-surprise": "hisoka-morow",
+        "chain-jail": "kurapika",
+        "judgment-chain": "kurapika",
+        "emperor-time": "kurapika",
+        "lightning-palm": "killua-zoldyck",
+        "godspeed": "killua-zoldyck",
+        "skill-hunter": "chrollo-lucilfer",
+        "hundred-type-guanyin": "isaac-netero",
+        "zero-hand": "isaac-netero",
+        "terpsichora": "neferpitou",
+        "aura-synthesis": "meruem",
+        "rage-blast": "meruem",
+        "crazy-slots": "kite",
+        "hakoware": "knuckle-bine",
+        "deep-purple": "morel-mackernasey",
+        "perfect-plan": "meleoron",
+        "little-flower": "genthru",
+        "laplace-devil": "tserriednich-hui-guo-rou",
+        "contagion": "morena-prudo",
+        "cats-name": "camilla-hui-guo-rou",
+        "benjamin-baton": "benjamin-hui-guo-rou",
+        "grimmel-dissonance": "halkenburg-hui-guo-rou",
+        "pain-packer": "feitan-portor",
+        "big-bang-impact": "uvogin",
+        "blinky": "shizuku-murasaki",
+        "ripper-cyclotron": "phinks-magcub",
+        "magical-esthetician": "biscuit-krueger",
+        "cross-game": "mizaistom-nana",
+        "hide-and-seek": "knov",
+        "dragon-dive": "zeno-zoldyck",
+        "explosive-orbs": "silva-zoldyck",
+        "needle-people": "illumi-zoldyck"
+      }
+    },
+    {
+      "id": "greed-island",
+      "nome": "Ilha Greed",
+      "ordem": 4,
+      "contexto": "Gon e Killua entram em Greed Island, um jogo criado com Nen onde cartas raras valem fortunas. Ao lado de Biscuit Krueger, eles enfrentam a Bomber e seus aliados enquanto Kurapika continua sua busca em Yorknew.",
+      "localInicial": "ilha-greed",
+      "personagens": {
+        "killua-zoldyck": {
+          "local": "ilha-greed"
+        },
+        "kurapika": {
+          "local": "cidade-de-yorknew"
+        },
+        "leorio-paradinight": {
+          "local": "cidade-de-yorknew"
+        },
+        "gon-freecss": {
+          "local": "ilha-greed"
+        },
+        "hisoka-morow": {
+          "local": "ilha-greed"
+        },
+        "pakunoda": {
+          "vivo": false,
+          "local": null
+        },
+        "uvogin": {
+          "vivo": false,
+          "local": null
+        },
+        "biscuit-krueger": {
+          "local": "ilha-greed"
+        },
+        "kite": {
+          "local": "ilha-da-baleia"
+        },
+        "mito-freecss": {
+          "local": "ilha-da-baleia"
+        },
+        "tsezguerra": {
+          "local": "ilha-greed"
+        },
+        "goreinu": {
+          "local": "ilha-greed"
+        },
+        "genthru": {
+          "local": "ilha-greed"
+        },
+        "abengane": {
+          "local": "ilha-greed"
+        },
+        "bara": {
+          "local": "ilha-greed"
+        },
+        "sub": {
+          "local": "ilha-greed"
+        },
+        "binolt": {
+          "local": "ilha-greed"
+        },
+        "kess": {
+          "local": "ilha-greed"
+        }
+      },
+      "frutas": {
+        "jajanken": "gon-freecss",
+        "bungee-gum": "hisoka-morow",
+        "texture-surprise": "hisoka-morow",
+        "chain-jail": "kurapika",
+        "judgment-chain": "kurapika",
+        "emperor-time": "kurapika",
+        "lightning-palm": "killua-zoldyck",
+        "godspeed": "killua-zoldyck",
+        "skill-hunter": "chrollo-lucilfer",
+        "hundred-type-guanyin": "isaac-netero",
+        "zero-hand": "isaac-netero",
+        "terpsichora": "neferpitou",
+        "aura-synthesis": "meruem",
+        "rage-blast": "meruem",
+        "crazy-slots": "kite",
+        "hakoware": "knuckle-bine",
+        "deep-purple": "morel-mackernasey",
+        "perfect-plan": "meleoron",
+        "little-flower": "genthru",
+        "laplace-devil": "tserriednich-hui-guo-rou",
+        "contagion": "morena-prudo",
+        "cats-name": "camilla-hui-guo-rou",
+        "benjamin-baton": "benjamin-hui-guo-rou",
+        "grimmel-dissonance": "halkenburg-hui-guo-rou",
+        "pain-packer": "feitan-portor",
+        "big-bang-impact": "uvogin",
+        "blinky": "shizuku-murasaki",
+        "ripper-cyclotron": "phinks-magcub",
+        "magical-esthetician": "biscuit-krueger",
+        "cross-game": "mizaistom-nana",
+        "hide-and-seek": "knov",
+        "dragon-dive": "zeno-zoldyck",
+        "explosive-orbs": "silva-zoldyck",
+        "needle-people": "illumi-zoldyck"
+      }
+    },
+    {
+      "id": "chimera-ant",
+      "nome": "Formigas Quimera",
+      "ordem": 5,
+      "contexto": "As Formigas Quimera tomam o território do NGL e evoluem devorando humanos. O Rei Meruem nasce, a Associação Hunter envia uma equipe de extermínio e Gon e Killua correm contra o tempo para salvar Kite.",
+      "localInicial": "quilombo-das-formigas",
+      "personagens": {
+        "killua-zoldyck": {
+          "local": "quilombo-das-formigas"
+        },
+        "kurapika": {
+          "local": "cidade-de-yorknew"
+        },
+        "leorio-paradinight": {
+          "local": "cidade-de-yorknew"
+        },
+        "gon-freecss": {
+          "local": "quilombo-das-formigas"
+        },
+        "hisoka-morow": {
+          "local": "cidade-de-yorknew"
+        },
+        "zeno-zoldyck": {
+          "local": "quilombo-das-formigas"
+        },
+        "pakunoda": {
+          "vivo": false,
+          "local": null
+        },
+        "uvogin": {
+          "vivo": false,
+          "local": null
+        },
+        "neferpitou": {
+          "local": "quilombo-das-formigas"
+        },
+        "komugi": {
+          "local": "quilombo-das-formigas"
+        },
+        "isaac-netero": {
+          "local": "quilombo-das-formigas"
+        },
+        "kite": {
+          "local": "quilombo-das-formigas"
+        },
+        "meruem": {
+          "local": "quilombo-das-formigas"
+        },
+        "ikalgo": {
+          "local": "quilombo-das-formigas"
+        },
+        "morel-mackernasey": {
+          "local": "quilombo-das-formigas"
+        },
+        "shoot-mcmahon": {
+          "local": "quilombo-das-formigas"
+        },
+        "meleoron": {
+          "local": "quilombo-das-formigas"
+        },
+        "knuckle-bine": {
+          "local": "quilombo-das-formigas"
+        },
+        "palm-siberia": {
+          "local": "quilombo-das-formigas"
+        },
+        "cheetu": {
+          "local": "quilombo-das-formigas"
+        },
+        "shaiapouf": {
+          "local": "quilombo-das-formigas"
+        },
+        "menthuthuyoupi": {
+          "local": "quilombo-das-formigas"
+        },
+        "knov": {
+          "local": "quilombo-das-formigas"
+        },
+        "colt": {
+          "local": "quilombo-das-formigas"
+        },
+        "zazan": {
+          "local": "quilombo-das-formigas"
+        },
+        "welfin": {
+          "local": "quilombo-das-formigas"
+        },
+        "rammot": {
+          "local": "quilombo-das-formigas"
+        },
+        "leol": {
+          "local": "quilombo-das-formigas"
+        }
+      },
+      "frutas": {
+        "jajanken": "gon-freecss",
+        "bungee-gum": "hisoka-morow",
+        "texture-surprise": "hisoka-morow",
+        "chain-jail": "kurapika",
+        "judgment-chain": "kurapika",
+        "emperor-time": "kurapika",
+        "lightning-palm": "killua-zoldyck",
+        "godspeed": "killua-zoldyck",
+        "skill-hunter": "chrollo-lucilfer",
+        "hundred-type-guanyin": "isaac-netero",
+        "zero-hand": "isaac-netero",
+        "terpsichora": "neferpitou",
+        "aura-synthesis": "meruem",
+        "rage-blast": "meruem",
+        "crazy-slots": "kite",
+        "hakoware": "knuckle-bine",
+        "deep-purple": "morel-mackernasey",
+        "perfect-plan": "meleoron",
+        "little-flower": "genthru",
+        "laplace-devil": "tserriednich-hui-guo-rou",
+        "contagion": "morena-prudo",
+        "cats-name": "camilla-hui-guo-rou",
+        "benjamin-baton": "benjamin-hui-guo-rou",
+        "grimmel-dissonance": "halkenburg-hui-guo-rou",
+        "pain-packer": "feitan-portor",
+        "big-bang-impact": "uvogin",
+        "blinky": "shizuku-murasaki",
+        "ripper-cyclotron": "phinks-magcub",
+        "magical-esthetician": "biscuit-krueger",
+        "cross-game": "mizaistom-nana",
+        "hide-and-seek": "knov",
+        "dragon-dive": "zeno-zoldyck",
+        "explosive-orbs": "silva-zoldyck",
+        "needle-people": "illumi-zoldyck"
+      }
+    },
+    {
+      "id": "sucessao",
+      "nome": "Guerra de Sucessão de Kakin",
+      "ordem": 6,
+      "contexto": "Os príncipes de Kakin embarcam no Black Whale rumo ao Continente Escuro, enquanto a Guerra de Sucessão transforma o navio em um tabuleiro de assassinatos e alianças. Kurapika protege o príncipe Woble, a Trupe Fantasma está a bordo e Beyond Netero espera no destino.",
+      "localInicial": "navio-black-whale",
+      "personagens": {
+        "killua-zoldyck": {
+          "local": "ilha-da-baleia"
+        },
+        "kurapika": {
+          "local": "navio-black-whale"
+        },
+        "leorio-paradinight": {
+          "local": "navio-black-whale"
+        },
+        "gon-freecss": {
+          "local": "ilha-da-baleia"
+        },
+        "ging-freecss": {
+          "local": "navio-black-whale"
+        },
+        "illumi-zoldyck": {
+          "local": "navio-black-whale"
+        },
+        "chrollo-lucilfer": {
+          "local": "navio-black-whale"
+        },
+        "feitan-portor": {
+          "local": "navio-black-whale"
+        },
+        "bonolenov-ndongo": {
+          "local": "navio-black-whale"
+        },
+        "machi-komacine": {
+          "local": "navio-black-whale"
+        },
+        "nobunaga-hazama": {
+          "local": "navio-black-whale"
+        },
+        "shizuku-murasaki": {
+          "local": "navio-black-whale"
+        },
+        "phinks-magcub": {
+          "local": "navio-black-whale"
+        },
+        "pakunoda": {
+          "vivo": false,
+          "local": null
+        },
+        "uvogin": {
+          "vivo": false,
+          "local": null
+        },
+        "kalluto-zoldyck": {
+          "local": "navio-black-whale"
+        },
+        "neferpitou": {
+          "vivo": false,
+          "local": null
+        },
+        "biscuit-krueger": {
+          "local": "ilha-da-baleia"
+        },
+        "komugi": {
+          "vivo": false,
+          "local": null
+        },
+        "isaac-netero": {
+          "vivo": false,
+          "local": null
+        },
+        "kite": {
+          "local": "ilha-da-baleia"
+        },
+        "mito-freecss": {
+          "local": "ilha-da-baleia"
+        },
+        "meruem": {
+          "vivo": false,
+          "local": null
+        },
+        "cheetu": {
+          "vivo": false,
+          "local": null
+        },
+        "shaiapouf": {
+          "vivo": false,
+          "local": null
+        },
+        "menthuthuyoupi": {
+          "vivo": false,
+          "local": null
+        },
+        "alluka-zoldyck": {
+          "local": "ilha-da-baleia"
+        },
+        "beyond-netero": {
+          "local": "navio-black-whale"
+        },
+        "zazan": {
+          "vivo": false,
+          "local": null
+        },
+        "rammot": {
+          "vivo": false,
+          "local": null
+        },
+        "leol": {
+          "vivo": false,
+          "local": null
+        },
+        "bill": {
+          "local": "navio-black-whale"
+        },
+        "morena-prudo": {
+          "local": "navio-black-whale"
+        },
+        "lynch-fullbokko": {
+          "local": "navio-black-whale"
+        },
+        "hinrigh-biganduffno": {
+          "local": "navio-black-whale"
+        },
+        "zakuro-custard": {
+          "local": "navio-black-whale"
+        }
+      },
+      "frutas": {
+        "jajanken": "gon-freecss",
+        "bungee-gum": "hisoka-morow",
+        "texture-surprise": "hisoka-morow",
+        "chain-jail": "kurapika",
+        "judgment-chain": "kurapika",
+        "emperor-time": "kurapika",
+        "lightning-palm": "killua-zoldyck",
+        "godspeed": "killua-zoldyck",
+        "skill-hunter": "chrollo-lucilfer",
+        "hundred-type-guanyin": "isaac-netero",
+        "zero-hand": "isaac-netero",
+        "terpsichora": "neferpitou",
+        "aura-synthesis": "meruem",
+        "rage-blast": "meruem",
+        "crazy-slots": "kite",
+        "hakoware": "knuckle-bine",
+        "deep-purple": "morel-mackernasey",
+        "perfect-plan": "meleoron",
+        "little-flower": "genthru",
+        "laplace-devil": "tserriednich-hui-guo-rou",
+        "contagion": "morena-prudo",
+        "cats-name": "camilla-hui-guo-rou",
+        "benjamin-baton": "benjamin-hui-guo-rou",
+        "grimmel-dissonance": "halkenburg-hui-guo-rou",
+        "pain-packer": "feitan-portor",
+        "big-bang-impact": "uvogin",
+        "blinky": "shizuku-murasaki",
+        "ripper-cyclotron": "phinks-magcub",
+        "magical-esthetician": "biscuit-krueger",
+        "cross-game": "mizaistom-nana",
+        "hide-and-seek": "knov",
+        "dragon-dive": "zeno-zoldyck",
+        "explosive-orbs": "silva-zoldyck",
+        "needle-people": "illumi-zoldyck"
+      }
+    }
+  ],
+  "referenciasFaltando": []
+}

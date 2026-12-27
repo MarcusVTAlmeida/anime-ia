@@ -447,6 +447,147 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     expect(campanhaSalva.objetivoConcluido).toBe(true);
   });
 
+  test('objetivo central concluído no modo normal encerra a história com vitória', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    campanha.objetivoEtapa = 3;
+    campanha.objetivoTurnosSemAvanco = 11;
+    campanha.objetivoUltimoMarco = 'Coordenadas de Laugh Tale decifradas.';
+    campanha.aberturaIA = {
+      status: 'local',
+      origem: 'local',
+      geradaEm: null,
+      narrativa: campanha.inicio.abertura,
+      escolhas: campanha.inicio.escolhas,
+      aviso: null,
+    };
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-objetivo-normal',
+    });
+    mundo.jogador.localAtual = campanha.localAtual;
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+    await renderizarSessao(personagem.id);
+
+    const respostaObjetivo = {
+      narrativa:
+        'A névoa se abre e Laugh Tale surge diante do seu navio. Você encontrou o One Piece.',
+      escolhas: ['Olhar o horizonte.'],
+      mudancas: { vida: 0, itens: [] },
+      mundo: {
+        localAtual: null,
+        npcs: [],
+        frutaComida: null,
+        haki: {},
+        recompensa: null,
+        objetivoAtual: null,
+        proximoPasso: null,
+        pistas: [],
+        segredoRevelado: null,
+        objetivoMarco: 'Chegou a Laugh Tale e encontrou o One Piece.',
+        objetivoRetrocesso: false,
+        objetivoConcluido: true,
+        evento: 'O jogador chegou a Laugh Tale e encontrou o One Piece.',
+        eventoTipo: 'encontro',
+        eventoCausaId: null,
+        eventoOrigem: 'jogador',
+        eventoPersonagens: [],
+        eventoId: null,
+      },
+    };
+    const respostaSemAvanco = {
+      narrativa:
+        'Você continua investigando o cais e reunindo pistas sobre o One Piece, sem chegar a Laugh Tale ainda.',
+      escolhas: ['Seguir investigando.', 'Voltar ao navio.'],
+      mudancas: { vida: 0, itens: [] },
+      mundo: {
+        localAtual: null,
+        npcs: [],
+        frutaComida: null,
+        haki: {},
+        recompensa: null,
+        objetivoAtual: 'Continuar investigando.',
+        proximoPasso: 'Seguir uma pista.',
+        pistas: ['Uma pista comum.'],
+        segredoRevelado: null,
+        objetivoMarco: null,
+        objetivoRetrocesso: false,
+        objetivoConcluido: false,
+        evento: 'O jogador continuou investigando o cais.',
+        eventoTipo: 'investigacao',
+        eventoCausaId: null,
+        eventoOrigem: 'jogador',
+        eventoPersonagens: [],
+        eventoId: null,
+      },
+    };
+
+    let postClimax = 0;
+    global.fetch = jest.fn().mockImplementation((url, opcoes = {}) => {
+      if (opcoes.method !== 'POST') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            principal: 'modelo-status',
+            ordem: ['modelo-status'],
+          }),
+        });
+      }
+      postClimax += 1;
+      const corpoResposta =
+        postClimax === 1 ? respostaSemAvanco : respostaObjetivo;
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({
+          choices: [
+            { message: { content: JSON.stringify(corpoResposta) } },
+          ],
+        }),
+      });
+    });
+    configurarFirebase({
+      auth: () => ({
+        currentUser: {
+          getIdToken: jest.fn(async () => 'token-objetivo-normal'),
+        },
+      }),
+    });
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+
+    let resultado;
+    await ReactTestRenderer.act(async () => {
+      resultado = await ultimoContexto.executarTurno('Entrar em Laugh Tale.');
+    });
+
+    expect(resultado.ok).toBe(true);
+    expect(postClimax).toBeGreaterThanOrEqual(3);
+    expect(ultimoContexto.campanha.epilogo).toBeTruthy();
+    expect(ultimoContexto.campanha.objetivoConcluido).toBe(true);
+    expect(ultimoContexto.campanha.causaMorte).toMatch(
+      /^Objetivo concluído:/,
+    );
+    expect(ultimoContexto.campanha.objetivoEtapa).toBe(4);
+    expect(ultimoContexto.campanha.objetivoUltimoMarco).toContain(
+      'Laugh Tale',
+    );
+    expect(ultimoContexto.campanha.escolhasAtuais).toEqual([]);
+    expect(ultimoContexto.personagem).toBeTruthy();
+
+    expect(await carregarPersonagem(personagem.id)).toBeTruthy();
+    const campanhaSalva = await carregarCampanha(personagem.id);
+    expect(campanhaSalva.epilogo).toBeTruthy();
+    expect(campanhaSalva.objetivoConcluido).toBe(true);
+    expect(campanhaSalva.objetivoEtapa).toBe(4);
+  });
+
   test('campanha nova recebe a abertura da IA com a base completa e mantém o turno zero', async () => {
     const { personagem, campanha } = criarSessaoBase();
     const mundo = criarEstadoInicial('romance-dawn', AGORA, {
@@ -629,7 +770,7 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     expect(ultimoContexto.personagem.vida).toBe(0);
     expect(ultimoContexto.campanha.epilogo).toBeTruthy();
     expect(ultimoContexto.campanha.epilogo).toMatch(/jornada.*terminou/i);
-    expect(ultimoContexto.campanha.epilogo).toMatch(/mar de One Piece continua/i);
+    expect(ultimoContexto.campanha.epilogo).toMatch(/história continua/i);
     expect(ultimoContexto.campanha.epilogo.split('\n\n').length).toBeGreaterThanOrEqual(3);
     expect(ultimoContexto.campanha.escolhasAtuais).toEqual([]);
 

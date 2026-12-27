@@ -1,6 +1,6 @@
 /**
  * Regras básicas compartilhadas pelo motor: d20, modificadores, vida e testes.
- * Tudo recebe a configuração do universo; nada aqui conhece One Piece.
+ * Tudo recebe a configuração do universo; nada aqui conhece um anime específico.
  */
 
 export function limitar(valor, minimo, maximo) {

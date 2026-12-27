@@ -1,0 +1,52 @@
+{
+  "versaoBase": "1.0.0",
+  "tipos": [
+    {
+      "id": "observacao",
+      "nome": "Detecção de Ki",
+      "descricao": "Perceber assinaturas de Ki, intenções e movimentos ao redor, mesmo à distância."
+    },
+    {
+      "id": "armamento",
+      "nome": "Ki Ofensivo",
+      "descricao": "Concentrar e projetar Ki em golpes, rajadas e técnicas de combate."
+    },
+    {
+      "id": "rei",
+      "nome": "Ki Divino",
+      "descricao": "Energia divina raríssima, acessível a deuses, anjos e guerreiros que ultrapassam limites comuns."
+    }
+  ],
+  "niveis": [
+    {
+      "nivel": 0,
+      "id": "nenhum",
+      "nome": "Nenhum"
+    },
+    {
+      "nivel": 1,
+      "id": "desperto",
+      "nome": "Desperto"
+    },
+    {
+      "nivel": 2,
+      "id": "iniciante",
+      "nome": "Iniciante"
+    },
+    {
+      "nivel": 3,
+      "id": "intermediario",
+      "nome": "Intermediário"
+    },
+    {
+      "nivel": 4,
+      "id": "avancado",
+      "nome": "Avançado"
+    },
+    {
+      "nivel": 5,
+      "id": "mestre",
+      "nome": "Mestre"
+    }
+  ]
+}

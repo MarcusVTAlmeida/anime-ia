@@ -1,6 +1,7 @@
 import configuracaoPadrao from './config.json';
 import { obterRespostaSimulada } from '../mocks';
 import { obterAuth } from '../services/firebase';
+import { MAX_CARACTERES_MARCO_OBJETIVO } from '../engine/objetivoCentral';
 
 /**
  * ÚNICO ponto de chamada de IA do app.
@@ -15,7 +16,7 @@ import { obterAuth } from '../services/firebase';
  * O projeto roda no plano Spark e não usa Cloud Functions.
  */
 
-const TIMEOUT_PADRAO_MS = 30000;
+const TIMEOUT_PADRAO_MS = 60000;
 const MAX_TENTATIVAS_REMOTAS = 2;
 
 let falhaRemotaEmitida = false;
@@ -36,7 +37,7 @@ export class ErroIA extends Error {
   }
 }
 
-const LIMITE_VIDA = 20;
+const LIMITE_VIDA = 10;
 const LIMITE_ITENS = 3;
 const MAX_NARRATIVA = 2000;
 const MAX_ESCOLHA = 160;
@@ -70,7 +71,7 @@ export function extrairJSON(bruto) {
   }
 
   if (typeof bruto !== 'string') {
-    throw new ErroIA('A IA não retornou um objeto JSON.');
+    throw new ErroIA('O narrador não retornou uma cena válida.');
   }
 
   let texto = bruto.trim();
@@ -83,13 +84,13 @@ export function extrairJSON(bruto) {
   const fim = texto.lastIndexOf('}');
 
   if (inicio === -1 || fim === -1 || fim <= inicio) {
-    throw new ErroIA('A resposta da IA não contém um objeto JSON.');
+    throw new ErroIA('A resposta do narrador não contém uma cena válida.');
   }
 
   try {
     return JSON.parse(texto.slice(inicio, fim + 1));
   } catch (erro) {
-    throw new ErroIA('A resposta da IA não é um JSON válido.');
+    throw new ErroIA('A resposta do narrador não pôde ser lida.');
   }
 }
 
@@ -263,6 +264,18 @@ export function normalizarMundoResposta(bruto) {
         : null;
   }
 
+  if (Object.prototype.hasOwnProperty.call(bruto, 'objetivoMarco')) {
+    mundo.objetivoMarco =
+      typeof bruto.objetivoMarco === 'string'
+        ? textoLimpo(bruto.objetivoMarco, MAX_CARACTERES_MARCO_OBJETIVO) ||
+          null
+        : null;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(bruto, 'objetivoRetrocesso')) {
+    mundo.objetivoRetrocesso = bruto.objetivoRetrocesso === true;
+  }
+
   if (Object.prototype.hasOwnProperty.call(bruto, 'objetivoConcluido')) {
     mundo.objetivoConcluido = bruto.objetivoConcluido === true;
   }
@@ -308,7 +321,73 @@ export function normalizarMundoResposta(bruto) {
     mundo.eventoId = textoLimpo(eventoId, 80);
   }
 
+  if (Array.isArray(bruto.missoesConcluidas)) {
+    const ids = [
+      ...new Set(
+        bruto.missoesConcluidas
+          .map(id => textoLimpo(id, 80))
+          .filter(Boolean),
+      ),
+    ].slice(0, 5);
+    if (ids.length) {
+      mundo.missoesConcluidas = ids;
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(bruto, 'combate')) {
+    const combateBruto = bruto.combate;
+    if (
+      combateBruto &&
+      typeof combateBruto === 'object' &&
+      !Array.isArray(combateBruto)
+    ) {
+      if (combateBruto.iniciar === true) {
+        const npcId = textoLimpo(
+          combateBruto.npcId ?? combateBruto.id,
+          80,
+        );
+        mundo.combate = { iniciar: true, npcId: npcId || null };
+      } else {
+        mundo.combate = null;
+      }
+    } else if (typeof combateBruto === 'string' && combateBruto.trim()) {
+      mundo.combate = { iniciar: true, npcId: textoLimpo(combateBruto, 80) };
+    } else {
+      mundo.combate = null;
+    }
+  }
+
   return Object.keys(mundo).length ? mundo : null;
+}
+
+function tokensDaEscolha(texto) {
+  return new Set(
+    String(texto || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter(palavra => palavra.length > 2),
+  );
+}
+
+// Considera duas escolhas parecidas quando compartilham a maior parte das
+// palavras (ex.: "Negociar com o inimigo" e "Negociar com o inimigo pela caixa").
+function escolhasParecidas(a, b) {
+  const ta = tokensDaEscolha(a);
+  const tb = tokensDaEscolha(b);
+  if (!ta.size || !tb.size) {
+    return false;
+  }
+  let comuns = 0;
+  ta.forEach(token => {
+    if (tb.has(token)) {
+      comuns += 1;
+    }
+  });
+  const uniao = ta.size + tb.size - comuns;
+  return uniao > 0 && comuns / uniao >= 0.6;
 }
 
 export function validarRespostaIA(bruto, opcoes = {}) {
@@ -317,28 +396,33 @@ export function validarRespostaIA(bruto, opcoes = {}) {
   const limiteItens = Math.max(0, Number(opcoes.limiteItens ?? LIMITE_ITENS));
 
   if (!objeto || typeof objeto !== 'object' || Array.isArray(objeto)) {
-    throw new ErroIA('A resposta da IA não é um objeto.');
+    throw new ErroIA('A resposta do narrador não pôde ser lida.');
   }
 
   const narrativa = textoLimpo(objeto.narrativa, MAX_NARRATIVA);
   if (narrativa.length < 1) {
-    throw new ErroIA('A resposta da IA não contém narrativa.');
+    throw new ErroIA('A resposta do narrador não contém narrativa.');
   }
 
-  const vistos = new Set();
-  const escolhas = Array.isArray(objeto.escolhas)
-    ? objeto.escolhas
-        .slice(0, 3)
-        .map(escolha => textoLimpo(escolha, MAX_ESCOLHA))
-        .filter(escolha => {
-          const chave = escolha.toLowerCase();
-          if (!escolha || vistos.has(chave)) {
-            return false;
-          }
-          vistos.add(chave);
-          return true;
-        })
-    : [];
+  const escolhas = [];
+  if (Array.isArray(objeto.escolhas)) {
+    objeto.escolhas
+      .slice(0, 3)
+      .map(escolha => textoLimpo(escolha, MAX_ESCOLHA))
+      .forEach(escolha => {
+        if (!escolha) {
+          return;
+        }
+        const repetida = escolhas.some(
+          existente =>
+            existente.toLowerCase() === escolha.toLowerCase() ||
+            escolhasParecidas(existente, escolha),
+        );
+        if (!repetida) {
+          escolhas.push(escolha);
+        }
+      });
+  }
 
   if (escolhas.length === 0) {
     escolhas.push('Observar ao redor com atenção.', 'Seguir em frente.');
@@ -475,21 +559,21 @@ function criarErroRemoto(codigo, mensagem, extras = {}) {
 
 function mensagemHttp(status) {
   if (status === 401) {
-    return 'Sua sessão expirou. Entre novamente para usar a IA real.';
+    return 'Sua sessão expirou. Entre novamente para continuar a história.';
   }
   if (status === 402) {
-    return 'A conta da IA está sem créditos. Verifique seu plano ou faturamento.';
+    return 'O narrador está indisponível no momento. Tente novamente mais tarde.';
   }
   if (status === 413) {
-    return 'O pedido para a IA ficou grande demais. Tente uma ação mais curta.';
+    return 'A ação ficou grande demais para ser narrada. Tente algo mais curto.';
   }
   if (status === 429) {
-    return 'Muitas requisições à IA. Aguarde alguns instantes e tente novamente.';
+    return 'Muitas cenas estão sendo narradas agora. Aguarde alguns instantes e tente novamente.';
   }
   if (status >= 500) {
-    return 'O serviço de IA está indisponível no momento. Tente novamente mais tarde.';
+    return 'O narrador está indisponível no momento. Tente novamente mais tarde.';
   }
-  return `Não foi possível falar com a IA (HTTP ${status}).`;
+  return `Não foi possível conectar ao narrador. Tente novamente em instantes.`;
 }
 
 function montarMensagensRemotas(payload) {
@@ -515,7 +599,7 @@ async function obterIdTokenProxy() {
     if (!usuario || typeof usuario.getIdToken !== 'function') {
       throw criarErroRemoto(
         'auth',
-        'Entre na sua conta para usar a IA real.',
+        'Entre na sua conta para continuar a história.',
       );
     }
 
@@ -523,7 +607,7 @@ async function obterIdTokenProxy() {
     if (typeof token !== 'string' || !token.trim()) {
       throw criarErroRemoto(
         'auth',
-        'Sua sessão expirou. Entre novamente para usar a IA real.',
+        'Sua sessão expirou. Entre novamente para continuar a história.',
       );
     }
 
@@ -534,7 +618,7 @@ async function obterIdTokenProxy() {
     }
     throw criarErroRemoto(
       'auth',
-      'Entre na sua conta para usar a IA real.',
+      'Entre na sua conta para continuar a história.',
       { causa: erro },
     );
   }
@@ -548,12 +632,17 @@ async function chamarRemotoUmaVez(payload, config) {
   if (typeof fetch !== 'function') {
     throw criarErroRemoto(
       'rede',
-      'Não foi possível falar com a IA. Verifique sua conexão.',
+      'Não foi possível conectar ao narrador. Verifique sua conexão.',
     );
   }
 
+  // Desafio semanal: sem limite de tempo para tecer a história. Normal/RPG:
+  // orçamento de ~1 minuto configurável em config.timeoutMs.
+  const semLimite = payload?.perfil === 'desafio';
   const controller =
-    typeof AbortController === 'function' ? new AbortController() : null;
+    !semLimite && typeof AbortController === 'function'
+      ? new AbortController()
+      : null;
   const timeoutMs = Math.max(
     1000,
     Number(config.timeoutMs) || TIMEOUT_PADRAO_MS,
@@ -576,6 +665,7 @@ async function chamarRemotoUmaVez(payload, config) {
       body: JSON.stringify({
         messages: montarMensagensRemotas(payload),
         tarefa: payload.tarefa || 'turno',
+        perfil: semLimite ? 'desafio' : 'normal',
       }),
       signal: controller ? controller.signal : undefined,
     });
@@ -592,7 +682,7 @@ async function chamarRemotoUmaVez(payload, config) {
     } catch (erro) {
       throw criarErroRemoto(
         'formato',
-        'A IA respondeu em um formato inválido. Tente novamente.',
+        'O narrador enviou uma resposta confusa. Tente novamente.',
       );
     }
 
@@ -621,7 +711,7 @@ async function chamarRemotoUmaVez(payload, config) {
     } catch (erro) {
       throw criarErroRemoto(
         'formato',
-        'A IA respondeu em um formato inválido. Tente novamente.',
+        'O narrador enviou uma resposta confusa. Tente novamente.',
         { causa: erro },
       );
     }
@@ -632,12 +722,12 @@ async function chamarRemotoUmaVez(payload, config) {
     if (erro?.name === 'AbortError') {
       throw criarErroRemoto(
         'timeout',
-        'A IA demorou demais para responder. Tente novamente.',
+        'O narrador demorou demais para responder. Tente novamente.',
       );
     }
     throw criarErroRemoto(
       'rede',
-      'Não foi possível falar com a IA. Verifique sua conexão.',
+      'Não foi possível conectar ao narrador. Verifique sua conexão.',
       { causa: erro },
     );
   } finally {
@@ -692,7 +782,7 @@ async function chamarRemoto(payload, config) {
   throw criarErroRemoto(
     ultimoErro?.codigo || 'rede',
     ultimoErro?.message ||
-      'Não foi possível falar com a IA. Verifique sua conexão.',
+      'Não foi possível conectar ao narrador. Verifique sua conexão.',
     { status: ultimoErro?.status, causa: ultimoErro },
   );
 }
@@ -715,7 +805,7 @@ export async function gerarTurno(payload = {}) {
 
   if (!proxyUrl) {
     const erro = new ErroIA(
-      'A IA real não está configurada. Verifique a URL do proxy.',
+      'A narração não está configurada neste aparelho.',
     );
     erro.remoto = true;
     erro.codigo = 'config';
@@ -731,8 +821,16 @@ export async function gerarTurno(payload = {}) {
     return await chamarRemoto(payload, { ...config, proxyUrl });
   } catch (erro) {
     avisarFalhaRemota(
-      erro?.message || 'Não foi possível concluir a chamada de IA real.',
+      erro?.message || 'Não foi possível concluir a narração.',
     );
+    if (erro?.codigo === 'rede') {
+      try {
+        const fallback = respostaMock(payload);
+        return { ...fallback, fallbackOffline: true, aviso: 'offline' };
+      } catch {
+        // Se o narrador local também falhar, mantém o erro de rede original.
+      }
+    }
     throw erro;
   }
 }

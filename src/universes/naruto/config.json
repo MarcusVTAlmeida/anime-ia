@@ -1,0 +1,541 @@
+{
+  "id": "naruto",
+  "nome": "Naruto",
+  "subtitulo": "Crônicas Ninja",
+  "descricao": "Entre no mundo de Naruto: vilas ocultas, clãs, kekkei genkai, jinchūriki e a Akatsuki. Treine, faça aliados, enfrente inimigos poderosos e lute pelo título de Kage.",
+  "objetivoCentral": "Tornar-se o Kage do país onde mora — Hokage, Kazekage, Mizukage, Raikage ou Tsuchikage, conforme a vila em que vive — pelo caminho que escolher: como herói, anti-herói ou renegado, inclusive como membro da Akatsuki. O título é o objetivo; a moral do caminho fica em aberto.",
+  "objetivoEtapas": [
+    {
+      "id": "missao-e-nome",
+      "titulo": "A missão que faz seu nome",
+      "descricao": "Um rival que também quer o título de Kage sabota uma missão importante. Aceite o desafio, forme alianças com um time e resolva a crise em cena, ganhando seu primeiro reconhecimento público."
+    },
+    {
+      "id": "sombras-e-aliancas",
+      "titulo": "Aliados e sombras",
+      "descricao": "Viaje para outra vila ou fronteira, conquiste aliados e treine uma técnica que o torne digno do título. O rival move suas peças nos bastidores: exponha ou contorne uma traição concreta."
+    },
+    {
+      "id": "crise-na-vila",
+      "titulo": "A crise decisiva",
+      "descricao": "O antagonista provoca uma crise na vila (ataque, golpe político ou cerco) para impedir sua ascensão. Lidere a defesa ou a contraofensiva em cena, com custo real e a vila como testemunha."
+    },
+    {
+      "id": "kage",
+      "titulo": "O chapéu de Kage em cena",
+      "descricao": "No clímax jogável, o rival fica diante de você e da vila: apresente uma escolha decisiva, faça o confronto final e a proclamação como Kage acontecerem em cena (resuma só a preparação), com o preço e as consequências para aliados e rivais.",
+      "requisitoConclusao": {
+        "descricao": "o confronto final e a proclamação como Kage em cena",
+        "grupos": [
+          [
+            "kage"
+          ],
+          [
+            "proclamado",
+            "proclamada",
+            "proclamaram",
+            "nomeado",
+            "nomeada",
+            "nomearam",
+            "coroado",
+            "coroada",
+            "empossado",
+            "empossada",
+            "tornou-se",
+            "tornou se",
+            "assumiu o",
+            "assumiu a",
+            "vestiu o",
+            "recebeu o chapeu",
+            "recebeu o chapéu",
+            "proclaimed",
+            "named",
+            "became",
+            "crowned",
+            "appointed",
+            "nombrado",
+            "nombrada",
+            "nombraron",
+            "coronado",
+            "coronada",
+            "se convirtió",
+            "se convirtio",
+            "asumió",
+            "asumio",
+            "nombró",
+            "nombraron"
+          ]
+        ]
+      }
+    }
+  ],
+  "emoji": "🍥",
+  "cena": "vila",
+  "rotulos": {
+    "fruta": "Kekkei Genkai",
+    "frutaLongo": "Kekkei Genkai",
+    "haki": "Chakra",
+    "arma": "Arma",
+    "moeda": "Ryō",
+    "unidadeRecompensa": "ryō",
+    "grupo": "equipe",
+    "hakiTipos": {
+      "observacao": "Sensor",
+      "armamento": "Controle",
+      "rei": "Reserva"
+    },
+    "inimigoPadrao": "Ninja renegado",
+    "navegante": "Shinobi",
+    "semPoder": "Sem kekkei genkai",
+    "semEnergia": "Sem aptidão para moldar chakra",
+    "maestria": "Maestria"
+  },
+  "tema": {
+    "primaria": "#1F3A5F",
+    "secundaria": "#E87524",
+    "destaque": "#D94E1F",
+    "fundo": "#FBF4EC",
+    "superficie": "#FFFFFF",
+    "texto": "#1F2430",
+    "textoSecundario": "#5B6472",
+    "borda": "#EADFD2",
+    "vida": "#C0392B",
+    "sucesso": "#2E8B57",
+    "aviso": "#D98E04",
+    "dourado": "#E0A526"
+  },
+  "atributos": [
+    {
+      "chave": "forca",
+      "nome": "Força",
+      "descricao": "Potência do taijutsu e capacidade de sustentar combate corpo a corpo."
+    },
+    {
+      "chave": "agilidade",
+      "nome": "Agilidade",
+      "descricao": "Velocidade, reflexos e esquiva para acompanhar ninjas em movimento."
+    },
+    {
+      "chave": "resistencia",
+      "nome": "Resistência",
+      "descricao": "Vitalidade, fôlego e pontos de vida para suportar missões longas."
+    },
+    {
+      "chave": "percepcao",
+      "nome": "Percepção",
+      "descricao": "Notar armadilhas, intenções e assinaturas de chakra ao redor."
+    },
+    {
+      "chave": "carisma",
+      "nome": "Carisma",
+      "descricao": "Liderança, negociação e capacidade de mudar o coração dos outros."
+    }
+  ],
+  "estilosDeLuta": [
+    {
+      "id": "punho-da-folha",
+      "nome": "Punho da Folha",
+      "descricao": "Taijutsu direto e explosivo. Cada golpe usa o corpo inteiro para abrir caminho.",
+      "atributoPrincipal": "forca",
+      "armaInicial": "Manoplas de treino"
+    },
+    {
+      "id": "lamina-da-nevoa",
+      "nome": "Lâmina da Névoa",
+      "descricao": "Kenjutsu preciso com cortes rápidos e passos econômicos. Vence quem encontra a abertura primeiro.",
+      "atributoPrincipal": "agilidade",
+      "armaInicial": "Tantō de treino"
+    },
+    {
+      "id": "passos-da-sombra",
+      "nome": "Passos da Sombra",
+      "descricao": "Movimento silencioso, furtividade e ataques surpresa com ferramentas ninja.",
+      "atributoPrincipal": "percepcao",
+      "armaInicial": "Shuriken de treino"
+    },
+    {
+      "id": "voz-do-hokage",
+      "nome": "Voz do Hokage",
+      "descricao": "Presença, estratégia e palavras que viram a maré. Enfraquece o inimigo antes da luta começar.",
+      "atributoPrincipal": "carisma",
+      "armaInicial": "Kunai de treino"
+    },
+    {
+      "id": "muralha-de-chakra",
+      "nome": "Muralha de Chakra",
+      "descricao": "Defesa paciente e contra-ataques. Aguenta o cerco e devolve o impacto no momento certo.",
+      "atributoPrincipal": "resistencia",
+      "armaInicial": "Bastão de treino"
+    }
+  ],
+  "criacao": {
+    "pontosAtributos": 10,
+    "atributoMin": 3,
+    "atributoMax": 8,
+    "vidaBase": 7,
+    "vidaPorResistencia": 1,
+    "inventarioInicial": [],
+    "inventarioPorEstilo": {
+      "punho-da-folha": [
+        "Ração ninja",
+        "Bandagem",
+        "Cantil de água"
+      ],
+      "lamina-da-nevoa": [
+        "Cantil de água",
+        "Pedra de amolar",
+        "Ração ninja"
+      ],
+      "passos-da-sombra": [
+        "Cantil de água",
+        "Shuriken extra",
+        "Chá verde"
+      ],
+      "voz-do-hokage": [
+        "Cantil de água",
+        "Mapa da Vila",
+        "Ração ninja"
+      ],
+      "muralha-de-chakra": [
+        "Kit de curativos",
+        "Ração ninja",
+        "Cantil de água"
+      ]
+    },
+    "moedaInicial": 12000,
+    "nomeMoeda": "Ryō"
+  },
+  "combate": {
+    "defesaBase": 10,
+    "danoBase": 4,
+    "vidaInimigoPadrao": 16,
+    "defesaInimigoPadrao": 10,
+    "ataqueInimigoPadrao": 1,
+    "danoInimigoPadrao": 2,
+    "nomeInimigoPadrao": "Ninja renegado"
+  },
+  "limites": {
+    "vidaMaxima": 200,
+    "variacaoVidaPorTurno": 10,
+    "itensPorTurno": 3,
+    "itensMaximos": 20,
+    "tamanhoMaximoItem": 48
+  },
+  "nascimento": {
+    "origens": [
+      {
+        "id": "shinobi-vila",
+        "nome": "Shinobi de vila",
+        "peso": 50,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.08,
+        "podeTerFerramenta": true,
+        "descricao": "Ninja nascido em uma das vilas ocultas. Pode aprender ninjutsu, taijutsu e genjutsu; um kekkei genkai hereditário é raro fora de clãs."
+      },
+      {
+        "id": "herdeiro-cla",
+        "nome": "Herdeiro de clã",
+        "peso": 30,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0,
+        "podeTerFerramenta": true,
+        "descricao": "Nasceu em um clã shinobi. Herda o nome e a tradição da família e pode despertar o kekkei genkai da linhagem."
+      },
+      {
+        "id": "jinchuriki",
+        "nome": "Jinchūriki",
+        "peso": 10,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "chanceTecnica": 0.25,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 2,
+          "armamento": 2,
+          "rei": 2
+        },
+        "descricao": "Um dos nove demônios de cauda foi selado em você. Sua reserva de chakra é enorme, mas a besta pode influenciar suas emoções e sonhos."
+      },
+      {
+        "id": "sem-aptidao-ninjutsu",
+        "nome": "Sem aptidão para ninjutsu",
+        "peso": 10,
+        "podeUsarEnergia": false,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": true,
+        "chanceFerramenta": 0.85,
+        "chanceFerramentaDeNome": 0.08,
+        "descricao": "Você tem chakra, mas não consegue moldá-lo para ninjutsu ou genjutsu. Compensa com taijutsu, esforço físico e ferramentas ninja."
+      }
+    ],
+    "clans": [
+      {
+        "id": "uchiha",
+        "nome": "Clã Uchiha",
+        "kekkeiGenkai": [
+          "sharingan"
+        ],
+        "chanceKekkeiGenkai": 0.7,
+        "descricao": "Clã das folhas vermelhas, herdeiro do Sharingan."
+      },
+      {
+        "id": "hyuga",
+        "nome": "Clã Hyūga",
+        "kekkeiGenkai": [
+          "byakugan"
+        ],
+        "chanceKekkeiGenkai": 0.85,
+        "descricao": "Clã nobre de Konoha, herdeiro do Byakugan."
+      },
+      {
+        "id": "senju",
+        "nome": "Clã Senju",
+        "kekkeiGenkai": [
+          "wood-release"
+        ],
+        "chanceKekkeiGenkai": 0.15,
+        "descricao": "Clã fundador de Konoha, conhecido pela vitalidade e pelo Wood Release raro."
+      },
+      {
+        "id": "uzumaki",
+        "nome": "Clã Uzumaki",
+        "kekkeiGenkai": [],
+        "chanceKekkeiGenkai": 0,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 1
+        },
+        "descricao": "Clã de Uzushiogakure conhecido pela reserva de chakra e pela arte dos selos."
+      },
+      {
+        "id": "kaguya",
+        "nome": "Clã Kaguya",
+        "kekkeiGenkai": [
+          "shikotsumyaku"
+        ],
+        "chanceKekkeiGenkai": 0.75,
+        "descricao": "Clã guerreiro que manipula os próprios ossos."
+      },
+      {
+        "id": "yuki",
+        "nome": "Clã Yuki",
+        "kekkeiGenkai": [
+          "ice-release"
+        ],
+        "chanceKekkeiGenkai": 0.8,
+        "descricao": "Clã de Kirigakure que combina água e vento no Ice Release."
+      },
+      {
+        "id": "terumi",
+        "nome": "Clã Terumī",
+        "kekkeiGenkai": [
+          "lava-release",
+          "boil-release"
+        ],
+        "chanceKekkeiGenkai": 0.8,
+        "descricao": "Clã de Kirigakure herdeiro do Lava e Boil Release."
+      },
+      {
+        "id": "nara",
+        "nome": "Clã Nara",
+        "kekkeiGenkai": [],
+        "chanceKekkeiGenkai": 0,
+        "descricao": "Clã de estrategistas de Konoha, mestre das sombras."
+      },
+      {
+        "id": "akimichi",
+        "nome": "Clã Akimichi",
+        "kekkeiGenkai": [],
+        "chanceKekkeiGenkai": 0,
+        "descricao": "Clã de Konoha que expande o corpo com calorias."
+      },
+      {
+        "id": "yamanaka",
+        "nome": "Clã Yamanaka",
+        "kekkeiGenkai": [],
+        "chanceKekkeiGenkai": 0,
+        "descricao": "Clã de Konoha especializado em técnicas mentais."
+      },
+      {
+        "id": "inuzuka",
+        "nome": "Clã Inuzuka",
+        "kekkeiGenkai": [],
+        "chanceKekkeiGenkai": 0,
+        "descricao": "Clã de Konoha que luta ao lado de cães ninja."
+      },
+      {
+        "id": "aburame",
+        "nome": "Clã Aburame",
+        "kekkeiGenkai": [],
+        "chanceKekkeiGenkai": 0,
+        "descricao": "Clã de Konoha que hospeda insetos de chakra."
+      },
+      {
+        "id": "sarutobi",
+        "nome": "Clã Sarutobi",
+        "kekkeiGenkai": [],
+        "chanceKekkeiGenkai": 0,
+        "descricao": "Clã tradicional de Konoha, ligado aos Hokage."
+      },
+      {
+        "id": "hatake",
+        "nome": "Clã Hatake",
+        "kekkeiGenkai": [],
+        "chanceKekkeiGenkai": 0,
+        "descricao": "Clã de Konoha conhecido por suas lâminas e talento."
+      }
+    ],
+    "chanceEnergia": 0.6,
+    "chanceEnergiaReforco": 0.5,
+    "chanceDominio": 0.05,
+    "chanceFerramenta": 0.4,
+    "chanceFerramentaDeNome": 0.04,
+    "tracosRaros": []
+  },
+  "objetivosCriativos": [
+    "Tornar-se o Kage do país onde mora",
+    "Tornar-se Hokage",
+    "Entrar para a Akatsuki e mudar a organização por dentro",
+    "Derrotar Pain e proteger Konohagakure",
+    "Impedir a Quarta Guerra Ninja",
+    "Selar Kaguya Ōtsutsuki",
+    "Dominar o Modo Sábio",
+    "Encontrar e trazer Sasuke de volta",
+    "Derrotar um membro da Akatsuki",
+    "Aprender o Rasengan",
+    "Ficar amigo de Kurama",
+    "Reunir as nove bestas de cauda",
+    "Tornar-se um ninja renegado lendário",
+    "Fundar uma vila oculta própria"
+  ],
+  "compartilhamento": {
+    "downloadUrl": "",
+    "textoConvite": "Baixe o AnimeIA e comece sua própria história."
+  },
+  "textos": {
+    "criacaoIntroducao": "Você acaba de entrar no mundo de Naruto. A história começa agora e muda conforme suas ações e escolhas.",
+    "poderesAjuda": "Você pode nascer como shinobi de vila, herdeiro de clã, jinchūriki ou sem aptidão para ninjutsu. Kekkei genkai, chakra e ferramentas variam conforme a origem.",
+    "boasVindas": "A Vila da Folha nunca dorme, e o mundo shinobi sempre cobra um preço. A sua história começa agora.",
+    "placeholderAcao": "Descreva o que seu personagem faz...",
+    "acaoLivreTitulo": "Ação livre",
+    "narrativaInicialTitulo": "Prólogo",
+    "missaoVazia": "Nenhuma missão anotada no seu diário.",
+    "escolhasTitulo": "O que você faz?",
+    "historicoTitulo": "Diário de missões",
+    "dica": "Suas escolhas mudam o mundo shinobi. Você pode ser herói, anti-herói ou renegado — não existe caminho errado, apenas consequências."
+  },
+  "cenaInicial": {
+    "localId": "konohagakure",
+    "narrativa": "O sol da manhã bate nos telhados de Konohagakure e nas pedras dos rostos esculpidos na montanha. Na entrada da Academia Ninja, alunos correm com mochilas e kunais de treino, enquanto o cheiro de ramen vem da barraca do Teuchi. Kakashi Hatake espera por você debaixo de uma árvore com o livro na mão e um sorriso preguiçoso: o Time 7 precisa de mais alguém para uma missão de escolta, e ninguém explicou direito o que está em jogo. Perto do portão, Naruto Uzumaki discute com Sasuke Uchiha enquanto Sakura Haruno tenta manter a paz. Você tem uma mochila leve, nenhuma reputação e um caminho inteiro pela frente. Ainda.",
+    "escolhas": [
+      "Apresentar-se a Kakashi e perguntar sobre a missão.",
+      "Separar a discussão entre Naruto e Sasuke.",
+      "Conversar com Sakura e descobrir o que o Time 7 já enfrentou."
+    ]
+  },
+  "missoesIniciais": [
+    {
+      "id": "gato-tora",
+      "titulo": "O gato da Senhora Shijimi",
+      "descricao": "Recuperar o gato Tora, que fugiu de novo e está espalhando confusão pelos telhados de Konoha.",
+      "recompensa": "5000 Ryō",
+      "status": "pendente"
+    },
+    {
+      "id": "ponte-de-tazuna",
+      "titulo": "A ponte de Tazuna",
+      "descricao": "Escoltar um construtor até o País das Ondas e proteger a obra contra ninjas renegados.",
+      "recompensa": "12000 Ryō",
+      "status": "pendente"
+    },
+    {
+      "id": "exame-chunin",
+      "titulo": "Inscrição no Exame Chūnin",
+      "descricao": "Entregar os formulários do Exame Chūnin e preparar o Time 7 para a primeira etapa.",
+      "recompensa": "8000 Ryō",
+      "status": "pendente"
+    }
+  ],
+  "arcoInicial": {
+    "antagonista": "Um rival ambicioso pela cadeira de Kage — com aliados no Conselho e ninjas próprios — que sabota missões e espalha rumores para que ninguém mais chegue ao título.",
+    "ganchos": [
+      {
+        "id": "missao-que-faz-nome",
+        "titulo": "A missão que faz seu nome",
+        "vinculos": [
+          "genin",
+          "equipe-original",
+          "independente",
+          "akatsuki"
+        ],
+        "aberturas": [
+          "Em {local}, uma missão de escolta vira emboscada antes do meio-dia: nuvens de fumaça, kunais e gritos. O cliente que vocês protegiam é um mensageiro do Conselho, e ele diz que o comboio foi traído por alguém que quer o título de Kage. Perto de você, um ninja rival observa de cima de um telhado, esperando que você falhe — ou que morra tentando."
+        ],
+        "problemas": [
+          "O comboio foi emboscado por ninjas aliados ao rival que disputa o título de Kage; o mensageiro pode denunciar o golpe se chegar vivo à vila."
+        ],
+        "objetivos": [
+          "Salvar o mensageiro e a missão, aliar-se a um time e provar publicamente que você merece disputar o título de Kage."
+        ],
+        "escolhas": [
+          "Entrar na frente da emboscada e enfrentar os ninjas inimigos.",
+          "Criar um clone ou estratégia para levar o mensageiro por outra rota enquanto você cobre a fuga.",
+          "Convencer o ninja rival no telhado a lutar do seu lado contra quem os traiu.",
+          "Perseguir o líder da emboscada e arrancar dele o nome de quem mandou."
+        ]
+      },
+      {
+        "id": "desafio-da-arena",
+        "titulo": "O desafio na arena",
+        "vinculos": [
+          "genin",
+          "equipe-original",
+          "cla"
+        ],
+        "aberturas": [
+          "A vila inteira lota a arena de {local} para o torneio que decidirá quem representa a vila na próxima missão de fronteira. O rival que também quer o título de Kage manda um recado à sua frente: \"Desista agora e talvez tenha um lugar na minha escolta.\" Do outro lado do campo, o primeiro adversário já acende o chakra."
+        ],
+        "problemas": [
+          "O rival ambicioso quer humilhar você em público e usar o torneio para provar que é o único candidato a Kage."
+        ],
+        "objetivos": [
+          "Vencer o torneio e o confronto direto com o rival, conquistando aliados e o reconhecimento da vila."
+        ],
+        "escolhas": [
+          "Aceitar o desafio do rival na frente de todos e vencer com sua técnica.",
+          "Vencer o torneio sem gastar tudo, guardando forças para o rival.",
+          "Recusar o confronto direto e usar a arena para expor o esquema dele com uma aliada.",
+          "Formar um time com os outros competidores e enfrentar o rival em conjunto."
+        ]
+      },
+      {
+        "id": "golpe-no-conselho",
+        "titulo": "O golpe no Conselho",
+        "vinculos": [
+          "genin",
+          "cla",
+          "independente",
+          "akatsuki"
+        ],
+        "aberturas": [
+          "Você chega a {local} com um relatório que pode mudar a disputa pelo título de Kage. Antes de entrar no Conselho, um ninja mascarado rouba o documento e deixa para trás o símbolo do rival. A reunião começa em uma hora, e o rival já está lá dentro, sorrindo."
+        ],
+        "problemas": [
+          "O rival roubou seu relatório e vai usar a reunião do Conselho para se firmar como sucessor; quem o apoiar antes do voto leva vantagem."
+        ],
+        "objetivos": [
+          "Recuperar a prova, aliar-se a quem ainda pode ouvir você e virar o Conselho contra o rival."
+        ],
+        "escolhas": [
+          "Invadir o esconderijo do rival com um time e recuperar o relatório à força.",
+          "Seguir o mascarado em silêncio até o esconderijo antes de agir.",
+          "Procurar um aliado no Conselho e denunciar o golpe antes da reunião.",
+          "Assumir a missão de fronteira mais perigosa para chegar à reunião com um feito maior."
+        ]
+      }
+    ]
+  }
+}

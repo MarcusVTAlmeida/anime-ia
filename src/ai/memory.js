@@ -18,7 +18,7 @@ import {
  * - mantém também um resumo curto da aventura para evitar histórias circulares.
  */
 
-export const TURNOS_NO_CONTEXTO = 6;
+export const TURNOS_NO_CONTEXTO = 4;
 export const TURNOS_POR_RESUMO = 10;
 export const TURNOS_ARMAZENADOS = 10;
 export const TURNOS_POR_RESUMO_HISTORIA = 4;
@@ -161,6 +161,7 @@ export function registrarAcontecimentos(
     nomeLocal = '',
     frutaNome = '',
     segredoTitulo = '',
+    termos = null,
   } = {},
 ) {
   const base = normalizarMemoria(memoria);
@@ -218,8 +219,9 @@ export function registrarAcontecimentos(
   }
 
   if (alteracoes?.frutaComida && frutaNome) {
+    const termoPoder = termos?.fruta || 'Fruta';
     adicionarFato(
-      `O jogador comeu a ${frutaNome} e não pode comer outra fruta.`,
+      `O jogador obteve ${frutaNome} (${termoPoder.toLowerCase()}) e não pode acumular outra.`,
     );
   }
 
@@ -227,10 +229,17 @@ export function registrarAcontecimentos(
     adicionarFato(`Segredo revelado nesta campanha: ${segredoTitulo}.`);
   }
 
+  const rotulosEnergia = {
+    ...ROTULOS_HAKI,
+    ...((termos && termos.hakiTipos) || {}),
+  };
+  const termoEnergia = termos?.haki || 'Haki';
   Object.entries(alteracoes?.haki || {}).forEach(([chave, nivel]) => {
     if (Number.isFinite(Number(nivel))) {
       adicionarFato(
-        `O Haki de ${ROTULOS_HAKI[chave] || chave} do jogador chegou ao nível ${nivel}.`,
+        `O jogador evoluiu ${termoEnergia} — ${
+          rotulosEnergia[chave] || chave
+        } para o nível ${nivel}.`,
       );
     }
   });

@@ -1,0 +1,575 @@
+{
+  "id": "dragonball",
+  "nome": "Dragon Ball",
+  "subtitulo": "Esferas do Dragão",
+  "descricao": "Entre no mundo de Dragon Ball: as sete Esferas do Dragão, o Exército Red Ribbon, os torneios de artes marciais, os Saiyajins e os deuses da destruição. Reúna as esferas, supere seus limites e realize um desejo que mude seu destino.",
+  "objetivoCentral": "Reunir as sete Esferas do Dragão e realizar um desejo que mude o seu destino — pelo caminho que escolher: como lutador heroico, vilão, mercenário espacial ou agente do Exército Red Ribbon. O desejo e a moral do caminho são escolha do jogador.",
+  "objetivoEtapas": [
+    {
+      "id": "radar-e-rival",
+      "titulo": "O primeiro rastro e o rival",
+      "descricao": "Um caçador de esferas rival rouba ou anuncia a primeira Esfera. Forme uma aliança, persiga-o por terra ou espaço e conquiste a primeira Esfera em cena, com o rival escapando ou jurando voltar."
+    },
+    {
+      "id": "cacada-pelo-universo",
+      "titulo": "Caçada pelo universo",
+      "descricao": "Viaje por pelo menos um lugar distante (cidade, deserto, planeta ou nave) atrás das próximas Esferas. O rival usa capangas ou um exército; enfrente-o ou supere-o em astúcia, com treino e aliados crescendo."
+    },
+    {
+      "id": "duelo-pela-ultima",
+      "titulo": "Duelo pela última Esfera",
+      "descricao": "O antagonista já tem parte das Esferas e desafia você pelo controle das restantes. Enfrente-o ou engane-o em um confronto decisivo em cena e garanta a sétima Esfera, com custo real."
+    },
+    {
+      "id": "desejo",
+      "titulo": "O desejo em cena",
+      "descricao": "No clímax jogável, o caçador rival fica frente a frente com você diante das sete Esferas: apresente uma escolha decisiva, faça o confronto final, invoque Shenlong e realize o desejo em cena (resuma só a preparação), com o preço e a consequência.",
+      "requisitoConclusao": {
+        "descricao": "invocar Shenlong e realizar o desejo em cena",
+        "grupos": [
+          [
+            "shenlong",
+            "dragao",
+            "dragão",
+            "dragon",
+            "dragón"
+          ],
+          [
+            "realizou",
+            "realizo",
+            "realizó",
+            "concedeu",
+            "concedido",
+            "concedió",
+            "concedio",
+            "atendeu",
+            "granted",
+            "fulfilled",
+            "cumprido",
+            "fez o desejo",
+            "fez um desejo",
+            "fez seu desejo",
+            "pronunciou o desejo",
+            "proferiu o desejo",
+            "made a wish",
+            "made his wish",
+            "wish granted",
+            "granted the wish",
+            "hizo el deseo",
+            "hizo su deseo",
+            "pidió el deseo",
+            "pidio el deseo",
+            "concedió el deseo",
+            "cumplió el deseo",
+            "cumplio el deseo"
+          ]
+        ]
+      }
+    }
+  ],
+  "emoji": "🐉",
+  "cena": "esfera",
+  "rotulos": {
+    "fruta": "Transformação",
+    "frutaLongo": "Transformação",
+    "haki": "Ki",
+    "arma": "Arma",
+    "moeda": "Zeni",
+    "unidadeRecompensa": "zeni",
+    "grupo": "equipe",
+    "hakiTipos": {
+      "observacao": "Detecção",
+      "armamento": "Ofensivo",
+      "rei": "Divino"
+    },
+    "inimigoPadrao": "Lutador inimigo",
+    "navegante": "Guerreiro",
+    "semPoder": "Sem transformação",
+    "semEnergia": "Sem Ki utilizável",
+    "maestria": "Maestria"
+  },
+  "tema": {
+    "primaria": "#1B3A6B",
+    "secundaria": "#F27A1A",
+    "destaque": "#D9381E",
+    "fundo": "#FFF8EF",
+    "superficie": "#FFFFFF",
+    "texto": "#1E2430",
+    "textoSecundario": "#5D6675",
+    "borda": "#F0E2D0",
+    "vida": "#C0392B",
+    "sucesso": "#2E8B57",
+    "aviso": "#D98E04",
+    "dourado": "#F2B705"
+  },
+  "atributos": [
+    {
+      "chave": "forca",
+      "nome": "Força",
+      "descricao": "Potência dos golpes e do Ki físico em combate corpo a corpo."
+    },
+    {
+      "chave": "agilidade",
+      "nome": "Agilidade",
+      "descricao": "Velocidade, reflexos e esquiva para acompanhar lutadores supersônicos."
+    },
+    {
+      "chave": "resistencia",
+      "nome": "Resistência",
+      "descricao": "Vitalidade, fôlego e pontos de vida para suportar batalhas longas."
+    },
+    {
+      "chave": "percepcao",
+      "nome": "Percepção",
+      "descricao": "Sentir assinaturas de Ki, prever ataques e enxergar armadilhas."
+    },
+    {
+      "chave": "carisma",
+      "nome": "Carisma",
+      "descricao": "Liderança, negociação e capacidade de inspirar aliados ou enganar inimigos."
+    }
+  ],
+  "estilosDeLuta": [
+    {
+      "id": "punho-do-dragao",
+      "nome": "Punho do Dragão",
+      "descricao": "Combate corpo a corpo explosivo com golpes carregados de Ki. Cada soco abre caminho à força.",
+      "atributoPrincipal": "forca",
+      "armaInicial": "Luvas de treino"
+    },
+    {
+      "id": "lamina-do-guerreiro",
+      "nome": "Lâmina do Guerreiro",
+      "descricao": "Golpes precisos com arma e passos econômicos. Vence quem encontra a abertura primeiro.",
+      "atributoPrincipal": "agilidade",
+      "armaInicial": "Espada de madeira"
+    },
+    {
+      "id": "passos-do-vento",
+      "nome": "Passos do Vento",
+      "descricao": "Movimento rápido, leitura do oponente e ataques surpresa com bastão e agilidade.",
+      "atributoPrincipal": "percepcao",
+      "armaInicial": "Bastão de treino"
+    },
+    {
+      "id": "voz-do-campeao",
+      "nome": "Voz do Campeão",
+      "descricao": "Presença de torneio, estratégia e palavras que viram o ânimo da luta antes do primeiro golpe.",
+      "atributoPrincipal": "carisma",
+      "armaInicial": "Faixa de treino"
+    },
+    {
+      "id": "muralha-de-ki",
+      "nome": "Muralha de Ki",
+      "descricao": "Defesa paciente e contra-ataques. Aguenta o cerco e devolve o impacto no momento certo.",
+      "atributoPrincipal": "resistencia",
+      "armaInicial": "Manoplas de treino"
+    }
+  ],
+  "criacao": {
+    "pontosAtributos": 10,
+    "atributoMin": 3,
+    "atributoMax": 8,
+    "vidaBase": 7,
+    "vidaPorResistencia": 1,
+    "inventarioInicial": [],
+    "inventarioPorEstilo": {
+      "punho-do-dragao": [
+        "Ração de viagem",
+        "Bandagem",
+        "Cantil de água"
+      ],
+      "lamina-do-guerreiro": [
+        "Cantil de água",
+        "Pedra de amolar",
+        "Ração de viagem"
+      ],
+      "passos-do-vento": [
+        "Cantil de água",
+        "Amuleto da sorte",
+        "Chá gelado"
+      ],
+      "voz-do-campeao": [
+        "Cantil de água",
+        "Mapa do mundo",
+        "Ração de viagem"
+      ],
+      "muralha-de-ki": [
+        "Kit de curativos",
+        "Ração de viagem",
+        "Cantil de água"
+      ]
+    },
+    "moedaInicial": 5000,
+    "nomeMoeda": "Zeni"
+  },
+  "combate": {
+    "defesaBase": 10,
+    "danoBase": 4,
+    "vidaInimigoPadrao": 16,
+    "defesaInimigoPadrao": 10,
+    "ataqueInimigoPadrao": 1,
+    "danoInimigoPadrao": 2,
+    "nomeInimigoPadrao": "Lutador inimigo"
+  },
+  "limites": {
+    "vidaMaxima": 200,
+    "variacaoVidaPorTurno": 10,
+    "itensPorTurno": 3,
+    "itensMaximos": 20,
+    "tamanhoMaximoItem": 48
+  },
+  "nascimento": {
+    "origens": [
+      {
+        "id": "terraqueo",
+        "nome": "Terráqueo",
+        "peso": 30,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": true,
+        "chanceFerramenta": 0.45,
+        "descricao": "Nascido na Terra. Pode aprender a manipular Ki com treino e usar a tecnologia das Cápsulas, mas não nasce com transformações raciais."
+      },
+      {
+        "id": "saiyajin",
+        "nome": "Saiyajin",
+        "peso": 22,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 2,
+          "rei": 0
+        },
+        "transformacoesIniciais": [
+          {
+            "id": "super-saiyajin",
+            "chance": 0.25
+          }
+        ],
+        "descricao": "Guerreiro da raça Saiyajin, com cauda e instinto de batalha. Seu Ki cresce a cada luta e pode despertar transformações lendárias."
+      },
+      {
+        "id": "meio-saiyajin",
+        "nome": "Meio-Saiyajin",
+        "peso": 8,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "transformacoesIniciais": [
+          {
+            "id": "super-saiyajin",
+            "chance": 0.15
+          }
+        ],
+        "descricao": "Filho de Saiyajin com terráqueo. Tem potencial explosivo e emoções fortes que podem despertar o Super Saiyajin."
+      },
+      {
+        "id": "namekiano",
+        "nome": "Namekiano",
+        "peso": 8,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "transformacoesIniciais": [
+          {
+            "id": "super-namekiano",
+            "chance": 0.2
+          }
+        ],
+        "descricao": "Nascido em Namek. Tem pele verde, regeneração e técnicas de Namek; pode aumentar o corpo e fundir-se com outros namekianos."
+      },
+      {
+        "id": "android",
+        "nome": "Android",
+        "peso": 7,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "descricao": "Um ser artificial ou ciborgue com energia estável e incansável. Não sente cansaço comum e não desperta transformações raciais."
+      },
+      {
+        "id": "raca-freeza",
+        "nome": "Raça de Freeza",
+        "peso": 6,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 2,
+          "rei": 0
+        },
+        "transformacoesIniciais": [
+          {
+            "id": "forma-dourada",
+            "chance": 0.2
+          }
+        ],
+        "descricao": "Descendente da raça do tirano Freeza. Tem formas de combate versáteis e pode sobreviver no espaço."
+      },
+      {
+        "id": "majin",
+        "nome": "Majin",
+        "peso": 5,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": true,
+        "podeTerFerramenta": true,
+        "energiaInicial": {
+          "observacao": 1,
+          "armamento": 1,
+          "rei": 0
+        },
+        "transformacoesIniciais": [
+          {
+            "id": "super-buu",
+            "chance": 0.15
+          }
+        ],
+        "descricao": "Ser mágico de origem antiga, com corpo elástico, regeneração e um poder destrutivo difícil de controlar."
+      },
+      {
+        "id": "anjo",
+        "nome": "Anjo",
+        "peso": 3,
+        "podeUsarEnergia": true,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": false,
+        "energiaInicial": {
+          "observacao": 2,
+          "armamento": 1,
+          "rei": 1
+        },
+        "descricao": "Aprendiz de anjo ou assistente divino. Tem contato raro com o Ki divino e costuma observar os mortais de cima — ou descer para brincar entre eles."
+      },
+      {
+        "id": "sem-ki",
+        "nome": "Sem aptidão para o Ki",
+        "peso": 11,
+        "podeUsarEnergia": false,
+        "podeTerTecnica": false,
+        "podeTerFerramenta": true,
+        "chanceFerramenta": 0.85,
+        "chanceFerramentaDeNome": 0.08,
+        "descricao": "Você não consegue manipular Ki. Compensa com inteligência, atributos físicos, tecnologia e ferramentas — como os grandes cientistas e estrategistas do universo."
+      }
+    ],
+    "chanceEnergia": 0.5,
+    "chanceEnergiaReforco": 0.4,
+    "chanceDominio": 0.04,
+    "chanceFerramenta": 0.35,
+    "chanceFerramentaDeNome": 0.03,
+    "tracosRaros": [
+      {
+        "id": "cauda-saiyajin",
+        "nome": "Cauda de Saiyajin",
+        "chance": 0.2,
+        "apenasOrigens": [
+          "saiyajin",
+          "meio-saiyajin"
+        ],
+        "descricao": "Você nasceu com a cauda dos Saiyajins. Ela amplia o instinto de luta, mas é um ponto fraco perigoso se for agarrada."
+      },
+      {
+        "id": "potencial-zenkai",
+        "nome": "Potencial Zenkai",
+        "chance": 0.3,
+        "apenasOrigens": [
+          "saiyajin",
+          "meio-saiyajin"
+        ],
+        "descricao": "Depois de sobreviver a um ferimento grave, seu Ki cresce de forma explosiva — o famoso poder Zenkai dos Saiyajins."
+      },
+      {
+        "id": "lenda-saiyajin",
+        "nome": "Lenda Saiyajin",
+        "chance": 0.04,
+        "apenasOrigens": [
+          "saiyajin"
+        ],
+        "tecnicaGarantida": "super-saiyajin-lendario",
+        "descricao": "Uma linhagem rara carrega o poder do Super Saiyajin Lendário, uma força colossal que cresce durante a batalha."
+      },
+      {
+        "id": "sangue-real-freeza",
+        "nome": "Sangue Real de Freeza",
+        "chance": 0.15,
+        "apenasOrigens": [
+          "raca-freeza"
+        ],
+        "descricao": "Você descende da linhagem real da raça de Freeza, com um potencial de transformação acima do comum."
+      },
+      {
+        "id": "nucleo-infinito",
+        "nome": "Núcleo Infinito",
+        "chance": 0.2,
+        "apenasOrigens": [
+          "android"
+        ],
+        "descricao": "Seu gerador interno produz energia constante, permitindo lutar por muito mais tempo que humanos comuns."
+      }
+    ]
+  },
+  "objetivosCriativos": [
+    "Reunir as sete Esferas do Dragão e realizar um desejo",
+    "Tornar-se o lutador mais forte do universo",
+    "Vencer o Torneio de Artes Marciais",
+    "Derrotar o Exército Red Ribbon",
+    "Derrotar Freezer e libertar Namek",
+    "Tornar-se Super Saiyajin",
+    "Participar e vencer o Torneio do Poder",
+    "Treinar com o Mestre Kame",
+    "Dominar o Ki",
+    "Derrotar um Deus da Destruição",
+    "Reviver alguém importante com as Esferas do Dragão",
+    "Fundar uma escola de artes marciais",
+    "Entrar para a Patrulha Galáctica",
+    "Entrar para o Exército de Freeza"
+  ],
+  "compartilhamento": {
+    "downloadUrl": "",
+    "textoConvite": "Baixe o AnimeIA e comece sua própria história."
+  },
+  "textos": {
+    "criacaoIntroducao": "Você acaba de entrar no mundo de Dragon Ball. A história começa agora e muda conforme suas ações e escolhas.",
+    "poderesAjuda": "Você pode nascer como terráqueo, saiyajin, meio-saiyajin, namekiano, android, raça de Freeza, majin, anjo ou sem aptidão para o Ki. Transformações, Ki e ferramentas variam conforme a origem.",
+    "boasVindas": "As Esferas do Dragão estão espalhadas pelo mundo, e todo desejo cobra um preço. A sua história começa agora.",
+    "placeholderAcao": "Descreva o que seu personagem faz...",
+    "acaoLivreTitulo": "Ação livre",
+    "narrativaInicialTitulo": "Prólogo",
+    "missaoVazia": "Nenhuma missão anotada no seu diário.",
+    "escolhasTitulo": "O que você faz?",
+    "historicoTitulo": "Diário de missões",
+    "dica": "Suas escolhas mudam o universo. Você pode ser herói, anti-herói ou vilão — não existe caminho errado, apenas consequências."
+  },
+  "cenaInicial": {
+    "localId": "terra",
+    "narrativa": "O sol nasce sobre as montanhas da Terra e uma esfera laranja com quatro estrelas brilha no capim. Perto do Monte Paozu, Goku treina golpes com o bastão enquanto Bulma ajusta um radar no capô de um carro-cápsula; os dois discutem para onde ir atrás da próxima Esfera do Dragão. Na estrada, um veículo do Exército Red Ribbon some atrás de uma curva, e o Mestre Kame observa de longe com um sorriso desconfiado. Você tem uma mochila leve, nenhum treino formal e um radar que pisca apontando para o horizonte. Ainda.",
+    "escolhas": [
+      "Apresentar-se a Goku e Bulma e perguntar sobre as Esferas do Dragão.",
+      "Seguir o rastro do veículo do Exército Red Ribbon.",
+      "Procurar o Mestre Kame para pedir um treinamento."
+    ]
+  },
+  "missoesIniciais": [
+    {
+      "id": "encontrar-as-esferas",
+      "titulo": "Encontrar as Esferas do Dragão",
+      "descricao": "Seguir o radar e localizar a primeira Esfera do Dragão antes que outro caçador a encontre.",
+      "recompensa": "1500 Zeni",
+      "status": "pendente"
+    },
+    {
+      "id": "torneio-de-artes-marciais",
+      "titulo": "Treinar para o Torneio de Artes Marciais",
+      "descricao": "Preparar o corpo e o Ki para as eliminatórias do torneio.",
+      "recompensa": "3000 Zeni",
+      "status": "pendente"
+    },
+    {
+      "id": "resgate-no-deserto",
+      "titulo": "Resgate no deserto",
+      "descricao": "Um vilarejo perto do deserto pediu ajuda contra uma quadrilha que rouba cargas de cápsulas.",
+      "recompensa": "2000 Zeni",
+      "status": "pendente"
+    }
+  ],
+  "arcoInicial": {
+    "antagonista": "Um caçador de Esferas rival — com exército ou nave própria — que já encontrou parte das Esferas e usa rastreadores para chegar às restantes primeiro.",
+    "ganchos": [
+      {
+        "id": "radar-roubado",
+        "titulo": "O radar quebrado",
+        "vinculos": [
+          "artista-marcial",
+          "equipe-original",
+          "independente",
+          "patrulha",
+          "exercito-freeza"
+        ],
+        "aberturas": [
+          "Em {local}, um caçador de Esferas ferido cai na frente de você com um radar quebrado ainda piscando. \"Dois sinais... ele está vindo\", avisa, antes de desmaiar. No céu, uma nave pequena corta as nuvens em direção ao deserto. Uma Esfera do Dragão brilha fraca dentro da mochila dele — e outra aparece no visor antes de o aparelho apagar."
+        ],
+        "problemas": [
+          "O caçador rival persegue o fugitivo e quer o radar e a Esfera da mochila; sem o radar, achar as outras seis vira uma corrida contra ele."
+        ],
+        "objetivos": [
+          "Proteger o fugitivo, aliar-se a ele, escapar do rival e conquistar a primeira Esfera."
+        ],
+        "escolhas": [
+          "Enfrentar os capangas que descem da nave antes que eles levem o radar.",
+          "Consertar o radar com o fugitivo e decolar juntos atrás da segunda Esfera.",
+          "Entregar a Esfera ao rival como isca e seguir o rastreador dele até o esconderijo.",
+          "Treinar com o fugitivo para dominar seu Ki antes de partir."
+        ]
+      },
+      {
+        "id": "torneio-das-esferas",
+        "titulo": "O torneio das Esferas",
+        "vinculos": [
+          "artista-marcial",
+          "patrulha",
+          "independente",
+          "exercito-freeza"
+        ],
+        "aberturas": [
+          "O torneio de {local} anuncia um prêmio inédito: uma Esfera do Dragão de quatro estrelas. O caçador rival já está inscrito, com uma equipe paga para vencer por qualquer meio. Nos bastidores, ele manda dizer que a Esfera já é dele — e que você pode desistir enquanto ainda consegue andar."
+        ],
+        "problemas": [
+          "O rival quer vencer o torneio para ficar com a Esfera e humilhar qualquer desafiante; os aliados dele estão dispostos a trapacear."
+        ],
+        "objetivos": [
+          "Vencer o torneio, enfrentar o rival no ringue e sair com a Esfera e aliados dispostos a caçar as próximas."
+        ],
+        "escolhas": [
+          "Aceitar o desafio do rival e vencê-lo no ringue.",
+          "Fazer amizade com outro competidor forte e enfrentar a equipe do rival juntos.",
+          "Flagrar a trapaça da equipe do rival e expulsá-los do torneio.",
+          "Trocar o prêmio por uma aposta: se vencer, o rival entrega também uma Esfera que já tem."
+        ]
+      },
+      {
+        "id": "capsula-do-cacador",
+        "titulo": "A cápsula do caçador",
+        "vinculos": [
+          "equipe-original",
+          "patrulha",
+          "independente",
+          "exercito-freeza"
+        ],
+        "aberturas": [
+          "Uma cápsula cai fumegando nos arredores de {local}. Dentro, um mapa estelar e uma Esfera do Dragão roubada. Antes que você se aproxime, uma nave rival pousa e um caçador de armadura desce com um contador de Esferas na mão. \"Essa é minha\", ele diz. \"E as próximas também.\""
+        ],
+        "problemas": [
+          "O caçador rival rastreia a cápsula e já tem metade das Esferas; ele quer a Esfera de dentro e o mapa estelar para chegar primeiro às outras."
+        ],
+        "objetivos": [
+          "Ficar com a Esfera e o mapa estelar, formar uma equipe e levar a caçada para outros planetas antes do rival."
+        ],
+        "escolhas": [
+          "Lutar contra o caçador agora, no claro, antes que os reforços dele cheguem.",
+          "Aceitar a proposta dele de uma trégua até a próxima Esfera — e traí-lo no momento certo.",
+          "Esconder a Esfera na cápsula e decolar com o mapa, deixando-o para trás.",
+          "Chamar um aliado da região e emboscar o caçador quando ele entrar na cidade."
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "versaoBase": "1.0.0",
+  "fonte": "Hunter x Hunter (curadoria)",
+  "ilhas": [
+    {
+      "id": "ilha-da-baleia",
+      "nome": "Ilha da Baleia",
+      "tipo": "Ilha",
+      "regiao": "Mundo Conhecido",
+      "descricao": "Ilha natal de Gon Freecss, com porto de pescadores, morros verdes e a árvore gigante que marca o horizonte. É de onde partem muitos jovens em busca do Exame Hunter.",
+      "perigo": "Baixo",
+      "verificar": false
+    },
+    {
+      "id": "exame-hunter",
+      "nome": "Local do Exame Hunter",
+      "tipo": "Prova",
+      "regiao": "Mundo Conhecido",
+      "descricao": "Local itinerante do Exame Hunter, escolhido a cada ano pela Associação. Florestas, túneis, torres e armadilhas separam os candidatos que sobrevivem dos que desistem.",
+      "perigo": "Alto",
+      "verificar": false
+    },
+    {
+      "id": "torre-do-ceu",
+      "nome": "Torre do Céu",
+      "tipo": "Arena",
+      "regiao": "Mundo Conhecido",
+      "descricao": "A Heavens Arena: uma torre de 200 andares onde lutadores brigam por prêmios em dinheiro e, nos andares superiores, aprendem os princípios do Nen.",
+      "perigo": "Médio",
+      "verificar": false
+    },
+    {
+      "id": "cidade-de-yorknew",
+      "nome": "Cidade de Yorknew",
+      "tipo": "Cidade",
+      "regiao": "Mundo Conhecido",
+      "descricao": "Uma metrópole dominada por mafiosos, leilões secretos e pela Trupe Fantasma. À noite, os letreiros escondem mais acordos do que anúncios.",
+      "perigo": "Alto",
+      "verificar": false
+    },
+    {
+      "id": "ilha-greed",
+      "nome": "Ilha Greed",
+      "tipo": "Ilha",
+      "regiao": "Mundo Conhecido",
+      "descricao": "O mundo dentro do jogo Greed Island, criado com Nen. Cartas, monstros e missões transformam cada dia em uma caçada por tesouros raros.",
+      "perigo": "Alto",
+      "verificar": false
+    },
+    {
+      "id": "quilombo-das-formigas",
+      "nome": "Quilombo das Formigas",
+      "tipo": "Território",
+      "regiao": "NGL",
+      "descricao": "O território das Formigas Quimera: floresta fechada, ninhos subterrâneos e uma hierarquia de predadores que devora tudo para evoluir.",
+      "perigo": "Alto",
+      "verificar": false
+    },
+    {
+      "id": "mansao-zoldyck",
+      "nome": "Mansão Zoldyck",
+      "tipo": "Mansão",
+      "regiao": "Mundo Conhecido",
+      "descricao": "A propriedade da Família Zoldyck, protegida por portões gigantes, criaturas treinadas e empregados leais. Poucos visitantes saem ilesos.",
+      "perigo": "Médio",
+      "verificar": false
+    },
+    {
+      "id": "navio-black-whale",
+      "nome": "Navio Black Whale",
+      "tipo": "Navio",
+      "regiao": "Kakin",
+      "descricao": "O navio colossal que leva os príncipes de Kakin, caçadores e criminosos rumo ao Continente Escuro — e um campo de batalha da Guerra de Sucessão.",
+      "perigo": "Alto",
+      "verificar": false
+    },
+    {
+      "id": "continente-escurido",
+      "nome": "Continente Escuro",
+      "tipo": "Continente",
+      "regiao": "Continente Escuro",
+      "descricao": "O continente além do mapa conhecido, cheio de criaturas gigantescas, tesouros e perigos que desafiam a lógica do Nen. Oficialmente, quase todas as expedições terminam em desastre.",
+      "perigo": "Alto",
+      "verificar": false
+    }
+  ]
+}
