@@ -137,6 +137,7 @@ describe('anúncios: configuração e convite', () => {
     const banners = arvore.root.findAllByType(BannerAd);
     expect(banners).toHaveLength(1);
     expect(banners[0].props.unitId).toBe(TestIds.ADAPTIVE_BANNER);
+    expect(banners[0].props.size).toBe('banner');
     arvore.unmount();
   });
 });

@@ -13,7 +13,10 @@ jest.mock('react-native-google-mobile-ads', () => {
       getConsentInfo: jest.fn(async () => ({ canRequestAds: true })),
     },
     BannerAd: () => null,
-    BannerAdSize: { LARGE_ANCHORED_ADAPTIVE_BANNER: 'large-anchored' },
+    BannerAdSize: {
+      BANNER: 'banner',
+      LARGE_ANCHORED_ADAPTIVE_BANNER: 'large-anchored',
+    },
     TestIds,
     useRewardedInterstitialAd: jest.fn(() => ({
       status: 'loaded',

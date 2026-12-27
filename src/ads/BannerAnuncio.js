@@ -28,7 +28,7 @@ export default function BannerAnuncio({ tema }) {
     >
       <BannerAd
         unitId={BANNER_AD_UNIT_ID}
-        size={BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER}
+        size={BannerAdSize.BANNER}
         onAdFailedToLoad={() => setFalhou(true)}
       />
     </View>
