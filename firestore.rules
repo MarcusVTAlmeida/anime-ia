@@ -38,28 +38,35 @@ service cloud.firestore {
     }
 
     // Ranking do desafio semanal: leitura pública, cada conta grava só o
-    // próprio documento com a própria pontuação.
+    // próprio documento com nome/foto do perfil e a pontuação da conta.
     match /rankingDesafios/{semana}/jogadores/{uid} {
       allow read: if true;
+      allow delete: if request.auth != null && request.auth.uid == uid;
       allow write: if request.auth != null
         && request.auth.uid == uid
+        && request.resource.data.uid == uid
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0
         && request.resource.data.nome.size() <= 30
         && request.resource.data.turnos is int
         && request.resource.data.turnos >= 0
         && request.resource.data.turnos <= 500
-        && request.resource.data.recompensa is number
-        && request.resource.data.recompensa >= 0
-        && request.resource.data.recompensa <= 1000000000000
-        && (!request.resource.data.keys().hasAny(['pontos'])
-          || (request.resource.data.pontos is int
-            && request.resource.data.pontos >= 0
-            && request.resource.data.pontos <= 750))
+        && request.resource.data.pontos is int
+        && request.resource.data.pontos >= 0
+        && request.resource.data.pontos <= 750
         && (!request.resource.data.keys().hasAny(['diasAtivos'])
           || (request.resource.data.diasAtivos is int
             && request.resource.data.diasAtivos >= 0
             && request.resource.data.diasAtivos <= 7))
+        && (!request.resource.data.keys().hasAny(['foto'])
+          || (request.resource.data.foto is string
+            && request.resource.data.foto.size() <= 100000
+            && (request.resource.data.foto == ''
+              || request.resource.data.foto.matches('data:image/.*'))))
+        && (!request.resource.data.keys().hasAny(['recompensa'])
+          || (request.resource.data.recompensa is number
+            && request.resource.data.recompensa >= 0
+            && request.resource.data.recompensa <= 1000000000000))
         && request.resource.data.atualizadoEm is string;
     }
 

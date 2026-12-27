@@ -17,6 +17,7 @@ Se você entra ou cria uma conta, usamos o **Firebase Authentication** (Google)
 para tratar:
 - e-mail;
 - identificador da conta (UID);
+- nome de exibição e foto de perfil (miniatura opcional escolhida na galeria);
 - data de criação/acesso.
 
 Você pode usar o app **sem conta** (“Jogar sem conta”). Nesse caso, os dados
@@ -58,11 +59,13 @@ identificador do início, autor do início, data e, se você estiver com conta,
 seu UID. Esses dados servem apenas para moderação, não são exibidos
 publicamente e não são usados para marketing.
 
-### 1.7 O que não fazemos
+### 1.7 Anúncios (Google AdMob)
+O app exibe anúncios do Google AdMob: um banner na barra inferior e, opcionalmente, um anúncio premiado para continuar a jornada após uma derrota. O SDK do AdMob pode coletar identificador de publicidade, dados do dispositivo e endereço IP para exibir e medir anúncios. Antes de inicializar o SDK, o app usa o formulário de consentimento do Google (UMP) quando exigido. O anúncio premiado é sempre opcional e a recusa a anúncios personalizados não impede o uso do app.
+
+### 1.8 O que não fazemos
 - Não vendemos dados pessoais.
 - Não usamos seus textos para treinar modelos próprios.
-- Não exibimos anúncios nesta versão.
-- Não acessamos contatos, localização, microfone, câmera ou fotos.
+- Não acessamos contatos, localização, microfone ou câmera. A galeria só é aberta quando você escolhe uma foto de perfil.
 
 ## 2. Bases legais (LGPD/GDPR)
 - **Execução de contrato:** fornecer o jogo e sincronizar a conta.
@@ -71,7 +74,8 @@ publicamente e não são usados para marketing.
 - **Consentimento:** publicação de início compartilhado (ação explícita).
 
 ## 3. Compartilhamento
-- **Google Firebase** (autenticação e banco de dados).
+- **Google Firebase** (autenticação, banco de dados e perfil).
+- **Google AdMob** (anúncios), conforme o consentimento aplicável.
 - **Cloudflare** (proxy de IA).
 - **Provedores de modelos de IA** usados pelo proxy.
 - **Autoridades**, se exigido por lei.
@@ -80,8 +84,10 @@ Não há venda ou aluguel de dados.
 
 ## 4. Retenção e exclusão
 - Dados locais: apagados ao remover a aventura ou desinstalar o app.
-- Conta/Firestore: excluídos quando você solicita por e-mail ou apaga os
-  dados no app, conforme o caso.
+- Conta/Firestore: você pode excluir a conta pelo próprio app em Ajustes >
+  Conta, confirmando a senha atual. Isso apaga perfil, dados sincronizados,
+  pontuação no ranking das últimas semanas e dados locais. Se preferir,
+  também é possível solicitar por e-mail.
 - Inícios compartilhados: removidos pelo próprio app ou por solicitação.
 - Telemetria local: apagada ao limpar os dados do app.
 
@@ -110,17 +116,18 @@ Mudanças relevantes serão avisadas no app.
 
 # Privacy Policy — AnimeIA (English)
 
-**Last updated:** December 13, 2026
+**Last updated:** December 27, 2026
 
 AnimeIA is a text-based narrative RPG. This policy explains what data the app
 processes and how to delete it. **Contact:** marcusvta1134@gmail.com
 
 ## Data we process
-- **Account (optional):** email, UID and access dates via Firebase
-  Authentication. You can play as a guest; then data stays on your device.
+- **Account (optional):** email, UID, display name and optional profile photo
+  (a small thumbnail chosen from your gallery) via Firebase Authentication and
+  Cloud Firestore. You can play as a guest; then data stays on your device.
 - **Game content:** character name, stats, health, inventory, Devil Fruit,
   Haki, weapons, bounty, turn history, journal and persistent world.
-- **Shared starts (public):** title, context, author name, opening text and
+- **Shared starts (public):** title, context, author name (account display name or character name / "Navegante"), opening text and
   initial choices. Do not publish personal data there. You can delete your own
   shared start in the app.
 - **AI:** the adventure context is sent to our Cloudflare Workers proxy and to
@@ -130,12 +137,18 @@ processes and how to delete it. **Contact:** marcusvta1134@gmail.com
 - **Reports:** when you report a shared start, we store the reason, optional
   note, start id, start author, date and, if signed in, your UID. Used only for
   moderation; never shown publicly or used for marketing.
-- We do not sell data, show ads, or access contacts, location, microphone,
-  camera or photos.
+- **Ads (Google AdMob):** the app shows a bottom banner and an optional rewarded
+  ad to continue after a defeat. The AdMob SDK may collect advertising ID,
+  device data and IP address to serve and measure ads. Before initializing the
+  SDK, the app uses Google's UMP consent form where required. Rewarded ads are
+  always optional, and declining personalized ads does not block the app.
+- We do not sell data or access contacts, location, microphone or camera. The
+  gallery is only opened when you choose a profile photo.
 
 ## Sharing
-Google Firebase (auth/database), Cloudflare (AI proxy), AI model providers, and
-authorities when legally required.
+Google Firebase (auth/database/profile), Google AdMob (ads, as permitted by
+your consent), Cloudflare (AI proxy), AI model providers, and authorities when
+legally required.
 
 ## Retention and deletion
 Local data is removed with the adventure or by uninstalling the app. To delete

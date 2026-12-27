@@ -163,3 +163,18 @@ Documentação de loja e privacidade:
 Versão atual: **1.0.0** (versionCode 1). O build de release usa a keystore de
 loja quando `ANIMEIA_STORE_FILE` está definido em `~/.gradle/gradle.properties`;
 caso contrário, assina com debug apenas para testes locais.
+
+## Anúncios (AdMob)
+
+- Builds comuns (debug e release de teste) usam os IDs oficiais de teste do
+  Google definidos em `app.json` e `src/ads/adIds.js`.
+- O banner adaptativo fica acima da barra de abas (`src/ads/BannerAnuncio.js`).
+- O intersticial premiado aparece como opção na tela de morte
+  (`src/ads/ConviteAnuncioPremiado.js`); ao ganhar o prêmio, o personagem volta
+  com metade da vida e retoma o combate.
+- Para gerar o APK da Play Store com os IDs reais, crie `admob.local.json` na
+  raiz (ignorado pelo Git) com `appId`, `banner` e `rewardedInterstitial` e rode
+  `node scripts/buildPlayStore.js`. O script troca os IDs apenas durante o
+  build e restaura os arquivos de teste ao final.
+- Ative a mensagem de privacidade (UMP) no AdMob e mantenha
+  `docs/PRIVACIDADE.md` e o Data Safety atualizados antes de publicar.

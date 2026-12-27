@@ -11,6 +11,7 @@
 const estado = {
   auth: null,
   firestore: null,
+  provedorEmail: null,
   usuario: null,
 };
 
@@ -21,6 +22,13 @@ export function configurarFirebase(modulos = {}) {
   if (Object.prototype.hasOwnProperty.call(modulos, 'firestore')) {
     estado.firestore = modulos.firestore || null;
   }
+  if (Object.prototype.hasOwnProperty.call(modulos, 'provedorEmail')) {
+    estado.provedorEmail = modulos.provedorEmail || null;
+  }
+}
+
+export function obterProvedorEmail() {
+  return estado.provedorEmail;
 }
 
 export function firebaseConfigurado() {
@@ -51,5 +59,6 @@ export function observarUsuarioFirebase(callback) {
 export function redefinirFirebase() {
   estado.auth = null;
   estado.firestore = null;
+  estado.provedorEmail = null;
   estado.usuario = null;
 }

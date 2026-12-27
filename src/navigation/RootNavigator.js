@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import CriacaoScreen from '../screens/CriacaoScreen';
+import ContaScreen from '../screens/ContaScreen';
 import LoginScreen from '../screens/LoginScreen';
 import { acessoRapidoAtivo } from '../services/acessoRapido';
 import { useIdioma } from '../i18n';
@@ -75,6 +76,22 @@ export default function RootNavigator() {
             title: t('nav.criar'),
             headerStyle: { backgroundColor: tema.fundo },
             headertintColor: tema.acento || tema.primaria,
+            headerTitleStyle: { fontWeight: '800', color: tema.texto },
+            contentStyle: { backgroundColor: tema.fundo },
+          };
+        }}
+      />
+      <Stack.Screen
+        name="Conta"
+        component={ContaScreen}
+        initialParams={{ universoId: UNIVERSO_PADRAO }}
+        options={({ route }) => {
+          const universo = getUniverso(route.params?.universoId);
+          const tema = obterTema(universo);
+          return {
+            title: t('conta.title'),
+            headerStyle: { backgroundColor: tema.fundo },
+            headerTintColor: tema.acento || tema.primaria,
             headerTitleStyle: { fontWeight: '800', color: tema.texto },
             contentStyle: { backgroundColor: tema.fundo },
           };

@@ -12,6 +12,7 @@ import {
 } from './src/services/audio';
 import { registrarEvento } from './src/services/telemetria';
 import { flushSincronizacoesPendentes } from './src/services/worldStorage';
+import { iniciarAnuncios } from './src/ads/ads';
 import {
   assinarAparencia,
   obterAparenciaAtual,
@@ -61,6 +62,7 @@ export default function App() {
 
   useEffect(() => {
     registrarEvento('app_open');
+    iniciarAnuncios();
     let ativo = true;
     carregarPreferenciasAudio()
       .then(() => {

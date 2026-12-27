@@ -5,6 +5,7 @@ import {
   firebaseConfigurado,
   obterAuth,
   obterFirestore,
+  obterProvedorEmail,
   obterUsuarioFirebase,
 } from './firebase';
 import {
@@ -19,6 +20,9 @@ import {
 } from './gameStorage';
 import { carregarMundo, salvarMundo } from './worldStorage';
 import { listarUniversos } from '../universes';
+import { limparCachePerfil, obterPerfil } from './perfil';
+import { desativarAcessoRapido } from './acessoRapido';
+import { chaveDaSemana } from './desafioSemanal';
 
 /**
  * Autenticação por e-mail/senha.
@@ -45,6 +49,10 @@ const MENSAGENS_ERRO = {
     'O login por e-mail ainda não está disponível.',
   'auth/configuration-not-found':
     'A conta online ainda não está disponível neste aparelho.',
+  'auth/requires-recent-login':
+    'Por segurança, confirme sua senha atual para continuar.',
+  'auth/invalid-password': 'Senha atual incorreta.',
+  'auth/missing-current-password': 'Informe sua senha atual.',
 };
 
 const CHAVE_DONO_LOCAL = '@anime-ia/firebase/dono-local';
@@ -135,6 +143,11 @@ async function sincronizarConta() {
   try {
     const usuario = obterUsuarioFirebase();
     await prepararCacheDoUsuario(usuario?.uid);
+    try {
+      await obterPerfil({ atualizar: true });
+    } catch {
+      // Perfil online é opcional para o turno continuar.
+    }
     await processarPendencias();
     const locais = await coletarDadosLocais();
     const remotos = await sincronizarAposLogin(locais);
@@ -275,26 +288,148 @@ export async function sair() {
   try {
     await obterAuth()().signOut();
     configurarUsuarioFirebase(null);
+    limparCachePerfil();
     return { ok: true };
   } catch (erro) {
     return retornoErro(erro);
   }
 }
 
-export async function excluirConta() {
+function instanciaAuth() {
+  try {
+    const auth = obterAuth();
+    return typeof auth === 'function' ? auth() : auth;
+  } catch {
+    return null;
+  }
+}
+
+function usuarioConectado() {
+  return instanciaAuth()?.currentUser || obterUsuarioFirebase() || null;
+}
+
+async function reautenticarComSenha(usuario, senhaAtual) {
+  if (!String(senhaAtual || '')) {
+    const erro = new Error('Informe sua senha atual.');
+    erro.code = 'auth/missing-current-password';
+    throw erro;
+  }
+  const provedor = obterProvedorEmail();
+  if (
+    !provedor?.credential ||
+    typeof usuario?.reauthenticateWithCredential !== 'function'
+  ) {
+    const erro = new Error('Reautenticação indisponível.');
+    erro.code = 'auth/requires-recent-login';
+    throw erro;
+  }
+  const credencial = provedor.credential(usuario.email, String(senhaAtual));
+  await usuario.reauthenticateWithCredential(credencial);
+}
+
+function retornoRecente(erro) {
+  if (
+    String(erro?.code || '').includes('requires-recent-login') ||
+    erro?.code === 'auth/requires-recent-login'
+  ) {
+    return {
+      ok: false,
+      requerLoginRecente: true,
+      codigo: 'auth/requires-recent-login',
+      mensagem: MENSAGENS_ERRO['auth/requires-recent-login'],
+    };
+  }
+  return null;
+}
+
+export async function alterarEmail(novoEmail, senhaAtual) {
   if (!authDisponivel()) {
     return {
       ok: false,
-      mensagem: 'Exclusão de conta disponível apenas com uma conta conectada.',
+      codigo: 'firebase/nao-configurado',
+      mensagem:
+        'A conta online ainda não está disponível aqui. Continue no modo local.',
     };
   }
-
+  const email = String(novoEmail || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return {
+      ok: false,
+      codigo: 'auth/invalid-email',
+      mensagem: MENSAGENS_ERRO['auth/invalid-email'],
+    };
+  }
   try {
-    const auth = obterAuth()();
-    const usuario = auth?.currentUser || obterUsuarioFirebase();
+    const usuario = usuarioConectado();
     if (!usuario?.uid) {
       return { ok: false, mensagem: 'Nenhuma conta conectada.' };
     }
+    await reautenticarComSenha(usuario, senhaAtual);
+    if (typeof usuario.updateEmail !== 'function') {
+      const erro = new Error('Atualização de e-mail indisponível.');
+      erro.code = 'auth/unavailable';
+      throw erro;
+    }
+    await usuario.updateEmail(email);
+    return { ok: true, email };
+  } catch (erro) {
+    return retornoRecente(erro) || retornoErro(erro);
+  }
+}
+
+export async function alterarSenha(senhaAtual, novaSenha) {
+  if (!authDisponivel()) {
+    return {
+      ok: false,
+      codigo: 'firebase/nao-configurado',
+      mensagem:
+        'A conta online ainda não está disponível aqui. Continue no modo local.',
+    };
+  }
+  const nova = String(novaSenha || '');
+  if (nova.length < 6) {
+    return {
+      ok: false,
+      codigo: 'auth/weak-password',
+      mensagem: MENSAGENS_ERRO['auth/weak-password'],
+    };
+  }
+  try {
+    const usuario = usuarioConectado();
+    if (!usuario?.uid) {
+      return { ok: false, mensagem: 'Nenhuma conta conectada.' };
+    }
+    await reautenticarComSenha(usuario, senhaAtual);
+    if (typeof usuario.updatePassword !== 'function') {
+      const erro = new Error('Atualização de senha indisponível.');
+      erro.code = 'auth/unavailable';
+      throw erro;
+    }
+    await usuario.updatePassword(nova);
+    return { ok: true };
+  } catch (erro) {
+    return retornoRecente(erro) || retornoErro(erro);
+  }
+}
+
+export async function excluirConta(senhaAtual) {
+  if (!authDisponivel()) {
+    return {
+      ok: false,
+      mensagem:
+        'Exclusão de conta disponível apenas com uma conta conectada.',
+    };
+  }
+
+  const usuario = usuarioConectado();
+  if (!usuario?.uid) {
+    return { ok: false, mensagem: 'Nenhuma conta conectada.' };
+  }
+
+  try {
+    // Reautentica antes de apagar qualquer dado: sem isso o Firestore poderia
+    // ser limpo e a conta continuar existindo.
+    await reautenticarComSenha(usuario, senhaAtual);
 
     const db = obterFirestore()?.();
     if (db) {
@@ -339,26 +474,53 @@ export async function excluirConta() {
       } catch {
         // Inícios sem índice/regra ficam para remoção manual.
       }
+      // Remove a pontuação pública das últimas semanas (temporadas guardadas).
+      const semanas = new Set();
+      const agora = new Date();
+      for (let i = 0; i <= 8; i += 1) {
+        semanas.add(
+          chaveDaSemana(
+            new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - i * 7, 12),
+          ),
+        );
+      }
+      for (const semana of semanas) {
+        try {
+          await db
+            .collection('rankingDesafios')
+            .doc(semana)
+            .collection('jogadores')
+            .doc(usuario.uid)
+            .delete();
+        } catch {
+          // Ranking de outra semana pode não existir.
+        }
+      }
     }
 
     if (typeof usuario.delete === 'function') {
       await usuario.delete();
     }
     configurarUsuarioFirebase(null);
+    limparCachePerfil();
+    await desativarAcessoRapido();
+    try {
+      const chaves = await AsyncStorage.getAllKeys();
+      const locais = (Array.isArray(chaves) ? chaves : []).filter(chave =>
+        String(chave).startsWith('@anime-ia/'),
+      );
+      if (locais.length) {
+        await Promise.all(locais.map(chave => AsyncStorage.removeItem(chave)));
+      }
+    } catch {
+      // Sem armazenamento local para limpar.
+    }
     return { ok: true };
   } catch (erro) {
-    if (
-      String(erro?.code || '').includes('requires-recent-login') ||
-      erro?.code === 'auth/requires-recent-login'
-    ) {
-      return {
-        ok: false,
-        requerLoginRecente: true,
-        mensagem:
-          'Por segurança, saia e entre novamente na conta antes de excluí-la.',
-      };
-    }
-    return retornoErro(erro);
+    return (
+      retornoRecente(erro) ||
+      retornoErro(erro)
+    );
   }
 }
 

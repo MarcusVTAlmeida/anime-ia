@@ -47,8 +47,12 @@ import { sugerirEventoProcedural } from '../engine/procedural';
 import { eventoRepetido, normalizarEventos } from '../engine/eventLog';
 import { obterIdiomaGlobal, traduzir, traduzirLivre } from '../i18n';
 import { salvarEpilogoPendente } from '../services/firebaseSync';
-import { enviarPontuacaoDesafio } from '../services/rankingDesafio';
-import { obterRegistroTemporada, registrarParticipacaoTemporada } from '../services/temporadaDesafio';
+import {
+  enviarPontuacaoDesafio,
+  registrarTurnoDaSemana,
+} from '../services/rankingDesafio';
+import { obterPerfil } from '../services/perfil';
+import { registrarParticipacaoTemporada } from '../services/temporadaDesafio';
 import { registrarDiaJogado } from '../services/sequencia';
 import { registrarEvento } from '../services/telemetria';
 import {
@@ -343,30 +347,31 @@ function inicioCampanhaDesafio(campanha) {
   return Boolean(campanha?.inicio?.desafio && campanha?.inicio?.semana);
 }
 
-// Todo turno marca o dia na chama; se já existe resultado no desafio da
-// semana, a pontuação é reenviada com o bônus de constância atualizado.
+// Todo turno marca o dia na chama. No Desafio semanal, cada turno concluído
+// soma 1 ao total da conta (qualquer personagem/história) e reenvia a
+// pontuação com o perfil público do usuário.
 async function registrarTurnoNoRanking({ personagem, campanha, mundo }) {
-  const inicio = campanha?.inicio;
-  const resumo = await registrarDiaJogado();
-  let registro = null;
-  if (inicioCampanhaDesafio(campanha)) {
-    registro = await registrarParticipacaoTemporada({
-      semana: inicio.semana,
-      personagem,
-      campanha,
-      mundo,
+  try {
+    const resumo = await registrarDiaJogado();
+    if (!inicioCampanhaDesafio(campanha)) {
+      return;
+    }
+    const semana = resumo.semana;
+    try {
+      await registrarParticipacaoTemporada({ semana, personagem, campanha, mundo });
+    } catch {
+      // Registro local da temporada é opcional.
+    }
+    await registrarTurnoDaSemana(semana);
+    const perfil = await obterPerfil();
+    await enviarPontuacaoDesafio({
+      semana,
+      diasAtivos: resumo.diasNaSemana,
+      perfil,
     });
-  } else {
-    registro = await obterRegistroTemporada(resumo.semana);
+  } catch {
+    // O ranking é opcional e nunca bloqueia o turno.
   }
-  if (!registro || !registro.turnos) {
-    return;
-  }
-  await enviarPontuacaoDesafio({
-    semana: registro.semana || inicio?.semana || resumo.semana,
-    registro,
-    diasAtivos: resumo.diasNaSemana,
-  });
 }
 
 function limitarMudancasDaAbertura(mundoResposta) {
@@ -718,6 +723,8 @@ export function GameProvider({ universoId, personagemId, children }) {
   const [salvandoMissoes, setSalvandoMissoes] = useState(false);
   const [preparandoAbertura, setPreparandoAbertura] = useState(false);
   const [modeloResposta, setModeloResposta] = useState(null);
+  const [causaPendente, setCausaPendente] = useState(null);
+  const [finalizando, setFinalizando] = useState(false);
   const turnoEmAndamento = useRef(false);
 
   useEffect(() => {
@@ -746,41 +753,36 @@ export function GameProvider({ universoId, personagemId, children }) {
         if (personagemSalvo.vida <= 0) {
           const causa =
             campanhaCarregada?.causaMorte ||
-            'A jornada terminou antes de um novo registro.';
-          const texto =
-            campanhaCarregada?.epilogo ||
-            construirEpilogoLocal({
-              universo,
-              personagem: personagemSalvo,
-              mundo: mundoCarregado,
-              causa,
-            });
+            (mundoCarregado?.combate?.inimigo?.nome
+              ? `Derrota em combate contra ${mundoCarregado.combate.inimigo.nome}`
+              : 'A jornada chegou ao fim.');
 
-          await salvarEpilogoPendente({
-            universoId,
-            personagemId: personagemSalvo.id,
-            personagemNome: personagemSalvo.nome,
-            causaMorte: causa,
-            texto,
-            criadoEm: new Date().toISOString(),
-          });
-          await removerPersonagem(personagemSalvo.id);
-          await removerMundo(universoId, personagemSalvo.id);
+          if (campanhaCarregada?.epilogo) {
+            await removerPersonagem(personagemSalvo.id);
+            await removerMundo(universoId, personagemSalvo.id);
+          }
 
           if (!ativo) {
             return;
           }
 
-          const campanhaFinal = campanhaComEpilogo(
-            campanhaCarregada ||
-              criarCampanha({ universo, personagem: personagemSalvo }),
-            texto,
-            causa,
-          );
+          const campanhaBase = campanhaCarregada
+            ? prepararCampanhaPersistida(
+                campanhaCarregada,
+                universo,
+                personagemSalvo,
+              )
+            : criarCampanha({ universo, personagem: personagemSalvo });
+          const mundoNormalizado =
+            mundoCarregado && universo.knowledge?.normalizarMundo
+              ? universo.knowledge.normalizarMundo(mundoCarregado)
+              : mundoCarregado;
 
+          // A morte fica pendente até a escolha (reviver com anúncio ou aceitar o fim).
+          setCausaPendente(causa);
           setPersonagem(personagemSalvo);
-          setCampanha(campanhaFinal);
-          setMundo(mundoCarregado || null);
+          setCampanha(campanhaBase);
+          setMundo(mundoNormalizado || null);
           return;
         }
 
@@ -933,6 +935,12 @@ export function GameProvider({ universoId, personagemId, children }) {
       if (campanha.epilogo) {
         setErroTurno(
           'A jornada deste personagem terminou. Comece uma nova história.',
+        );
+        return { ok: false };
+      }
+      if (personagem.vida <= 0) {
+        setErroTurno(
+          'Você caiu. Escolha continuar com um anúncio ou aceitar o fim.',
         );
         return { ok: false };
       }
@@ -1118,45 +1126,27 @@ export function GameProvider({ universoId, personagemId, children }) {
 
         if (morreu) {
           const causa = `Derrota em combate contra ${nomeInimigoFinal}`;
-          const textoEpilogo = await gerarTextoEpilogo({
-            universo,
-            universoId,
-            personagem: personagemFinal,
-            campanha: campanhaAtualizada.campanha,
-            mundo: mundoFinal,
-            causa,
-          });
-          await salvarEpilogoPendente({
-            universoId,
-            personagemId: personagemFinal.id,
-            personagemNome: personagemFinal.nome,
-            causaMorte: causa,
-            texto: textoEpilogo,
-            criadoEm: new Date().toISOString(),
-          });
-          await removerPersonagem(personagemFinal.id);
-          await removerMundo(universoId, personagemFinal.id);
-
-          const campanhaFinal = campanhaComEpilogo(
-            campanhaAtualizada.campanha,
-            textoEpilogo,
-            causa,
-          );
+          await Promise.all([
+            salvarPersonagem(personagemFinal),
+            salvarCampanha(campanhaAtualizada.campanha),
+            mundoFinal
+              ? salvarMundo(universoId, personagemFinal.id, mundoFinal)
+              : Promise.resolve(),
+          ]);
+          setCausaPendente(causa);
           setPersonagem(personagemFinal);
-          setCampanha(campanhaFinal);
+          setCampanha(campanhaAtualizada.campanha);
           setMundo(mundoFinal);
 
           return {
             ok: true,
-            narrativa: textoEpilogo,
+            narrativa,
             escolhas: [],
             combate: mundoFinal?.combate || null,
             recompensa,
+            mortePendente: true,
             aviso: null,
-            avisos: [
-              ...avisos,
-              'A jornada deste personagem terminou. Comece uma nova história.',
-            ],
+            avisos,
           };
         }
 
@@ -1768,50 +1758,42 @@ export function GameProvider({ universoId, personagemId, children }) {
         }
 
         const causa = `Ação final: ${acao}`;
-        const textoEpilogo = await gerarTextoEpilogo({
-          universo,
-          universoId,
+        registrarTurnoNoRanking({
           personagem: aplicado.personagem,
           campanha: campanhaAtualizada.campanha,
           mundo: mundoFinal,
-          causa,
-        });
+        }).catch(() => {});
 
-        await salvarEpilogoPendente({
-          universoId,
-          personagemId: aplicado.personagem.id,
-          personagemNome: aplicado.personagem.nome,
-          causaMorte: causa,
-          texto: textoEpilogo,
-          criadoEm: new Date().toISOString(),
-        });
+        const salvamentosMorte = [
+          salvarPersonagem(aplicado.personagem),
+          salvarCampanha(campanhaAtualizada.campanha),
+        ];
+        if (mundoFinal) {
+          salvamentosMorte.push(
+            salvarMundo(universoId, personagem.id, mundoFinal),
+          );
+        }
+        await Promise.all(salvamentosMorte);
 
-        await removerPersonagem(aplicado.personagem.id);
-        await removerMundo(universoId, aplicado.personagem.id);
-
-        const campanhaFinal = campanhaComEpilogo(
-          campanhaAtualizada.campanha,
-          textoEpilogo,
-          causa,
-        );
-
+        setCausaPendente(causa);
         setPersonagem(aplicado.personagem);
-        setCampanha(campanhaFinal);
+        setCampanha(campanhaAtualizada.campanha);
         if (mundoFinal) {
           setMundo(mundoFinal);
         }
 
         return {
           ok: true,
-          narrativa: textoEpilogo,
+          narrativa: narrativaTurno,
           escolhas: [],
+          combate: mundoFinal?.combate || null,
+          mortePendente: true,
           aviso: resposta.aviso || null,
           avisos: [
             ...(resposta.aviso ? [resposta.aviso] : []),
             ...aplicado.avisos,
             ...campanhaAtualizada.avisos,
             ...avisosMundo,
-            'A jornada deste personagem terminou. Comece uma nova história.',
           ],
         };
       } catch (erro) {
@@ -1829,6 +1811,127 @@ export function GameProvider({ universoId, personagemId, children }) {
     },
     [universo, universoId, personagem, campanha, mundo, pensando],
   );
+
+  const mortePendente = Boolean(
+    personagem && campanha && !campanha.epilogo && personagem.vida <= 0,
+  );
+
+  const aceitarFim = useCallback(async () => {
+    if (
+      !universo ||
+      !personagem ||
+      !campanha ||
+      campanha.epilogo ||
+      personagem.vida > 0
+    ) {
+      return { ok: false };
+    }
+    setFinalizando(true);
+    try {
+      const causa = causaPendente || 'A jornada chegou ao fim.';
+      const textoEpilogo = await gerarTextoEpilogo({
+        universo,
+        universoId,
+        personagem,
+        campanha,
+        mundo,
+        causa,
+      });
+      await salvarEpilogoPendente({
+        universoId,
+        personagemId: personagem.id,
+        personagemNome: personagem.nome,
+        causaMorte: causa,
+        texto: textoEpilogo,
+        criadoEm: new Date().toISOString(),
+      });
+      await removerPersonagem(personagem.id);
+      await removerMundo(universoId, personagem.id);
+
+      const campanhaFinal = campanhaComEpilogo(campanha, textoEpilogo, causa);
+      setCampanha(campanhaFinal);
+      setCausaPendente(null);
+      return { ok: true, narrativa: textoEpilogo };
+    } catch (erro) {
+      const mensagem = mensagemDeErro(
+        erro,
+        'Não foi possível encerrar a história agora. Tente novamente.',
+      );
+      setErroTurno(mensagem);
+      return { ok: false, aviso: mensagem };
+    } finally {
+      setFinalizando(false);
+    }
+  }, [universo, universoId, personagem, campanha, mundo, causaPendente]);
+
+  const reviverComAnuncio = useCallback(async () => {
+    if (
+      !universo ||
+      !personagem ||
+      !campanha ||
+      campanha.epilogo ||
+      personagem.vida > 0
+    ) {
+      return { ok: false };
+    }
+    const vidaMaxima = Math.max(1, Number(personagem.vidaMaxima) || 1);
+    const vidaNova = Math.max(1, Math.ceil(vidaMaxima / 2));
+    const personagemRevivido = {
+      ...personagem,
+      vida: Math.min(vidaMaxima, Math.max(personagem.vida, vidaNova)),
+    };
+    const combate = mundo?.combate;
+    const retomarCombate = Boolean(
+      combate &&
+        combate.inimigo &&
+        !combate.ativo &&
+        combate.resultado === 'derrota',
+    );
+    const mundoRevivido = mundo
+      ? {
+          ...mundo,
+          ...(retomarCombate
+            ? {
+                combate: {
+                  ...combate,
+                  ativo: true,
+                  resultado: null,
+                  respiroUsado: true,
+                },
+              }
+            : {}),
+        }
+      : null;
+    const avisoRevive =
+      'Você se recusa a cair. O fôlego volta aos poucos; a jornada continua.';
+    const campanhaRevivida = {
+      ...campanha,
+      narrativaAtual: campanha.narrativaAtual
+        ? `${campanha.narrativaAtual}\n\n${avisoRevive}`
+        : avisoRevive,
+    };
+
+    try {
+      await Promise.all([
+        salvarPersonagem(personagemRevivido),
+        salvarCampanha(campanhaRevivida),
+        mundoRevivido
+          ? salvarMundo(universoId, personagemRevivido.id, mundoRevivido)
+          : Promise.resolve(),
+      ]);
+    } catch {
+      return { ok: false };
+    }
+
+    setPersonagem(personagemRevivido);
+    setCampanha(campanhaRevivida);
+    if (mundoRevivido) {
+      setMundo(mundoRevivido);
+    }
+    setCausaPendente(null);
+    setErroTurno(null);
+    return { ok: true };
+  }, [universo, universoId, personagem, campanha, mundo]);
 
   const alternarMissao = useCallback(
     async missaoId => {
@@ -2085,6 +2188,10 @@ export function GameProvider({ universoId, personagemId, children }) {
       salvandoMissoes,
       preparandoAbertura,
       modeloResposta,
+      mortePendente,
+      finalizando,
+      aceitarFim,
+      reviverComAnuncio,
       executarTurno,
       executarAcaoCombate,
       editarPersonagem,
@@ -2108,6 +2215,10 @@ export function GameProvider({ universoId, personagemId, children }) {
       salvandoMissoes,
       preparandoAbertura,
       modeloResposta,
+      mortePendente,
+      finalizando,
+      aceitarFim,
+      reviverComAnuncio,
       executarTurno,
       executarAcaoCombate,
       editarPersonagem,

@@ -17,8 +17,9 @@ import {
   obterMinhaPosicao,
   pontosDoDesafio,
   pontuacaoDoJogador,
+  registrarTurnoDaSemana,
+  obterTurnosDaSemana,
 } from '../src/services/rankingDesafio';
-import { registrarParticipacaoTemporada } from '../src/services/temporadaDesafio';
 
 function criarFirestoreRanking() {
   const docs = new Map();
@@ -221,73 +222,86 @@ describe('chama diária', () => {
   });
 });
 
-describe('ranking com pontos e bônus', () => {
+describe('ranking por conta (usuário)', () => {
   const SEMANA = '2026-W52';
+  const PERFIL = {
+    uid: 'u1',
+    nome: 'Marcus',
+    foto: 'data:image/jpeg;base64,AAA',
+  };
 
-  test('envia a pontuação com bônus usando o resolvedor do Firestore', async () => {
+  test('envia a pontuação com nome e foto do usuário, somando os turnos da semana', async () => {
     const fake = criarFirestoreRanking();
     configurarFirebase({ auth: () => ({}), firestore: fake.firestore });
     configurarUsuarioFirebase({ uid: 'u1', email: 'a@b.com' });
 
+    await registrarTurnoDaSemana(SEMANA);
+    await registrarTurnoDaSemana(SEMANA);
     const resultado = await enviarPontuacaoDesafio({
       semana: SEMANA,
-      personagem: { nome: 'Rina', nivel: 2, vida: 5 },
-      campanha: { memoria: { totalTurnos: 12 } },
-      mundo: { jogador: { recompensa: 500 } },
       diasAtivos: 3,
+      perfil: PERFIL,
     });
 
-    expect(resultado).toEqual({ ok: true });
+    expect(resultado.ok).toBe(true);
     expect(fake.docs.get(`${SEMANA}/u1`)).toMatchObject({
-      nome: 'Rina',
-      turnos: 12,
-      diasAtivos: 3,
-      pontos: 16,
       uid: 'u1',
+      nome: 'Marcus',
+      foto: PERFIL.foto,
+      turnos: 2,
+      diasAtivos: 3,
+      pontos: 3,
     });
   });
 
-  test('usa o melhor registro local sem reduzir a pontuação', async () => {
+  test('turnos acumulam por conta e recomeçam na semana seguinte', async () => {
+    await registrarTurnoDaSemana(SEMANA);
+    await registrarTurnoDaSemana(SEMANA);
+    expect(await obterTurnosDaSemana(SEMANA)).toBe(2);
+
+    await registrarTurnoDaSemana('2026-W53');
+    expect(await obterTurnosDaSemana('2026-W53')).toBe(1);
+    expect(await obterTurnosDaSemana(SEMANA)).toBe(0);
+  });
+
+  test('foto inválida ou grande demais não vai para o ranking', () => {
+    expect(
+      pontuacaoDoJogador({
+        turnos: 1,
+        diasAtivos: 0,
+        perfil: { nome: 'A', foto: 'foto-invalida' },
+      }).foto,
+    ).toBe('');
+    const gigante = `data:image/jpeg;base64,${'a'.repeat(100001)}`;
+    expect(
+      pontuacaoDoJogador({
+        turnos: 1,
+        diasAtivos: 0,
+        perfil: { nome: 'A', foto: gigante },
+      }).foto,
+    ).toBe('');
+  });
+
+  test('sem turnos ou sem conta conectada não tenta gravar', async () => {
     const fake = criarFirestoreRanking();
     configurarFirebase({ auth: () => ({}), firestore: fake.firestore });
+
     configurarUsuarioFirebase({ uid: 'u1' });
-
-    const melhor = await registrarParticipacaoTemporada({
+    const semTurnos = await enviarPontuacaoDesafio({
       semana: SEMANA,
-      personagem: { nome: 'Rina', nivel: 3, vida: 8 },
-      campanha: { memoria: { totalTurnos: 20 } },
-      mundo: { jogador: { recompensa: 5000 } },
+      diasAtivos: 2,
+      perfil: PERFIL,
     });
-    expect(melhor.semana).toBe(SEMANA);
+    expect(semTurnos).toEqual({ ok: false, motivo: 'sem-turnos' });
 
-    await enviarPontuacaoDesafio({
-      semana: SEMANA,
-      registro: melhor,
-      diasAtivos: 5,
-    });
-
-    expect(fake.docs.get(`${SEMANA}/u1`)).toMatchObject({
-      nome: 'Rina',
-      turnos: 20,
-      nivel: 3,
-      recompensa: 5000,
-      diasAtivos: 5,
-      pontos: 30,
-    });
-  });
-
-  test('sem conta conectada não tenta gravar', async () => {
-    const fake = criarFirestoreRanking();
-    configurarFirebase({ auth: () => ({}), firestore: fake.firestore });
     configurarUsuarioFirebase(null);
-
-    const resultado = await enviarPontuacaoDesafio({
+    const semConta = await enviarPontuacaoDesafio({
       semana: SEMANA,
-      personagem: { nome: 'Rina' },
-      campanha: { memoria: { totalTurnos: 5 } },
-      mundo: { jogador: { recompensa: 10 } },
+      turnos: 5,
+      diasAtivos: 2,
+      perfil: PERFIL,
     });
-    expect(resultado).toEqual({ ok: false, motivo: 'sem-conta' });
+    expect(semConta).toEqual({ ok: false, motivo: 'sem-conta' });
     expect(fake.docs.size).toBe(0);
   });
 
@@ -317,11 +331,20 @@ describe('ranking com pontos e bônus', () => {
     }
     fake.docs.set(
       `${SEMANA}/u1`,
-      jogadorFake('u1', 30, { nome: 'Rina', diasAtivos: 4 }),
+      jogadorFake('u1', 30, {
+        nome: 'Marcus',
+        foto: PERFIL.foto,
+        diasAtivos: 4,
+      }),
     );
 
     const minha = await obterMinhaPontuacao(SEMANA);
-    expect(minha).toMatchObject({ uid: 'u1', nome: 'Rina', pontos: 30 });
+    expect(minha).toMatchObject({
+      uid: 'u1',
+      nome: 'Marcus',
+      foto: PERFIL.foto,
+      pontos: 30,
+    });
     expect(minha.diasAtivos).toBe(4);
 
     const posicao = await obterMinhaPosicao(SEMANA, minha.pontos);
@@ -347,18 +370,19 @@ describe('ranking com pontos e bônus', () => {
     const minha = await obterMinhaPontuacao(SEMANA);
     expect(minha.pontos).toBe(9);
     expect(minha.diasAtivos).toBe(0);
+    expect(minha.foto).toBe('');
   });
 
-  test('pontuação pura usa registro quando fornecido', () => {
+  test('pontuação pura usa perfil e dias ativos', () => {
     const pontos = pontuacaoDoJogador({
-      registro: { nome: 'Rina', turnos: 10, recompensa: 2000, nivel: 4 },
+      turnos: 10,
       diasAtivos: 2,
+      perfil: { nome: 'Marcus', foto: '' },
     });
     expect(pontos).toMatchObject({
-      nome: 'Rina',
+      nome: 'Marcus',
+      foto: '',
       turnos: 10,
-      recompensa: 2000,
-      nivel: 4,
       diasAtivos: 2,
       pontos: 12,
     });

@@ -12,7 +12,7 @@
  * Plano Spark: apenas Authentication e Firestore (sem Cloud Functions).
  */
 
-import { getAuth } from '@react-native-firebase/auth';
+import { getAuth, EmailAuthProvider } from '@react-native-firebase/auth';
 import { getFirestore } from '@react-native-firebase/firestore';
 import { configurarFirebase } from '../services/firebase';
 
@@ -20,6 +20,7 @@ try {
   configurarFirebase({
     auth: () => getAuth(),
     firestore: () => getFirestore(),
+    provedorEmail: EmailAuthProvider,
   });
 } catch (erro) {
   // Sem configuração nativa o app continua no modo local/mock.

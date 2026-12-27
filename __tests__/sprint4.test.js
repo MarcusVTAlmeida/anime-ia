@@ -31,20 +31,17 @@ test('inícios com 5 denúncias somem da lista pública', async () => {
   expect(lista.map(item => item.id)).toEqual(['a', 'c']);
 });
 
-test('pontuação do desafio usa turnos, recompensa e nível', () => {
+test('pontuação do desafio usa turnos e dias ativos do usuário', () => {
   const pontos = pontuacaoDoJogador({
-    personagem: { nome: 'Rina', nivel: 3, vida: 7 },
-    campanha: { memoria: { totalTurnos: 12 } },
-    mundo: { jogador: { recompensa: 250000 } },
+    turnos: 12,
     diasAtivos: 2,
+    perfil: { nome: 'Marcus', foto: '' },
   });
 
   expect(pontos).toEqual({
-    nome: 'Rina',
+    nome: 'Marcus',
+    foto: '',
     turnos: 12,
-    recompensa: 250000,
-    nivel: 3,
-    vida: 7,
     diasAtivos: 2,
     pontos: 14,
   });

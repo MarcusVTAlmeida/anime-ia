@@ -1,5 +1,36 @@
 /* eslint-env jest */
 
+jest.mock('react-native-google-mobile-ads', () => {
+  const TestIds = {
+    ADAPTIVE_BANNER: 'ca-app-pub-3940256099942544/9214589741',
+    REWARDED_INTERSTITIAL: 'ca-app-pub-3940256099942544/5354046379',
+  };
+  return {
+    __esModule: true,
+    default: () => ({ initialize: jest.fn(async () => []) }),
+    AdsConsent: {
+      gatherConsent: jest.fn(async () => ({ canRequestAds: true })),
+      getConsentInfo: jest.fn(async () => ({ canRequestAds: true })),
+    },
+    BannerAd: () => null,
+    BannerAdSize: { LARGE_ANCHORED_ADAPTIVE_BANNER: 'large-anchored' },
+    TestIds,
+    useRewardedInterstitialAd: jest.fn(() => ({
+      status: 'loaded',
+      error: null,
+      earnedReward: false,
+      show: jest.fn(),
+      load: jest.fn(),
+      retry: jest.fn(),
+      destroy: jest.fn(),
+    })),
+  };
+});
+
+jest.mock('react-native-image-picker', () => ({
+  launchImageLibrary: jest.fn(async () => ({ didCancel: true })),
+}));
+
 jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,

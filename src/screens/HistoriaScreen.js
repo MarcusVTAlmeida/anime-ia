@@ -47,6 +47,7 @@ import {
 import { useIdioma } from '../i18n';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 import CartaoMomento from '../ui/CartaoMomento';
+import ConviteAnuncioPremiado from '../ads/ConviteAnuncioPremiado';
 import { tocarEfeito } from '../services/audio';
 
 function TelaStatus({ tema, children }) {
@@ -74,6 +75,10 @@ export default function HistoriaScreen({ navigation }) {
     erroTurno,
     semConexao,
     preparandoAbertura,
+    mortePendente,
+    finalizando,
+    aceitarFim,
+    reviverComAnuncio,
     executarTurno,
     executarAcaoCombate,
     usarItem,
@@ -518,6 +523,70 @@ export default function HistoriaScreen({ navigation }) {
           style={estilos.botaoStatus}
         />
       </TelaStatus>
+    );
+  }
+
+  if (mortePendente) {
+    return (
+      <SafeAreaView
+        style={[estilos.tela, { backgroundColor: tema.fundo }]}
+        edges={['left', 'right']}
+      >
+        <ScrollView
+          contentContainerStyle={estilos.conteudo}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={estilos.cabecalho}>
+            <View style={estilos.cabecalhoInfo}>
+              <Rotulo tema={tema}>{tr('FIM DA JORNADA')}</Rotulo>
+              <Text style={[estilos.local, { color: tema.texto }]}>
+                {personagem.nome}
+              </Text>
+            </View>
+            <Etiqueta
+              texto={tr('CAIU')}
+              cor={tema.vida}
+              fundo={comAlfa(tema.vida, 0.1)}
+            />
+          </View>
+
+          <Cartao tema={tema} destaque style={estilos.narrativa}>
+            <Text style={[estilos.tituloMorte, { color: tema.texto }]}>
+              {t('morte.title')}
+            </Text>
+            <Text
+              style={[
+                estilos.textoMorte,
+                { color: tema.textoSecundario },
+              ]}
+            >
+              {t('morte.text')}
+            </Text>
+
+            {erroTurno ? (
+              <Text style={[estilos.erroMorte, { color: tema.vida }]}>
+                {erroTurno}
+              </Text>
+            ) : null}
+
+            <ConviteAnuncioPremiado
+              tema={tema}
+              onRecompensa={reviverComAnuncio}
+            />
+
+            <Botao
+              titulo={
+                finalizando ? t('morte.finishing') : t('morte.accept')
+              }
+              tema={tema}
+              tipo="secundario"
+              onPress={aceitarFim}
+              desabilitado={finalizando}
+              style={estilos.botaoStatus}
+            />
+          </Cartao>
+        </ScrollView>
+      </SafeAreaView>
     );
   }
 
@@ -1947,5 +2016,21 @@ const estilos = StyleSheet.create({
   },
   combateBotaoTexto: {
     fontSize: FONTE.corpo,
+  },
+  tituloMorte: {
+    fontSize: FONTE.titulo,
+    fontWeight: '900',
+    letterSpacing: -0.3,
+    marginBottom: ESPACO.sm,
+  },
+  textoMorte: {
+    fontSize: FONTE.corpo,
+    lineHeight: 23,
+  },
+  erroMorte: {
+    fontSize: FONTE.pequena,
+    lineHeight: 18,
+    fontWeight: '700',
+    marginTop: ESPACO.md,
   },
 });

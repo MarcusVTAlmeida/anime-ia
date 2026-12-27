@@ -242,7 +242,7 @@ test('IA inicia combate e turnos seguintes são resolvidos pelo motor sem chamar
   );
 });
 
-test('derrota em combate encerra a aventura e salva epílogo pendente', async () => {
+test('derrota em combate fica pendente e aceitar o fim salva o epílogo', async () => {
   const { personagem, campanha, mundo } = criarSessaoBase();
   personagem.vida = 1;
   // Sem o respiro disponível para testar a derrota definitiva.
@@ -276,6 +276,16 @@ test('derrota em combate encerra a aventura e salva epílogo pendente', async ()
 
   expect(resultado.ok).toBe(true);
   expect(ultimoContexto.personagem.vida).toBe(0);
+  expect(ultimoContexto.mortePendente).toBe(true);
+  expect(ultimoContexto.campanha.epilogo).toBeFalsy();
+  expect(await carregarPersonagem(personagem.id)).not.toBeNull();
+  expect(await carregarMundo('onepiece', personagem.id)).not.toBeNull();
+
+  await ReactTestRenderer.act(async () => {
+    await ultimoContexto.aceitarFim();
+  });
+
+  expect(ultimoContexto.mortePendente).toBe(false);
   expect(ultimoContexto.campanha.epilogo).toBeTruthy();
   expect(ultimoContexto.campanha.epilogo).toMatch(/jornada.*terminou/i);
   expect(await carregarPersonagem(personagem.id)).toBeNull();

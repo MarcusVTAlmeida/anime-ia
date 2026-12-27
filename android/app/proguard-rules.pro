@@ -20,3 +20,7 @@
 -keep class io.invertase.firebase.** { *; }
 -keep class app.notifee.** { *; }
 -dontwarn com.facebook.**
+
+# Google Mobile Ads / UMP (consentimento)
+-keep class com.google.android.gms.internal.consent_sdk.** { *; }
+-keep class com.google.android.gms.ads.** { *; }

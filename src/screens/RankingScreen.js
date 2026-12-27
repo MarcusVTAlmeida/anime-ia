@@ -29,6 +29,7 @@ import {
   TituloSecao,
 } from '../ui/components';
 import { ESPACO, FONTE, RAIO, comAlfa, elevacao, obterTema } from '../ui/tema';
+import Avatar from '../ui/Avatar';
 
 const CORES_MEDALHA = ['#C9A227', '#8C98A4', '#B4763B'];
 const CHAMA_PADRAO = {
@@ -42,20 +43,6 @@ const CHAMA_PADRAO = {
 function formatarNumero(valor) {
   const n = Math.round(Number(valor) || 0);
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-}
-
-function bonusDoJogador(jogador) {
-  return Math.min(5, Number(jogador?.diasAtivos) || 0) * 10;
-}
-
-function detalheDoJogador(t, jogador) {
-  const chave =
-    Number(jogador?.turnos) === 1 ? 'ranking.detailOne' : 'ranking.detail';
-  return t(chave, {
-    nivel: jogador.nivel,
-    turnos: jogador.turnos,
-    bonus: bonusDoJogador(jogador),
-  });
 }
 
 export default function RankingScreen({ navigation, route }) {
@@ -346,6 +333,12 @@ export default function RankingScreen({ navigation, route }) {
                       </Text>
                     )}
                   </View>
+                  <Avatar
+                    nome={jogador.nome}
+                    foto={jogador.foto}
+                    tamanho={40}
+                    tema={tema}
+                  />
                   <View style={estilos.info}>
                     <View style={estilos.nomeLinha}>
                       <Text
@@ -362,14 +355,6 @@ export default function RankingScreen({ navigation, route }) {
                         />
                       ) : null}
                     </View>
-                    <Text
-                      style={[
-                        estilos.detalhe,
-                        { color: tema.textoSecundario },
-                      ]}
-                    >
-                      {detalheDoJogador(t, jogador)}
-                    </Text>
                   </View>
                   <View style={estilos.pontos}>
                     <Text style={[estilos.pontosNumero, { color: tema.texto }]}>
@@ -404,13 +389,26 @@ export default function RankingScreen({ navigation, route }) {
               },
             ]}
           >
+            <Avatar
+              nome={minhaPontuacao.nome}
+              foto={minhaPontuacao.foto}
+              tamanho={40}
+              tema={tema}
+            />
             <View style={estilos.info}>
-              <Text style={[estilos.nome, { color: tema.texto }]}>
-                {t('ranking.yours')} · {minhaPontuacao.nome}
-              </Text>
-              <Text style={[estilos.detalhe, { color: tema.textoSecundario }]}>
-                {detalheDoJogador(t, minhaPontuacao)}
-              </Text>
+              <View style={estilos.nomeLinha}>
+                <Text
+                  numberOfLines={1}
+                  style={[estilos.nome, { color: tema.texto }]}
+                >
+                  {minhaPontuacao.nome}
+                </Text>
+                <Etiqueta
+                  texto={t('ranking.you')}
+                  cor={tema.acento || tema.primaria}
+                  fundo={comAlfa(tema.acento || tema.primaria, 0.12)}
+                />
+              </View>
             </View>
             <View style={estilos.pontos}>
               <Text style={[estilos.pontosNumero, { color: tema.texto }]}>
@@ -611,11 +609,6 @@ const estilos = StyleSheet.create({
     fontSize: FONTE.corpo,
     fontWeight: '800',
     flexShrink: 1,
-  },
-  detalhe: {
-    fontSize: 11,
-    marginTop: 2,
-    lineHeight: 15,
   },
   pontos: {
     alignItems: 'flex-end',

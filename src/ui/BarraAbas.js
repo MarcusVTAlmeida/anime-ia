@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Text from './Texto';
 import { comAlfa } from './tema';
+import BannerAnuncio from '../ads/BannerAnuncio';
 
 /**
  * Barra de abas desenhada pelo app: ícones vetoriais, alvo de toque de
@@ -22,14 +23,20 @@ export default function BarraAbas({ state, descriptors, navigation, tema }) {
   return (
     <View
       style={[
-        estilos.barra,
+        estilos.rodape,
         {
           backgroundColor: tema.superficie,
           borderTopColor: tema.borda,
-          paddingBottom: Math.max(insets.bottom, 8),
         },
       ]}
     >
+      <BannerAnuncio tema={tema} />
+      <View
+        style={[
+          estilos.barra,
+          { paddingBottom: Math.max(insets.bottom, 8) },
+        ]}
+      >
       {rotas.map(rota => {
         const opcoes = descriptors[rota.key]?.options || {};
         const focado = rota.key === rotaFocada;
@@ -84,15 +91,18 @@ export default function BarraAbas({ state, descriptors, navigation, tema }) {
           </Pressable>
         );
       })}
+      </View>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
+  rodape: {
+    borderTopWidth: 1,
+  },
   barra: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    borderTopWidth: 1,
     paddingTop: 6,
     paddingHorizontal: 6,
   },

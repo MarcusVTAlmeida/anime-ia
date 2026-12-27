@@ -1,8 +1,12 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { obterFirestore, obterUsuarioFirebase } from './firebase';
 import { BONUS_POR_DIA, DIAS_DE_BONUS } from './sequencia';
+import { chaveDaSemana } from './desafioSemanal';
+import { obterPerfil, LIMITE_FOTO } from './perfil';
 
 const COLECAO = 'rankingDesafios';
 const LIMITE_CONSULTA = 50;
+const CHAVE_PROGRESSO = '@anime-ia/ranking-progresso-semana';
 export const LIMITE_RANKING = 20;
 
 function numero(valor) {
@@ -15,7 +19,9 @@ function numero(valor) {
 function banco() {
   try {
     const firestore = obterFirestore();
-    return typeof firestore === 'function' ? firestore() || null : firestore || null;
+    return typeof firestore === 'function'
+      ? firestore() || null
+      : firestore || null;
   } catch {
     return null;
   }
@@ -31,48 +37,82 @@ export function pontosDoDesafio({ turnos, diasAtivos } = {}) {
   return Math.round(base * (1 + BONUS_POR_DIA * dias));
 }
 
-export function pontuacaoDoJogador({
-  personagem,
-  campanha,
-  mundo,
-  registro,
-  diasAtivos = 0,
-} = {}) {
-  const dias = Math.min(7, numero(diasAtivos));
-  const turnos = numero(registro ? registro.turnos : campanha?.memoria?.totalTurnos);
-  const recompensa = numero(
-    registro ? registro.recompensa : mundo?.jogador?.recompensa,
-  );
-  const nivel = Math.max(
-    1,
-    numero(registro ? registro.nivel : personagem?.nivel) || 1,
-  );
-  const nome = String(
-    (registro ? registro.nome : personagem?.nome) || 'Navegante',
-  ).slice(0, 30);
-
-  return {
-    nome,
-    turnos,
-    recompensa,
-    nivel,
-    vida: numero(personagem?.vida),
-    diasAtivos: dias,
-    pontos: pontosDoDesafio({ turnos, diasAtivos: dias }),
-  };
+function fotoSegura(foto) {
+  return typeof foto === 'string' &&
+    foto.startsWith('data:image/') &&
+    foto.length <= LIMITE_FOTO
+    ? foto
+    : '';
 }
 
 /**
- * Envia (ou atualiza) a pontuação do jogador no desafio da semana.
+ * Pontuação semanal da conta (não do personagem): nome e foto vêm do perfil
+ * do usuário; os turnos são o total acumulado da conta no Desafio semanal.
+ */
+export function pontuacaoDoJogador({ turnos, diasAtivos = 0, perfil } = {}) {
+  const totalTurnos = numero(turnos);
+  const dias = Math.min(7, numero(diasAtivos));
+  return {
+    nome: String(perfil?.nome || 'Navegante').slice(0, 30),
+    foto: fotoSegura(perfil?.foto),
+    turnos: totalTurnos,
+    diasAtivos: dias,
+    pontos: pontosDoDesafio({ turnos: totalTurnos, diasAtivos: dias }),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Progresso semanal local por conta: cada turno concluído no Desafio semanal
+// soma 1, independente de qual personagem/história está em jogo.
+// shortcut: contador local por aparelho; em dois aparelhos o último a jogar
+// pode sobrescrever o total. Migrar para incremento atômico se necessário.
+// ---------------------------------------------------------------------------
+async function lerProgresso() {
+  try {
+    const bruto = await AsyncStorage.getItem(CHAVE_PROGRESSO);
+    const dados = bruto ? JSON.parse(bruto) : null;
+    return dados && typeof dados === 'object' ? dados : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function obterTurnosDaSemana(semana = chaveDaSemana()) {
+  const dados = await lerProgresso();
+  return dados.semana === semana ? numero(dados.turnos) : 0;
+}
+
+async function registrarTurnoLocal(semana) {
+  const dados = await lerProgresso();
+  const total = dados.semana === semana ? numero(dados.turnos) + 1 : 1;
+  try {
+    await AsyncStorage.setItem(
+      CHAVE_PROGRESSO,
+      JSON.stringify({ semana, turnos: total }),
+    );
+  } catch {
+    // Sem armazenamento, o turno não entra no ranking.
+  }
+  return total;
+}
+
+let filaProgresso = Promise.resolve();
+
+export function registrarTurnoDaSemana(semana = chaveDaSemana()) {
+  const tarefa = filaProgresso.then(() => registrarTurnoLocal(semana));
+  filaProgresso = tarefa.catch(() => {});
+  return tarefa;
+}
+
+/**
+ * Envia (ou atualiza) a pontuação da conta no desafio da semana.
  * Requer conta: convidados continuam jogando, mas não entram no ranking.
  */
 export async function enviarPontuacaoDesafio({
   semana,
-  personagem,
-  campanha,
-  mundo,
-  registro,
   diasAtivos = 0,
+  perfil = null,
+  turnos = null,
 } = {}) {
   const db = banco();
   const usuario = obterUsuarioFirebase();
@@ -81,12 +121,20 @@ export async function enviarPontuacaoDesafio({
     return { ok: false, motivo: 'sem-conta' };
   }
 
+  const perfilUsuario =
+    perfil && perfil.uid === usuario.uid ? perfil : await obterPerfil();
+  const totalTurnos =
+    turnos !== null && turnos !== undefined
+      ? numero(turnos)
+      : await obterTurnosDaSemana(semana);
+  if (totalTurnos <= 0) {
+    return { ok: false, motivo: 'sem-turnos' };
+  }
+
   const pontos = pontuacaoDoJogador({
-    personagem,
-    campanha,
-    mundo,
-    registro,
+    turnos: totalTurnos,
     diasAtivos,
+    perfil: perfilUsuario,
   });
 
   try {
@@ -103,7 +151,7 @@ export async function enviarPontuacaoDesafio({
         },
         { merge: true },
       );
-    return { ok: true };
+    return { ok: true, pontos };
   } catch {
     return { ok: false, motivo: 'rede' };
   }
@@ -124,7 +172,9 @@ function existe(doc) {
     return false;
   }
   const valor = doc.exists;
-  return typeof valor === 'function' ? Boolean(valor.call(doc)) : Boolean(valor);
+  return typeof valor === 'function'
+    ? Boolean(valor.call(doc))
+    : Boolean(valor);
 }
 
 function jogadorDoDoc(doc, uidReserva = '') {
@@ -136,10 +186,8 @@ function jogadorDoDoc(doc, uidReserva = '') {
     id: doc?.id || uidReserva,
     uid: data.uid || doc?.id || uidReserva,
     nome: String(data.nome || 'Navegante').slice(0, 30),
+    foto: fotoSegura(data.foto),
     turnos,
-    recompensa: numero(data.recompensa),
-    nivel: Math.max(1, numero(data.nivel) || 1),
-    vida: numero(data.vida),
     diasAtivos,
     pontos: temPontos
       ? numero(data.pontos)
@@ -171,9 +219,7 @@ export async function listarRankingDesafio(
       .map(doc => jogadorDoDoc(doc))
       .sort(
         (a, b) =>
-          b.pontos - a.pontos ||
-          b.recompensa - a.recompensa ||
-          a.nome.localeCompare(b.nome),
+          b.pontos - a.pontos || a.nome.localeCompare(b.nome),
       )
       .slice(0, limite);
   } catch {
@@ -205,10 +251,8 @@ export async function obterMinhaPontuacao(semana) {
     return {
       uid: usuario.uid,
       nome: jogador.nome,
+      foto: jogador.foto,
       turnos: jogador.turnos,
-      recompensa: jogador.recompensa,
-      nivel: jogador.nivel,
-      vida: jogador.vida,
       diasAtivos: jogador.diasAtivos,
       pontos: jogador.pontos,
     };

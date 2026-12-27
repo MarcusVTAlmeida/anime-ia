@@ -18,7 +18,8 @@ import { version as APP_VERSION } from '../../package.json';
 import { IDIOMAS, useIdioma } from '../i18n';
 import { useGameOpcional } from '../navigation/GameContext';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
-import { excluirConta } from '../services/authService';
+import { obterPerfil } from '../services/perfil';
+import Avatar from '../ui/Avatar';
 import {
   agendarLembretesDiarios,
   cancelarLembretes,
@@ -79,9 +80,10 @@ export default function ConfiguracoesScreen({ navigation, route }) {
     route?.params?.universoId || jogo?.universoId || UNIVERSO_PADRAO;
   const universo = getUniverso(universoId);
   const tema = jogo?.tema || obterTema(universo);
-  const { t, idioma, definirIdioma, traduzir: tr } = useIdioma();
+  const { t, idioma, definirIdioma } = useIdioma();
   const [narrador, setNarrador] = useState(false);
   const [usuario, setUsuario] = useState(null);
+  const [perfil, setPerfil] = useState(null);
   const [vozes, setVozes] = useState([]);
   const [vozSelecionada, setVozSelecionada] = useState(null);
   const [velocidade, setVelocidade] = useState(0.5);
@@ -183,6 +185,9 @@ export default function ConfiguracoesScreen({ navigation, route }) {
   useFocusEffect(
     useCallback(() => {
       setUsuario(obterUsuarioFirebase());
+      obterPerfil()
+        .then(setPerfil)
+        .catch(() => {});
       narradorAtivo().then(setNarrador);
     }, []),
   );
@@ -274,28 +279,6 @@ export default function ConfiguracoesScreen({ navigation, route }) {
       }
       await agendarLembretesDiarios(idioma);
     }
-  }
-
-  function confirmarExclusaoConta() {
-    Alert.alert(t('config.deleteTitle'), t('config.deleteText'), [
-      { text: t('config.cancel'), style: 'cancel' },
-      {
-        text: t('config.deleteConfirm'),
-        style: 'destructive',
-        onPress: async () => {
-          const resultado = await excluirConta();
-          if (resultado.ok) {
-            setUsuario(null);
-            Alert.alert(t('config.account'), t('config.deleteSuccess'));
-            return;
-          }
-          Alert.alert(
-            t('config.account'),
-            tr(resultado.mensagem || 'Não foi possível excluir a conta.'),
-          );
-        },
-      },
-    ]);
   }
 
   function irPara(nome, params = {}) {
@@ -887,31 +870,56 @@ export default function ConfiguracoesScreen({ navigation, route }) {
         <View style={estilos.secao} onLayout={registrarSecao('account')}>
           <TituloSecao tema={tema}>{t('config.account')}</TituloSecao>
           <Cartao tema={tema} style={estilos.cartao}>
-            <Text style={[estilos.ajuda, { color: tema.textoSecundario }]}>
-              {usuario?.email
-                ? `${t('config.signedAs')}:\n${usuario.email}`
-                : t('config.guest')}
-            </Text>
-            <Botao
-              titulo={t('config.signIn')}
-              tema={tema}
-              tipo="secundario"
-              onPress={() => irPara('Login')}
-              style={estilos.botao}
-            />
             {usuario?.email ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={confirmarExclusaoConta}
-                style={estilos.excluirConta}
-              >
+              <>
+                <View style={estilos.resumoConta}>
+                  <Avatar
+                    nome={perfil?.nome || usuario.email}
+                    foto={perfil?.foto}
+                    tamanho={48}
+                    tema={tema}
+                  />
+                  <View style={estilos.resumoContaInfo}>
+                    <Text
+                      style={[estilos.resumoContaNome, { color: tema.texto }]}
+                    >
+                      {perfil?.nome || usuario.email}
+                    </Text>
+                    <Text
+                      style={[
+                        estilos.ajuda,
+                        estilos.resumoContaEmail,
+                        { color: tema.textoSecundario },
+                      ]}
+                    >
+                      {usuario.email}
+                    </Text>
+                  </View>
+                </View>
+                <Botao
+                  titulo={t('conta.manage')}
+                  tema={tema}
+                  tipo="secundario"
+                  onPress={() => irPara('Conta')}
+                  style={estilos.botao}
+                />
+              </>
+            ) : (
+              <>
                 <Text
-                  style={[estilos.excluirContaTexto, { color: tema.vida }]}
+                  style={[estilos.ajuda, { color: tema.textoSecundario }]}
                 >
-                  {t('config.deleteAccount')}
+                  {t('config.guest')}
                 </Text>
-              </Pressable>
-            ) : null}
+                <Botao
+                  titulo={t('config.signIn')}
+                  tema={tema}
+                  tipo="secundario"
+                  onPress={() => irPara('Login')}
+                  style={estilos.botao}
+                />
+              </>
+            )}
           </Cartao>
         </View>
 
@@ -1233,6 +1241,21 @@ const estilos = StyleSheet.create({
   },
   botao: {
     marginTop: ESPACO.md,
+  },
+  resumoConta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ESPACO.md,
+  },
+  resumoContaInfo: {
+    flex: 1,
+  },
+  resumoContaNome: {
+    fontSize: FONTE.corpo,
+    fontWeight: '900',
+  },
+  resumoContaEmail: {
+    marginTop: 0,
   },
   excluirConta: {
     marginTop: ESPACO.md,

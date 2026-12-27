@@ -768,6 +768,15 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
 
     expect(resultado.ok).toBe(true);
     expect(ultimoContexto.personagem.vida).toBe(0);
+    expect(ultimoContexto.mortePendente).toBe(true);
+    expect(ultimoContexto.campanha.epilogo).toBeFalsy();
+    expect(await carregarPersonagem(personagem.id)).not.toBeNull();
+
+    await ReactTestRenderer.act(async () => {
+      await ultimoContexto.aceitarFim();
+    });
+
+    expect(ultimoContexto.mortePendente).toBe(false);
     expect(ultimoContexto.campanha.epilogo).toBeTruthy();
     expect(ultimoContexto.campanha.epilogo).toMatch(/jornada.*terminou/i);
     expect(ultimoContexto.campanha.epilogo).toMatch(/história continua/i);
@@ -803,6 +812,14 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     await renderizarSessao(personagem.id);
 
     expect(ultimoContexto.erroCarga).toBeNull();
+    expect(ultimoContexto.mortePendente).toBe(true);
+    expect(ultimoContexto.campanha.epilogo).toBeFalsy();
+    expect(await carregarPersonagem(personagem.id)).not.toBeNull();
+
+    await ReactTestRenderer.act(async () => {
+      await ultimoContexto.aceitarFim();
+    });
+
     expect(ultimoContexto.campanha.epilogo).toBeTruthy();
     expect(ultimoContexto.campanha.escolhasAtuais).toEqual([]);
 
