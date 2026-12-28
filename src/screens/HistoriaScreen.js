@@ -20,6 +20,7 @@ import { useGame } from '../navigation/GameContext';
 import { ehItemConsumivel } from '../engine/estado';
 import { removerPersonagem } from '../services/gameStorage';
 import { removerEpilogoPendente } from '../services/firebaseSync';
+import { denunciarCenaConteudo } from '../services/denunciasConteudo';
 import { removerMundo } from '../services/worldStorage';
 import {
   BarraVida,
@@ -162,6 +163,34 @@ export default function HistoriaScreen({ navigation }) {
       }
     };
   }, [navigation]);
+
+  async function enviarDenunciaCena(motivo) {
+    try {
+      await denunciarCenaConteudo({
+        universoId,
+        personagemId: personagem?.id,
+        narrativa: campanha?.narrativaAtual,
+        motivo,
+      });
+      Alert.alert(t('cena.denunciar'), t('cena.denunciaEnviada'));
+    } catch {
+      Alert.alert(t('cena.denunciar'), t('cena.denunciaErro'));
+    }
+  }
+
+  function denunciarCenaAtual() {
+    Alert.alert(t('cena.denunciarTitulo'), t('cena.denunciarTexto'), [
+      {
+        text: t('cena.motivoOfensivo'),
+        onPress: () => enviarDenunciaCena('ofensivo'),
+      },
+      {
+        text: t('cena.motivoImproprio'),
+        onPress: () => enviarDenunciaCena('improprio'),
+      },
+      { text: t('conta.cancel'), style: 'cancel' },
+    ]);
+  }
 
   async function alternarNarrador() {
     const novo = !narradorLigado;
@@ -928,6 +957,23 @@ export default function HistoriaScreen({ navigation }) {
                   textoStyle={estilos.textoAcaoNarrativa}
                 />
               </View>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('cena.denunciar')}
+                onPress={denunciarCenaAtual}
+                hitSlop={8}
+                style={estilos.denunciarCena}
+              >
+                <Text
+                  style={[
+                    estilos.denunciarCenaTexto,
+                    { color: tema.textoSecundario },
+                  ]}
+                >
+                  {t('cena.denunciar')}
+                </Text>
+              </Pressable>
 
               {!vozDisponivel && narradorLigado ? (
                 <Text
@@ -1817,6 +1863,16 @@ const estilos = StyleSheet.create({
   },
   textoAcaoNarrativa: {
     fontSize: 12,
+  },
+  denunciarCena: {
+    alignSelf: 'center',
+    marginTop: ESPACO.sm,
+    paddingVertical: ESPACO.xs,
+    paddingHorizontal: ESPACO.sm,
+  },
+  denunciarCenaTexto: {
+    fontSize: FONTE.pequena,
+    fontWeight: '700',
   },
   avisoNarrador: {
     fontSize: 11,

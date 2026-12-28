@@ -632,6 +632,40 @@ describe('modo offline com narrador local de emergência', () => {
     expect(resposta.narrativa.length).toBeGreaterThan(20);
     expect(Array.isArray(resposta.escolhas)).toBe(true);
   });
+
+  test('convidado sem conta joga com o narrador local em vez de travar o turno', async () => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock;
+    configurarFirebase({ auth: () => ({ currentUser: null }) });
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+
+    const personagem = criarPersonagem(
+      { nome: 'Rina', estiloLutaId: 'lamina-de-mare', atributos: ATRIBUTOS },
+      onepiece,
+    );
+    const resposta = await gerarTurno({
+      universoId: 'onepiece',
+      prompt: 'prompt remoto',
+      limites: onepiece.config.limites,
+      contexto: {
+        universo: onepiece,
+        personagem,
+        memoria: criarMemoria(),
+        acao: 'Observar o porto com atenção.',
+        localAtual: 'porto-brisa-cadente',
+      },
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(resposta.fallbackSemConta).toBe(true);
+    expect(resposta.fallbackOffline).toBe(false);
+    expect(resposta.aviso).toBe('conta');
+    expect(resposta.narrativa.length).toBeGreaterThan(20);
+  });
 });
 
 describe('GameContext: editar personagem e relações', () => {

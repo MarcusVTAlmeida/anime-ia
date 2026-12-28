@@ -823,12 +823,18 @@ export async function gerarTurno(payload = {}) {
     avisarFalhaRemota(
       erro?.message || 'Não foi possível concluir a narração.',
     );
-    if (erro?.codigo === 'rede') {
+    if (erro?.codigo === 'rede' || erro?.codigo === 'auth') {
       try {
         const fallback = respostaMock(payload);
-        return { ...fallback, fallbackOffline: true, aviso: 'offline' };
+        const semConta = erro.codigo === 'auth';
+        return {
+          ...fallback,
+          fallbackOffline: !semConta,
+          fallbackSemConta: semConta,
+          aviso: semConta ? 'conta' : 'offline',
+        };
       } catch {
-        // Se o narrador local também falhar, mantém o erro de rede original.
+        // Se o narrador local também falhar, mantém o erro original.
       }
     }
     throw erro;

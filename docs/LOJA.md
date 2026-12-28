@@ -14,7 +14,7 @@ Play (e, depois, na App Store).
 
 ## Nome e identidade
 
-- **Nome:** AnimeIA — Histórias de One Piece com IA
+- **Nome:** AnimeIA: RPG de Anime (23 caracteres; a Play aceita até 30)
 - **Pacote:** `com.animeia`
 - **Versão:** 1.0.0 (versionCode 1)
 - **Categoria:** Jogos → RPG / Aventura
@@ -23,14 +23,15 @@ Play (e, depois, na App Store).
 ## Textos da ficha (PT-BR)
 
 ### Descrição curta (até 80 caracteres)
-> Crie seu pirata, ganhe fruta, Haki ou arma e mude o mar com IA.
+> RPG narrativo de anime: escolha, lute e mude o mundo a cada turno.
 
 ### Descrição completa
 > **O mar escreve a história. Você decide o rumo.**
 >
-> AnimeIA é um RPG narrativo por texto ambientado no mundo de One Piece. Você
-> cria um protagonista original e joga turno a turno: cada escolha muda o
-> mundo, os personagens e o seu destino.
+> AnimeIA é um RPG narrativo por texto com cinco universos: One Piece,
+> Jujutsu Kaisen, Naruto, Dragon Ball e Hunter x Hunter. Você cria um
+> protagonista original e joga turno a turno: cada escolha muda o mundo, os
+> personagens e o seu destino.
 >
 > **Crie seu navegante**
 > Escolha nome, estilo de luta e distribua atributos. No nascimento, você pode
@@ -58,14 +59,15 @@ Play (e, depois, na App Store).
 ## Textos da ficha (EN)
 
 ### Short description (80 chars)
-> AI-driven One Piece RPG: roll a pirate, gain a Fruit, Haki or weapon.
+> AI anime RPG: choose, fight and change the world every turn.
 
 ### Full description
 > **The sea writes the story. You choose the course.**
 >
-> AnimeIA is a text RPG set in the world of One Piece. Create an original
-> protagonist and play turn by turn: every choice changes the world, the
-> characters and your fate.
+> AnimeIA is a text RPG with five universes: One Piece, Jujutsu Kaisen,
+> Naruto, Dragon Ball and Hunter x Hunter. Create an original protagonist and
+> play turn by turn: every choice changes the world, the characters and your
+> fate.
 >
 > - Create your navigator: name, fighting style and attributes.
 > - Start with a Devil Fruit, Haki, a weapon — or none at all and earn them.
@@ -101,43 +103,68 @@ texto, história interativa, anime, fantasia.
 
 ## Segurança de dados (Data safety)
 
-Responda no Play Console:
+Responda no Play Console de acordo com o comportamento real (Firebase + AdMob):
 
-- **E-mail:** coletado (login), para autenticação. Não vendido.
+- **E-mail:** coletado (login), para autenticação e gerenciamento da conta. Não vendido.
+- **Nome e foto de perfil:** nome de exibição e foto opcional (miniatura em
+  base64 no Firestore) aparecem no ranking público e nos inícios compartilhados.
 - **Conteúdo do usuário:** histórias, nomes de personagem e inícios
-  compartilhados. Inícios compartilhados são públicos na coleção
-  `sharedStarts`.
-- **Atividade no app:** telemetria local no dispositivo. Hoje **não é
-  enviada** a servidores.
-- **Denúncias:** motivo, início denunciado, data e UID (se autenticado),
+  compartilhados (estes são públicos em `sharedStarts`).
+- **IDs de dispositivo/publicidade (Google AdMob):** o SDK do AdMob pode
+  coletar ID de publicidade, dados do dispositivo e IP para exibir e medir
+  anúncios; declarar coleta/compartilhamento para publicidade conforme o
+  guia de Data Safety do AdMob para o SDK usado. O app pede consentimento (UMP)
+  antes de inicializar o SDK quando exigido.
+- **Atividade no app:** telemetria local no dispositivo; hoje **não é
+  enviada** a servidores (os contadores podem ser espelhados no usuário).
+- **Denúncias:** motivo, início ou cena denunciada, data e UID (se autenticado),
   usados só para moderação.
-- **Exclusão:** o jogador pode apagar personagens/mundos no app, remover um
-  início compartilhado e solicitar exclusão da conta por e-mail.
-- **Criptografia em trânsito:** sim (HTTPS para Firebase e Cloudflare Worker).
+- **Exclusão:** o jogador exclui a conta em Ajustes > Conta (senha atual),
+  apaga personagens/mundos no app e remove inícios compartilhados. A Play
+  também exige uma URL pública de exclusão de conta.
+- **Criptografia em trânsito:** sim (HTTPS para Firebase, AdMob e Cloudflare
+  Worker).
 - **Crianças:** público-alvo 12+; não direcionado a menores de 13.
 
-## Conteúdo gerado por usuário (UGC)
+## Conteúdo gerado por usuário (UGC) e IA
 
-O app publica **inícios compartilhados** (texto e nome do autor) no Firestore.
-A moderação já está preparada:
-- botão **“Denunciar conteúdo”** em cada início, com motivo;
-- o início denunciado fica oculto para quem denunciou;
-- a denúncia é registrada na coleção `denunciasInicios` (apenas contas
-  autenticadas podem gravar; o app não lê nem edita);
-- cada denúncia incrementa `denuncias` no documento; **ao atingir 5, o início
-  é removido automaticamente** (regra do Firestore permite o delete);
-- revisão manual no console do Firebase para os casos restantes.
+O app publica **inícios compartilhados** (texto e nome do autor) no Firestore e
+gera narração por IA. Medidas de moderação implementadas:
 
-Ainda falta definir uma política de resposta (prazo, remoção e possível
-bloqueio do autor) e um canal público de contato.
+- antes de publicar, o jogador precisa aceitar os termos de publicação
+  (proíbe conteúdo ofensivo, ilegal, sexual, de ódio, spam e dados pessoais);
+- botão **"Denunciar conteúdo"** em cada início, com motivo; o início
+  denunciado fica oculto para quem denunciou;
+- botão **"Bloquear autor"** em cada início, ocultando os demais inícios do
+  mesmo autor neste aparelho;
+- a denúncia é registrada em `denunciasInicios` (somente contas autenticadas;
+  o app não lê nem edita); ao atingir 5 denúncias o início é removido;
+- a narração gerada por IA tem **"Denunciar cena"** no menu de opções da
+  história; a denúncia fica local e, com conta, também em `denunciasConteudo`
+  para revisão no console do Firebase.
+
+Pendências manuais: publicar termos de uso públicos com prazo/canal de
+resposta, revisar periodicamente `denunciasInicios`/`denunciasConteudo` e agir
+sobre contas reincidentes.
 
 ## Ranking do desafio semanal
 
 - Coleção `rankingDesafios/{semana}/jogadores/{uid}`: leitura pública, cada
   conta grava apenas o próprio documento (regra no Firestore).
-- Pontuação enviada a cada turno: turnos, recompensa, nível, vida e nome.
-- Convidados jogam o desafio, mas precisam entrar na conta para pontuar.
+- Pontos são da **conta**: turnos do Desafio semanal acumulam por usuário,
+  independente do personagem/história; nome e foto vêm do perfil.
+- A lista mostra foto, nome e pontos (breve relatório do usuário; o cartão de
+  chama/bônus continua no topo).
 
+## Anúncios (AdMob)
+
+- Builds normais usam os IDs oficiais de teste do Google; o build de loja usa
+  `admob.local.json` (fora do Git) via `node scripts/buildPlayStore.js`.
+- Banner fixo 320×50 acima das abas e intersticial premiado opcional na tela de
+  morte (revive com metade da vida; a luta continua). O jogador sempre pode
+  aceitar o fim sem assistir ao anúncio.
+- Ativar a mensagem de privacidade (UMP) no console do AdMob e declarar
+  anúncios na Play Console.
 
 ## Checklist rápido de publicação
 Ver `docs/CHECKLIST_LOJA.md` para o passo a passo técnico (build, keystore,

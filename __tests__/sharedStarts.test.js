@@ -1,11 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { criarCampanha, criarPersonagem } from '../src/engine/estado';
 import {
+  aceitarTermosUgc,
+  bloquearAutor,
   criarRegistroInicio,
   denunciarInicio,
   idsDenunciados,
   listarIniciosCompartilhados,
   publicarInicioCompartilhado,
+  termosUgcAceitos,
   tituloDoInicio,
 } from '../src/services/sharedStarts';
 import { getUniverso } from '../src/universes';
@@ -100,4 +103,36 @@ describe('inícios compartilhados', () => {
     const ocultos = await idsDenunciados();
     expect(ocultos.has(registro.id)).toBe(true);
   });
+});
+
+test('bloquear autor oculta os inícios dele e termos de UGC ficam salvos', async () => {
+  await AsyncStorage.setItem(
+    '@anime-ia/inicios-compartilhados',
+    JSON.stringify([
+      {
+        id: 'a',
+        ownerId: 'autor-1',
+        universoId: 'onepiece',
+        titulo: 'Início bloqueado',
+        inicio: { abertura: 'A' },
+        criadoEm: '2026-12-27T10:00:00.000Z',
+      },
+      {
+        id: 'b',
+        ownerId: 'autor-2',
+        universoId: 'onepiece',
+        titulo: 'Início visível',
+        inicio: { abertura: 'B' },
+        criadoEm: '2026-12-27T11:00:00.000Z',
+      },
+    ]),
+  );
+
+  expect(await bloquearAutor('autor-1')).toBe(true);
+  const lista = await listarIniciosCompartilhados('onepiece');
+  expect(lista.map(item => item.id)).toEqual(['b']);
+
+  expect(await termosUgcAceitos()).toBe(false);
+  await aceitarTermosUgc();
+  expect(await termosUgcAceitos()).toBe(true);
 });

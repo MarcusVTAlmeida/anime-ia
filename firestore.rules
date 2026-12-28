@@ -70,6 +70,19 @@ service cloud.firestore {
         && request.resource.data.atualizadoEm is string;
     }
 
+    // Denúncias de conteúdo gerado pelo narrador (conteúdo de IA):
+    // apenas criação autenticada; revisão no console do Firebase.
+    match /denunciasConteudo/{denunciaId} {
+      allow create: if request.auth != null
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.motivo is string
+        && request.resource.data.motivo.size() <= 60
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() <= 4000
+        && request.resource.data.criadoEm is string;
+      allow read, update, delete: if false;
+    }
+
     // Denúncias de conteúdo gerado por usuário: apenas criação autenticada.
     // Revisão acontece no console do Firebase; o app não lê nem edita.
     match /denunciasInicios/{denunciaId} {

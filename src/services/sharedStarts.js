@@ -17,6 +17,8 @@ import {
 
 const CHAVE_LOCAL = '@anime-ia/inicios-compartilhados';
 const CHAVE_DENUNCIAS = '@anime-ia/denuncias-inicios';
+const CHAVE_BLOQUEADOS = '@anime-ia/autores-bloqueados';
+const CHAVE_TERMOS_UGC = '@anime-ia/termos-ugc-aceitos';
 const LIMITE_LOCAL = 50;
 const LIMITE_REMOTO = 50;
 const LIMITE_DENUNCIAS = 100;
@@ -140,6 +142,7 @@ export async function publicarInicioCompartilhado(registro) {
 
 export async function listarIniciosCompartilhados(universoId) {
   const local = await lerLocal();
+  const bloqueados = await listarAutoresBloqueados();
   let remotos = [];
   const db = bancoPublico();
 
@@ -181,6 +184,9 @@ export async function listarIniciosCompartilhados(universoId) {
     if (universoId && item.universoId !== universoId) {
       return;
     }
+    if (item.ownerId && bloqueados.has(item.ownerId)) {
+      return;
+    }
     mapa.set(item.id, {
       ...mapa.get(item.id),
       ...item,
@@ -212,6 +218,59 @@ export async function removerInicioCompartilhado(id) {
     }
   }
 
+  return true;
+}
+
+export async function listarAutoresBloqueados() {
+  try {
+    const bruto = await AsyncStorage.getItem(CHAVE_BLOQUEADOS);
+    const lista = bruto ? JSON.parse(bruto) : [];
+    return new Set(
+      (Array.isArray(lista) ? lista : []).filter(
+        id => typeof id === 'string' && id.trim(),
+      ),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Bloqueia localmente todos os inícios de um autor (UGC). O conteúdo some
+ * deste dispositivo; o autor não é notificado.
+ */
+export async function bloquearAutor(ownerId) {
+  const id = texto(ownerId, 120);
+  if (!id) {
+    return false;
+  }
+  const atuais = await listarAutoresBloqueados();
+  atuais.add(id);
+  try {
+    await AsyncStorage.setItem(
+      CHAVE_BLOQUEADOS,
+      JSON.stringify([...atuais].slice(-200)),
+    );
+  } catch {
+    // Sem armazenamento local: o bloqueio vale só para esta chamada.
+  }
+  return true;
+}
+
+export async function termosUgcAceitos() {
+  try {
+    return (await AsyncStorage.getItem(CHAVE_TERMOS_UGC)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export async function aceitarTermosUgc() {
+  try {
+    await AsyncStorage.setItem(CHAVE_TERMOS_UGC, '1');
+  } catch {
+    // Sem armazenamento: o termo será pedido de novo na próxima publicação.
+  }
   return true;
 }
 

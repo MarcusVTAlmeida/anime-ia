@@ -1245,6 +1245,12 @@ export function GameProvider({ universoId, personagemId, children }) {
               aviso: traduzir(obterIdiomaGlobal(), 'ia.offlineFallback'),
             };
           }
+          if (respostaTurno.aviso === 'conta') {
+            return {
+              ...respostaTurno,
+              aviso: traduzir(obterIdiomaGlobal(), 'ia.guestFallback'),
+            };
+          }
           return respostaTurno;
         };
 

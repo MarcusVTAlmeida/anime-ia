@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Modal,
   Pressable,
@@ -14,12 +15,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../navigation/GameContext';
 import { useIdioma } from '../i18n';
 import {
+  aceitarTermosUgc,
+  bloquearAutor,
   criarRegistroInicio,
   denunciarInicio,
   idsDenunciados,
   listarIniciosCompartilhados,
   publicarInicioCompartilhado,
+  termosUgcAceitos,
 } from '../services/sharedStarts';
+import { obterUsuarioFirebase } from '../services/firebase';
 import { Botao, Cartao, Etiqueta, Rotulo, TituloSecao } from '../ui/components';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 
@@ -80,6 +85,24 @@ export default function SharedStoriesScreen({ navigation }) {
       return;
     }
 
+    if (!(await termosUgcAceitos())) {
+      Alert.alert(
+        'Termos de publicação',
+        'Ao publicar, você concorda em não enviar conteúdo ofensivo, ilegal, sexual, de ódio, spam ou dados pessoais de terceiros. A moderação pode remover conteúdos e bloquear contas.',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          {
+            text: 'Aceito e publicar',
+            onPress: async () => {
+              await aceitarTermosUgc();
+              publicar();
+            },
+          },
+        ],
+      );
+      return;
+    }
+
     const registro = criarRegistroInicio({
       universo,
       personagem,
@@ -122,6 +145,16 @@ export default function SharedStoriesScreen({ navigation }) {
       return;
     }
     navigation?.navigate?.('Criacao', params);
+  }
+
+  async function bloquearAutorDoInicio(item) {
+    if (!item?.ownerId) {
+      return;
+    }
+    await bloquearAutor(item.ownerId);
+    setInicios(atual => atual.filter(outro => outro.ownerId !== item.ownerId));
+    setErro(false);
+    setMensagem('Autor bloqueado. Os inícios dele ficam ocultos neste aparelho.');
   }
 
   function abrirDenuncia(item) {
@@ -311,6 +344,25 @@ export default function SharedStoriesScreen({ navigation }) {
                 Denunciar conteúdo
               </Text>
             </Pressable>
+            {item.ownerId &&
+            item.ownerId !== obterUsuarioFirebase()?.uid ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Bloquear autor de ${item.titulo}`}
+                onPress={() => bloquearAutorDoInicio(item)}
+                hitSlop={8}
+                style={estilos.botaoDenunciar}
+              >
+                <Text
+                  style={[
+                    estilos.textoDenunciar,
+                    { color: tema.textoSecundario },
+                  ]}
+                >
+                  Bloquear autor
+                </Text>
+              </Pressable>
+            ) : null}
           </Cartao>
         )}
       />

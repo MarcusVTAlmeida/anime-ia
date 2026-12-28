@@ -1,9 +1,14 @@
 /* eslint-env node */
 /**
- * Gera o APK da Play Store com os IDs reais do AdMob guardados em
- * admob.local.json (arquivo ignorado pelo Git). Durante o build, o app.json e
- * src/ads/adIds.js são trocados pelos IDs reais e restaurados no final; se o
+ * Gera o AAB (Play Store) e o APK de teste com os IDs reais do AdMob guardados
+ * em admob.local.json (arquivo ignorado pelo Git). Durante o build, o app.json
+ * e src/ads/adIds.js são trocados pelos IDs reais e restaurados no final; se o
  * build falhar, os arquivos originais também são restaurados.
+ *
+ * Rode a partir de uma cópia em caminho sem acento (ex.: C:\dev\anime-ia).
+ * Sem a keystore de loja configurada (ANIMEIA_STORE_FILE no
+ * ~/.gradle/gradle.properties), o script recusa gerar o pacote; use
+ * --permitir-assinatura-debug apenas para testes locais.
  */
 const fs = require('fs');
 const path = require('path');
@@ -37,7 +42,45 @@ function validar() {
   return local;
 }
 
+function lerArquivo(caminho) {
+  try {
+    return fs.readFileSync(caminho, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+function temAssinaturaDeLoja() {
+  const props = [
+    path.join(androidDir, 'gradle.properties'),
+    path.join(
+      process.env.USERPROFILE || process.env.HOME || '',
+      '.gradle',
+      'gradle.properties',
+    ),
+  ]
+    .map(lerArquivo)
+    .join('\n');
+  return (
+    /^\s*ANIMEIA_STORE_FILE\s*=/m.test(props) ||
+    Boolean(process.env.ORG_GRADLE_PROJECT_ANIMEIA_STORE_FILE)
+  );
+}
+
+const permitirDebug = process.argv.includes('--permitir-assinatura-debug');
+const argumentosExtras = process.argv
+  .slice(2)
+  .filter(arg => arg !== '--permitir-assinatura-debug');
+
 const local = validar();
+
+if (!temAssinaturaDeLoja() && !permitirDebug) {
+  console.error(
+    'Keystore de loja não configurada: defina ANIMEIA_STORE_FILE (e as demais propriedades ANIMEIA_*) em ~/.gradle/gradle.properties. Para testar localmente com assinatura de debug, use --permitir-assinatura-debug.',
+  );
+  process.exit(1);
+}
+
 const appOriginal = fs.readFileSync(appJsonPath, 'utf8');
 const idsOriginais = fs.readFileSync(adIdsPath, 'utf8');
 let codigo = 1;
@@ -62,9 +105,10 @@ try {
   const resultado = spawnSync(
     gradlew,
     [
+      'bundleRelease',
       'assembleRelease',
       '-PreactNativeArchitectures=arm64-v8a',
-      ...process.argv.slice(2),
+      ...argumentosExtras,
     ],
     {
       cwd: androidDir,
@@ -76,8 +120,16 @@ try {
   codigo = resultado.status ?? 1;
   if (codigo === 0) {
     console.log(
-      'APK da Play Store gerado em android/app/build/outputs/apk/release/app-release.apk',
+      'AAB: android/app/build/outputs/bundle/release/app-release.aab',
     );
+    console.log(
+      'APK de teste: android/app/build/outputs/apk/release/app-release.apk',
+    );
+    if (!temAssinaturaDeLoja()) {
+      console.warn(
+        'Aviso: pacote assinado com a chave de debug (use --permitir-assinatura-debug só para testes).',
+      );
+    }
   }
 } finally {
   fs.writeFileSync(appJsonPath, appOriginal);

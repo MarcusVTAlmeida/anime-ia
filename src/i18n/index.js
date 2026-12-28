@@ -171,6 +171,19 @@ const TEXTOS = {
     'anuncio.emAndamento': 'Anúncio em andamento...',
     'anuncio.indisponivel': 'Anúncio indisponível agora',
     'anuncio.tentarDeNovo': 'Tentar carregar de novo',
+    'ia.guestFallback':
+      'Modo local: entre na sua conta para ter a narração completa. Uma cena local de emergência foi usada.',
+    'cena.denunciar': 'Denunciar cena',
+    'cena.denunciarTitulo': 'Denunciar esta cena?',
+    'cena.denunciarTexto':
+      'Escolha o motivo. A cena e o contexto recente serão enviados para revisão.',
+    'cena.motivoOfensivo': 'Conteúdo ofensivo',
+    'cena.motivoImproprio': 'Conteúdo impróprio',
+    'cena.denunciaEnviada': 'Denúncia registrada. Obrigado por avisar.',
+    'cena.denunciaErro': 'Não foi possível registrar a denúncia agora.',
+    'sobre.adPrivacy': 'Privacidade dos anúncios',
+    'sobre.adPrivacyUnavailable':
+      'As opções de privacidade de anúncios não estão disponíveis neste momento.',
     'ficha.belongsTo': 'Pertence a {nome}.',
     'ficha.mastery': '{label}: {percent}% · evolui com o uso na história.',
     'config.audio': 'Som e trilha',
@@ -222,7 +235,7 @@ const TEXTOS = {
     'login.need': 'Informe e-mail e senha.',
     'login.guest': 'Jogar sem conta',
     'login.guestHint':
-      'Salvo neste dispositivo. Você pode sincronizar depois.',
+      'Modo local: narração de emergência, salva neste dispositivo. Entre depois para sincronizar.',
     'login.firebaseOff':
       'A conta online ainda não está disponível aqui. O jogo continua salvando suas aventuras apenas neste dispositivo.',
     'login.localContinue': 'Continuar no modo local',
@@ -386,16 +399,16 @@ const TEXTOS = {
     'sobre.p1':
       'A conta é opcional: dá para jogar como convidado, salvando só neste dispositivo.',
     'sobre.p2':
-      'Com conta, seu e-mail e seu progresso ficam guardados na nuvem para sincronizar entre instalações.',
+      'Com conta, seu e-mail, nome, foto de perfil opcional e progresso ficam guardados na nuvem para sincronizar entre instalações.',
     'sobre.p3':
-      'Inícios compartilhados são públicos: título, contexto, nome do autor e abertura.',
+      'Inícios compartilhados são públicos: título, contexto, nome do autor (da conta ou do personagem) e abertura.',
     'sobre.p4':
       'O narrador recebe o contexto da aventura (personagem, mundo e última ação) para escrever a cena.',
     'sobre.p5':
       'A telemetria de funil fica no aparelho; com conta conectada, os contadores também são espelhados no seu usuário, sem dados de terceiros.',
-    'sobre.p6': 'Nada é vendido, e não há anúncios nesta versão.',
+    'sobre.p6': 'O app exibe anúncios do Google AdMob (banner e um anúncio premiado opcional). O SDK do AdMob pode usar identificador de publicidade e dados do dispositivo para exibir e medir anúncios, conforme o seu consentimento. Nada é vendido.',
     'sobre.deletePrefix':
-      'Para excluir a conta e os dados sincronizados, escreva para',
+      'Você pode excluir sua conta em Ajustes > Conta, confirmando a senha atual. Se preferir, escreva para',
     'sobre.deleteSuffix': 'Resposta em até 30 dias.',
     'sobre.contact': 'Falar sobre privacidade',
     'sobre.fanTitle': 'Projeto de fã',
@@ -559,6 +572,19 @@ const TEXTOS = {
     'anuncio.emAndamento': 'Ad in progress...',
     'anuncio.indisponivel': 'Ad unavailable right now',
     'anuncio.tentarDeNovo': 'Try loading again',
+    'ia.guestFallback':
+      'Local mode: sign in for the full narration. A local emergency scene was used.',
+    'cena.denunciar': 'Report scene',
+    'cena.denunciarTitulo': 'Report this scene?',
+    'cena.denunciarTexto':
+      'Choose a reason. The scene and recent context will be sent for review.',
+    'cena.motivoOfensivo': 'Offensive content',
+    'cena.motivoImproprio': 'Improper content',
+    'cena.denunciaEnviada': 'Report submitted. Thanks for letting us know.',
+    'cena.denunciaErro': 'Could not submit the report right now.',
+    'sobre.adPrivacy': 'Ad privacy',
+    'sobre.adPrivacyUnavailable':
+      'Ad privacy options are not available right now.',
     'ficha.belongsTo': 'Belongs to {nome}.',
     'ficha.mastery': 'Mastery: {percent}% · grows with use in the story.',
     'config.audio': 'Sound and music',
@@ -609,7 +635,7 @@ const TEXTOS = {
     'login.logout': 'Sign out',
     'login.need': 'Enter your email and password.',
     'login.guest': 'Play without an account',
-    'login.guestHint': 'Saved on this device. You can sync later.',
+    'login.guestHint': 'Local mode: emergency narration, saved on this device. Sign in later to sync.',
     'login.firebaseOff':
       'Online accounts are not available here yet. Your adventures are saved on this device only.',
     'login.localContinue': 'Continue in local mode',
@@ -769,15 +795,15 @@ const TEXTOS = {
     'sobre.p1':
       'An account is optional: you can play as a guest, saving only on this device.',
     'sobre.p2':
-      'With an account, your email and progress are stored in the cloud to sync across installs.',
+      'With an account, your email, display name, optional profile photo and progress are stored in the cloud to sync across installs.',
     'sobre.p3':
-      'Shared starts are public: title, context, author name and opening.',
+      'Shared starts are public: title, context, author name (account or character) and opening.',
     'sobre.p4':
       'The narrator receives the adventure context (character, world and last action) to write the scene.',
     'sobre.p5':
       'Funnel telemetry stays on the device; when signed in, counters are also mirrored to your user, with no third-party data.',
-    'sobre.p6': 'Nothing is sold, and there are no ads in this version.',
-    'sobre.deletePrefix': 'To delete your account and synced data, email',
+    'sobre.p6': 'The app shows Google AdMob ads (a banner and an optional rewarded ad). The AdMob SDK may use advertising ID and device data to serve and measure ads, as permitted by your consent. Nothing is sold.',
+    'sobre.deletePrefix': 'You can delete your account in Settings > Account by confirming your current password. You may also email',
     'sobre.deleteSuffix': 'We reply within 30 days.',
     'sobre.contact': 'Contact about privacy',
     'sobre.fanTitle': 'Fan project',
@@ -941,6 +967,19 @@ const TEXTOS = {
     'anuncio.emAndamento': 'Anuncio en curso...',
     'anuncio.indisponivel': 'Anuncio no disponible ahora',
     'anuncio.tentarDeNovo': 'Intentar cargar de nuevo',
+    'ia.guestFallback':
+      'Modo local: inicia sesión para tener la narración completa. Se usó una escena local de emergencia.',
+    'cena.denunciar': 'Denunciar escena',
+    'cena.denunciarTitulo': '¿Denunciar esta escena?',
+    'cena.denunciarTexto':
+      'Elige el motivo. La escena y el contexto reciente se enviarán para revisión.',
+    'cena.motivoOfensivo': 'Contenido ofensivo',
+    'cena.motivoImproprio': 'Contenido impropio',
+    'cena.denunciaEnviada': 'Denuncia registrada. Gracias por avisar.',
+    'cena.denunciaErro': 'No se pudo registrar la denuncia ahora.',
+    'sobre.adPrivacy': 'Privacidad de los anuncios',
+    'sobre.adPrivacyUnavailable':
+      'Las opciones de privacidad de anuncios no están disponibles ahora.',
     'ficha.belongsTo': 'Pertenece a {nome}.',
     'ficha.mastery': 'Maestría: {percent}% · evoluciona con el uso en la historia.',
     'config.audio': 'Sonido y música',
@@ -991,7 +1030,7 @@ const TEXTOS = {
     'login.logout': 'Cerrar sesión',
     'login.need': 'Ingresa correo y contraseña.',
     'login.guest': 'Jugar sin cuenta',
-    'login.guestHint': 'Guardado en este dispositivo. Puedes sincronizar después.',
+    'login.guestHint': 'Modo local: narración de emergencia, guardada en este dispositivo. Inicia sesión luego para sincronizar.',
     'login.firebaseOff':
       'La cuenta en línea aún no está disponible aquí. Tus aventuras se guardan solo en este dispositivo.',
     'login.localContinue': 'Continuar en modo local',
@@ -1155,15 +1194,15 @@ const TEXTOS = {
     'sobre.p1':
       'La cuenta es opcional: puedes jugar como invitado guardando solo en este dispositivo.',
     'sobre.p2':
-      'Con cuenta, tu correo y tu progreso se guardan en la nube para sincronizar entre instalaciones.',
+      'Con cuenta, tu correo, nombre, foto de perfil opcional y progreso se guardan en la nube para sincronizar entre instalaciones.',
     'sobre.p3':
-      'Los inicios compartidos son públicos: título, contexto, nombre del autor y apertura.',
+      'Los inicios compartidos son públicos: título, contexto, nombre del autor (de la cuenta o del personaje) y apertura.',
     'sobre.p4':
       'El narrador recibe el contexto de la aventura (personaje, mundo y última acción) para escribir la escena.',
     'sobre.p5':
       'La telemetría de embudo permanece en el dispositivo; con la cuenta iniciada, los contadores también se reflejan en tu usuario, sin datos de terceros.',
-    'sobre.p6': 'No se vende nada y no hay anuncios en esta versión.',
-    'sobre.deletePrefix': 'Para eliminar la cuenta y los datos sincronizados, escribe a',
+    'sobre.p6': 'La app muestra anuncios de Google AdMob (banner y un anuncio premiado opcional). El SDK de AdMob puede usar el identificador de publicidad y datos del dispositivo para mostrar y medir anuncios, según tu consentimiento. No se vende nada.',
+    'sobre.deletePrefix': 'Puedes eliminar tu cuenta en Ajustes > Cuenta confirmando tu contraseña actual. Si lo prefieres, escribe a',
     'sobre.deleteSuffix': 'Respondemos en hasta 30 días.',
     'sobre.contact': 'Hablar sobre privacidad',
     'sobre.fanTitle': 'Proyecto de fan',

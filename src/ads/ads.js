@@ -85,3 +85,19 @@ export function useEstadoAnuncios() {
 
   return estado;
 }
+
+/**
+ * Reabre o formulário de consentimento (UMP) para o jogador alterar a
+ * privacidade dos anúncios depois da primeira escolha.
+ */
+export async function abrirOpcoesPrivacidadeAnuncios() {
+  try {
+    if (typeof AdsConsent?.showPrivacyOptionsForm !== 'function') {
+      return false;
+    }
+    await AdsConsent.showPrivacyOptionsForm();
+    return true;
+  } catch {
+    return false;
+  }
+}

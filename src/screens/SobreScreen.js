@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Alert,
   Linking,
   Pressable,
   ScrollView,
@@ -19,6 +20,7 @@ import {
   TituloSecao,
 } from '../ui/components';
 import { ESPACO, FONTE, comAlfa, obterTema } from '../ui/tema';
+import { abrirOpcoesPrivacidadeAnuncios } from '../ads/ads';
 
 const EMAIL_CONTATO = 'marcusvta1134@gmail.com';
 
@@ -35,6 +37,13 @@ export default function SobreScreen({ route }) {
   const universoId = route.params?.universoId || UNIVERSO_PADRAO;
   const tema = obterTema(getUniverso(universoId));
   const { t, idioma, definirIdioma } = useIdioma();
+
+  async function abrirPrivacidadeAnuncios() {
+    const aberto = await abrirOpcoesPrivacidadeAnuncios();
+    if (!aberto) {
+      Alert.alert(t('sobre.adPrivacy'), t('sobre.adPrivacyUnavailable'));
+    }
+  }
 
   async function falarSobrePrivacidade() {
     const url = `mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent(
@@ -151,6 +160,13 @@ export default function SobreScreen({ route }) {
             tema={tema}
             tipo="secundario"
             onPress={falarSobrePrivacidade}
+            style={estilos.botao}
+          />
+          <Botao
+            titulo={t('sobre.adPrivacy')}
+            tema={tema}
+            tipo="fantasma"
+            onPress={abrirPrivacidadeAnuncios}
             style={estilos.botao}
           />
         </View>

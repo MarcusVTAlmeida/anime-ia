@@ -11,6 +11,7 @@ jest.mock('react-native-google-mobile-ads', () => {
     AdsConsent: {
       gatherConsent: jest.fn(async () => ({ canRequestAds: true })),
       getConsentInfo: jest.fn(async () => ({ canRequestAds: true })),
+      showPrivacyOptionsForm: jest.fn(async () => {}),
     },
     BannerAd: () => null,
     BannerAdSize: {
