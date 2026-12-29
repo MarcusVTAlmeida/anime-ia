@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import Text from '../ui/Texto';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import { version as APP_VERSION } from '../../package.json';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
 import { IDIOMAS, useIdioma } from '../i18n';
@@ -21,6 +20,7 @@ import {
 } from '../ui/components';
 import { ESPACO, FONTE, comAlfa, obterTema } from '../ui/tema';
 import { abrirOpcoesPrivacidadeAnuncios } from '../ads/ads';
+import IconeApp from '../ui/IconeApp';
 
 const EMAIL_CONTATO = 'marcusvta1134@gmail.com';
 
@@ -66,9 +66,7 @@ export default function SobreScreen({ route }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={[estilos.hero, { backgroundColor: tema.primaria }]}>
-          <View style={estilos.emblema}>
-            <Ionicons name="compass" size={30} color="#FFFFFF" />
-          </View>
+          <IconeApp tamanho={60} raio={18} style={estilos.emblema} />
           <Text style={estilos.titulo}>AnimeIA</Text>
           <Text style={estilos.subtitulo}>{t('login.tagline')}</Text>
           <View style={estilos.tags}>
@@ -202,12 +200,8 @@ const estilos = StyleSheet.create({
     overflow: 'hidden',
   },
   emblema: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.26)',
   },
   creditos: {
     color: 'rgba(255,255,255,0.78)',

@@ -26,6 +26,7 @@ import { Botao, Etiqueta } from '../ui/components';
 import CenaMar from '../ui/CenaMar';
 import Onboarding from '../ui/Onboarding';
 import Scrim from '../ui/Scrim';
+import IconeApp from '../ui/IconeApp';
 import { useIdioma } from '../i18n';
 import {
   ESPACO,
@@ -158,9 +159,7 @@ export default function HomeScreen({ navigation, route }) {
       >
         <View style={estilos.topo}>
           <View style={estilos.marca}>
-            <View style={[estilos.logo, { backgroundColor: tema.primaria }]}>
-              <Ionicons name="compass" size={24} color="#FFFFFF" />
-            </View>
+            <IconeApp tamanho={46} raio={15} />
             <View style={estilos.marcaTextos}>
               <Text style={[estilos.marcaNome, { color: tema.texto }]}>
                 ANIME IA

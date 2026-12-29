@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Text from './Texto';
+import IconeApp from './IconeApp';
 import { comAlfa } from './tema';
 
 /**
@@ -37,9 +38,12 @@ export default function CartaoMomento({
       />
 
       <View style={estilos.topo}>
-        <Text style={[estilos.marca, { color: comAlfa('#FFFFFF', 0.85) }]}>
-          ANIME IA
-        </Text>
+        <View style={estilos.marcaArea}>
+          <IconeApp tamanho={20} raio={6} />
+          <Text style={[estilos.marca, { color: comAlfa('#FFFFFF', 0.85) }]}>
+            ANIME IA
+          </Text>
+        </View>
         <Text style={[estilos.universo, { color: corDestaque }]}>
           {universoNome}
         </Text>
@@ -130,6 +134,11 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+  },
+  marcaArea: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   marca: {
     fontSize: 10,

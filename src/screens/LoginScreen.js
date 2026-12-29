@@ -25,9 +25,10 @@ import {
 } from '../services/authService';
 import { registrarEvento } from '../services/telemetria';
 import { useIdioma } from '../i18n';
-import { Botao, BotaoConfig, Emblema, Etiqueta } from '../ui/components';
+import { Botao, BotaoConfig, Etiqueta } from '../ui/components';
 import CenaMar from '../ui/CenaMar';
 import { ESPACO, FONTE, RAIO, comAlfa, obterTema } from '../ui/tema';
+import IconeApp from '../ui/IconeApp';
 import { getUniverso, UNIVERSO_PADRAO } from '../universes';
 
 export default function LoginScreen({ navigation, route }) {
@@ -157,11 +158,9 @@ export default function LoginScreen({ navigation, route }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={estilos.marca}>
-          <Emblema
-            tema={tema}
-            icone="compass"
-            corIcone="#FFFFFF"
-            tamanho={70}
+          <IconeApp
+            tamanho={78}
+            raio={22}
             style={estilos.emblemaMarca}
           />
           <Etiqueta
@@ -416,6 +415,8 @@ const estilos = StyleSheet.create({
   },
   emblemaMarca: {
     marginBottom: ESPACO.md,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.28)',
   },
   etiquetaMarca: {
     alignSelf: 'center',
