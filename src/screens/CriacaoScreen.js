@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -25,6 +24,7 @@ import { obterTermosUniverso } from '../universes/termos';
 import { descreverHaki } from '../ui/poderes';
 import { Botao, Cartao, Rotulo, TituloSecao } from '../ui/components';
 import { ESPACO, FONTE, RAIO, comAlfa, obterTema } from '../ui/tema';
+import useAlturaCabecalho from '../ui/useAlturaCabecalho';
 
 const NOME_PREVIA = 'Navegante';
 
@@ -90,6 +90,7 @@ export default function CriacaoScreen({ navigation, route }) {
   const tema = obterTema(universo);
   const { traduzir: tr } = useIdioma();
   const termos = obterTermosUniverso(universo);
+  const alturaCabecalho = useAlturaCabecalho();
 
   const inicioCompartilhado = route.params?.inicioCompartilhado || null;
   const atributosPadrao = atributosIniciais(config);
@@ -292,7 +293,8 @@ export default function CriacaoScreen({ navigation, route }) {
     >
       <KeyboardAvoidingView
         style={estilos.tela}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
+        keyboardVerticalOffset={alturaCabecalho}
       >
         <ScrollView
           contentContainerStyle={estilos.conteudo}

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -983,7 +984,7 @@ export default function ConfiguracoesScreen({ navigation, route }) {
         animationType="slide"
         onRequestClose={() => setBackupAberto(false)}
       >
-        <View style={estilos.modalFundo}>
+        <KeyboardAvoidingView style={estilos.modalFundo} behavior="padding">
           <View
             style={[
               estilos.modalCartao,
@@ -1031,7 +1032,7 @@ export default function ConfiguracoesScreen({ navigation, route }) {
               />
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );

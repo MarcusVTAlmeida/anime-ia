@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StatusBar,
@@ -10,7 +11,10 @@ import {
 } from 'react-native';
 import Text from '../ui/Texto';
 import { useFocusEffect } from '@react-navigation/native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {
   ativarAcessoRapido,
@@ -37,6 +41,7 @@ export default function LoginScreen({ navigation, route }) {
   const tema = obterTema(universo);
   const { t } = useIdioma();
   const firebaseAtivo = authDisponivel();
+  const insets = useSafeAreaInsets();
 
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -153,10 +158,16 @@ export default function LoginScreen({ navigation, route }) {
         style={estilos.botaoConfigFlutuante}
       />
 
-      <ScrollView
-        contentContainerStyle={estilos.conteudo}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={estilos.tela}
+        behavior="padding"
+        keyboardVerticalOffset={insets.top}
       >
+        <ScrollView
+          contentContainerStyle={estilos.conteudo}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         <View style={estilos.marca}>
           <IconeApp
             tamanho={78}
@@ -369,7 +380,8 @@ export default function LoginScreen({ navigation, route }) {
         <Text style={[estilos.rodape, { color: comAlfa('#FFFFFF', 0.7) }]}>
           {t('login.footer')}
         </Text>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

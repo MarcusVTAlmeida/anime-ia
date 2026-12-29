@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -34,6 +35,7 @@ import { obterTema } from '../ui/tema';
 import Avatar from '../ui/Avatar';
 import { Botao, Cartao, Rotulo, TituloSecao } from '../ui/components';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
+import useAlturaCabecalho from '../ui/useAlturaCabecalho';
 
 function campoStyle(tema) {
   return [
@@ -50,6 +52,7 @@ export default function ContaScreen({ navigation, route }) {
   const universoId = route.params?.universoId || UNIVERSO_PADRAO;
   const tema = obterTema(getUniverso(universoId) || null);
   const { t, traduzir: tr } = useIdioma();
+  const alturaCabecalho = useAlturaCabecalho();
 
   const [usuario, setUsuario] = useState(() => obterUsuarioFirebase());
   const [perfil, setPerfil] = useState(null);
@@ -309,11 +312,16 @@ export default function ContaScreen({ navigation, route }) {
       style={[estilos.tela, { backgroundColor: tema.fundo }]}
       edges={['left', 'right']}
     >
-      <ScrollView
-        contentContainerStyle={estilos.conteudo}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={estilos.tela}
+        behavior="padding"
+        keyboardVerticalOffset={alturaCabecalho}
       >
+        <ScrollView
+          contentContainerStyle={estilos.conteudo}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         <Cartao tema={tema} style={estilos.cartao}>
           {carregando ? (
             <ActivityIndicator color={tema.acento || tema.primaria} />
@@ -453,7 +461,8 @@ export default function ContaScreen({ navigation, route }) {
             </Text>
           </Pressable>
         </Cartao>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <Modal
         visible={Boolean(modal)}
@@ -461,7 +470,12 @@ export default function ContaScreen({ navigation, route }) {
         animationType="fade"
         onRequestClose={fecharModal}
       >
-        <View style={estilos.modalFundo}>
+        <KeyboardAvoidingView style={estilos.modalFundo} behavior="padding">
+          <ScrollView
+            contentContainerStyle={estilos.modalCentro}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
           <View
             style={[
               estilos.modalCaixa,
@@ -586,7 +600,8 @@ export default function ContaScreen({ navigation, route }) {
               />
             </View>
           </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -714,12 +729,16 @@ const estilos = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
-    padding: ESPACO.lg,
   },
   modalCaixa: {
     borderRadius: RAIO.lg,
     borderWidth: 1,
     padding: ESPACO.xl,
+  },
+  modalCentro: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: ESPACO.lg,
   },
   modalTitulo: {
     fontSize: FONTE.media,

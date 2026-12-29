@@ -3,8 +3,10 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   TextInput,
   View,
@@ -373,7 +375,12 @@ export default function SharedStoriesScreen({ navigation }) {
         animationType="fade"
         onRequestClose={fecharDenuncia}
       >
-        <View style={estilos.modalFundo}>
+        <KeyboardAvoidingView style={estilos.modalFundo} behavior="padding">
+          <ScrollView
+            contentContainerStyle={estilos.modalCentro}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
           <View
             style={[
               estilos.modalCartao,
@@ -455,7 +462,8 @@ export default function SharedStoriesScreen({ navigation }) {
               style={estilos.cancelarDenuncia}
             />
           </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -550,6 +558,10 @@ const estilos = StyleSheet.create({
   modalFundo: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'center',
+  },
+  modalCentro: {
+    flexGrow: 1,
     justifyContent: 'center',
     padding: ESPACO.lg,
   },

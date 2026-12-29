@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -788,7 +789,7 @@ export default function FichaScreen({ navigation }) {
         animationType="slide"
         onRequestClose={() => setEditarAberto(false)}
       >
-        <View style={estilos.modalFundo}>
+        <KeyboardAvoidingView style={estilos.modalFundo} behavior="padding">
           <View
             style={[
               estilos.modalCartao,
@@ -810,7 +811,10 @@ export default function FichaScreen({ navigation }) {
               </Pressable>
             </View>
             {rascunho ? (
-              <ScrollView showsVerticalScrollIndicator={false}>
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
                 <Text
                   style={[estilos.rotuloInfo, { color: tema.textoSecundario }]}
                 >
@@ -988,7 +992,7 @@ export default function FichaScreen({ navigation }) {
               </ScrollView>
             ) : null}
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );

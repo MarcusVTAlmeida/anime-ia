@@ -4,6 +4,7 @@ import {
   ActivityIndicator,
   Alert,
   ImageBackground,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -1000,7 +1001,7 @@ export default function UniversoScreen({ navigation, route }) {
           }
         }}
       >
-        <View style={estilos.modalFundo}>
+        <KeyboardAvoidingView style={estilos.modalFundo} behavior="padding">
           <View
             style={[
               estilos.modalCartao,
@@ -1056,7 +1057,7 @@ export default function UniversoScreen({ navigation, route }) {
               />
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -1470,13 +1471,13 @@ const estilos = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(2,20,31,0.55)',
     justifyContent: 'center',
-    padding: ESPACO.lg,
   },
   modalCartao: {
     borderWidth: 1,
     borderRadius: RAIO.lg,
     padding: ESPACO.lg,
     gap: ESPACO.sm,
+    margin: ESPACO.lg,
   },
   modalTitulo: {
     fontSize: FONTE.media,

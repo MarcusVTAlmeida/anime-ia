@@ -6,7 +6,6 @@ import {
   AppState,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   Share,
@@ -46,6 +45,7 @@ import {
   pararNarracao,
 } from '../services/narrador';
 import { useIdioma } from '../i18n';
+import useAlturaCabecalho from '../ui/useAlturaCabecalho';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 import CartaoMomento from '../ui/CartaoMomento';
 import ConviteAnuncioPremiado from '../ads/ConviteAnuncioPremiado';
@@ -88,6 +88,7 @@ export default function HistoriaScreen({ navigation }) {
 
   const { t, idioma, traduzir: tr } = useIdioma();
   const termos = obterTermosUniverso(universo);
+  const alturaCabecalho = useAlturaCabecalho();
   const [entrada, setEntrada] = useState('');
   const [narradorLigado, setNarradorLigado] = useState(false);
   const vozDisponivel = narradorDisponivel();
@@ -692,7 +693,8 @@ export default function HistoriaScreen({ navigation }) {
     >
       <KeyboardAvoidingView
         style={estilos.tela}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
+        keyboardVerticalOffset={alturaCabecalho}
       >
         <ScrollView
           ref={scrollRef}
