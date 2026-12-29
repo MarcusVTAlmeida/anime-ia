@@ -135,7 +135,7 @@ export async function agendarLembretesDiarios(idioma = 'pt') {
           android: {
             channelId: CANAL,
             pressAction: { id: 'default' },
-            smallIcon: 'ic_launcher',
+            smallIcon: 'ic_notification',
           },
         },
         {
