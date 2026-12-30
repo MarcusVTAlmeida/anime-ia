@@ -32,7 +32,6 @@ import {
 import { salvarAparencia } from '../services/aparencia';
 import {
   carregarPreferenciasAudio,
-  definirEfeitosAtivos,
   definirTrilhaAtiva,
   obterPreferenciasAudio,
 } from '../services/audio';
@@ -219,11 +218,6 @@ export default function ConfiguracoesScreen({ navigation, route }) {
   async function mudarModoJogo(valor) {
     setModoJogo(valor);
     await definirModoJogo(valor);
-  }
-
-  async function alternarEfeitos(valor) {
-    setAudioPrefs(atual => ({ ...atual, efeitos: valor }));
-    setAudioPrefs(await definirEfeitosAtivos(valor));
   }
 
   async function alternarTrilha(valor) {
@@ -513,30 +507,6 @@ export default function ConfiguracoesScreen({ navigation, route }) {
           <TituloSecao tema={tema}>{t('config.audio')}</TituloSecao>
           <Cartao tema={tema} style={estilos.cartao}>
             <View style={estilos.linhaNarrador}>
-              <View style={estilos.narradorInfo}>
-                <Text style={[estilos.narradorTitulo, { color: tema.texto }]}>
-                  {`🔊 ${t('config.sfx')}`}
-                </Text>
-                <Text
-                  style={[estilos.ajuda, { color: tema.textoSecundario }]}
-                >
-                  {t('config.sfxHint')}
-                </Text>
-              </View>
-              <Switch
-                value={audioPrefs.efeitos}
-                onValueChange={alternarEfeitos}
-                trackColor={{
-                  false: comAlfa(tema.texto, 0.2),
-                  true: comAlfa(tema.acento || tema.primaria, 0.55),
-                }}
-                thumbColor={
-                  audioPrefs.efeitos ? (tema.acento || tema.primaria) : tema.superficie
-                }
-                accessibilityLabel={t('config.sfx')}
-              />
-            </View>
-            <View style={[estilos.linhaNarrador, { marginTop: ESPACO.md }]}>
               <View style={estilos.narradorInfo}>
                 <Text style={[estilos.narradorTitulo, { color: tema.texto }]}>
                   {`🎵 ${t('config.music')}`}

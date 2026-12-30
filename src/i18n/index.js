@@ -186,10 +186,7 @@ const TEXTOS = {
       'As opções de privacidade de anúncios não estão disponíveis neste momento.',
     'ficha.belongsTo': 'Pertence a {nome}.',
     'ficha.mastery': '{label}: {percent}% · evolui com o uso na história.',
-    'config.audio': 'Som e trilha',
-    'config.sfx': 'Efeitos sonoros',
-    'config.sfxHint':
-      'Cliques, novos turnos e resultados de combate tocam efeitos curtos.',
+    'config.audio': 'Trilha sonora',
     'config.music': 'Trilha ambiente',
     'config.musicHint':
       'Música suave em loop durante o uso do app. Desligue se preferir silêncio.',
@@ -587,10 +584,7 @@ const TEXTOS = {
       'Ad privacy options are not available right now.',
     'ficha.belongsTo': 'Belongs to {nome}.',
     'ficha.mastery': 'Mastery: {percent}% · grows with use in the story.',
-    'config.audio': 'Sound and music',
-    'config.sfx': 'Sound effects',
-    'config.sfxHint':
-      'Clicks, new turns and combat results play short sound effects.',
+    'config.audio': 'Soundtrack',
     'config.music': 'Ambient music',
     'config.musicHint':
       'Soft looping music while using the app. Turn it off if you prefer silence.',
@@ -982,10 +976,7 @@ const TEXTOS = {
       'Las opciones de privacidad de anuncios no están disponibles ahora.',
     'ficha.belongsTo': 'Pertenece a {nome}.',
     'ficha.mastery': 'Maestría: {percent}% · evoluciona con el uso en la historia.',
-    'config.audio': 'Sonido y música',
-    'config.sfx': 'Efectos de sonido',
-    'config.sfxHint':
-      'Los clics, nuevos turnos y resultados de combate reproducen efectos cortos.',
+    'config.audio': 'Música',
     'config.music': 'Música ambiental',
     'config.musicHint':
       'Música suave en bucle mientras usas la app. Desactívala si prefieres silencio.',

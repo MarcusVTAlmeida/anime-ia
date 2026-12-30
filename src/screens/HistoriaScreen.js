@@ -49,7 +49,6 @@ import useAlturaCabecalho from '../ui/useAlturaCabecalho';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 import CartaoMomento from '../ui/CartaoMomento';
 import ConviteAnuncioPremiado from '../ads/ConviteAnuncioPremiado';
-import { tocarEfeito } from '../services/audio';
 
 function TelaStatus({ tema, children }) {
   return (
@@ -296,11 +295,6 @@ export default function HistoriaScreen({ navigation }) {
             resultado.subiuNivelMissoes ? `\n${t('temporada.levelUp')}` : ''
           }`,
         );
-        tocarEfeito(
-          resultado.subiuNivelMissoes ? 'sfx_victory' : 'sfx_turn',
-        );
-      } else {
-        tocarEfeito('sfx_turn');
       }
     }
   }
@@ -316,14 +310,6 @@ export default function HistoriaScreen({ navigation }) {
       ultimaAcaoRef.current = '';
       setEntrada('');
       setCampoAcaoAberto(false);
-      const fim = resultado.combate?.resultado;
-      if (fim === 'vitoria') {
-        tocarEfeito('sfx_victory');
-      } else if (fim === 'derrota' || fim === 'fuga') {
-        tocarEfeito('sfx_defeat');
-      } else {
-        tocarEfeito('sfx_hit');
-      }
     }
   }
 

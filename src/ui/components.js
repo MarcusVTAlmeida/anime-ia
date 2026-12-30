@@ -3,7 +3,6 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Text from './Texto';
 import { ESPACO, FONTE, RAIO, comAlfa, elevacao } from './tema';
-import { tocarEfeito } from '../services/audio';
 
 export function BotaoConfig({ onPress, tema, label = 'Configurações', style }) {
   return (
@@ -12,7 +11,6 @@ export function BotaoConfig({ onPress, tema, label = 'Configurações', style })
       accessibilityLabel={label}
       hitSlop={6}
       onPress={evento => {
-        tocarEfeito('sfx_click');
         onPress?.(evento);
       }}
       style={({ pressed }) => [
@@ -79,9 +77,6 @@ export function Botao({
       accessibilityRole="button"
       accessibilityState={{ disabled: desabilitado }}
       onPress={evento => {
-        if (!desabilitado) {
-          tocarEfeito('sfx_click');
-        }
         onPress?.(evento);
       }}
       disabled={desabilitado}
