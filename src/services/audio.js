@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import Sound from 'react-native-sound';
 
 /**
@@ -17,6 +18,23 @@ let preferencias = { ...PADRAO };
 let trilhaAtual = null;
 let carregandoTrilha = false;
 const ultimosEfeitos = new Map();
+let categoriaConfigurada = false;
+
+function configurarCategoria() {
+  if (categoriaConfigurada) {
+    return;
+  }
+  categoriaConfigurada = true;
+  try {
+    if (typeof Sound.setCategory === 'function') {
+      // No Android, 'Ambient' vira o stream de notificacao (volume/DND);
+      // 'Playback' usa o volume de midia, como o jogador espera.
+      Sound.setCategory(Platform.OS === 'android' ? 'Playback' : 'Ambient', true);
+    }
+  } catch {
+    // Sem modulo nativo: segue sem categoria.
+  }
+}
 
 export function obterPreferenciasAudio() {
   return { ...preferencias };
@@ -78,7 +96,8 @@ export function tocarEfeito(nome) {
 
   let som;
   try {
-    som = new Sound(nome, error => {
+    configurarCategoria();
+    som = new Sound(nome, null, error => {
       if (error || !som) {
         return;
       }
@@ -107,10 +126,8 @@ export function iniciarTrilha() {
   carregandoTrilha = true;
   let som;
   try {
-    if (typeof Sound.setCategory === 'function') {
-      Sound.setCategory('Ambient', true);
-    }
-    som = new Sound('trilha_ambiente', error => {
+    configurarCategoria();
+    som = new Sound('trilha_ambiente', null, error => {
       carregandoTrilha = false;
       if (error || !som || !preferencias.trilha) {
         if (som) {

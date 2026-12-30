@@ -1,5 +1,4 @@
-import React from 'react';
-import { KeyboardAvoidingView } from 'react-native';
+﻿import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HeaderHeightContext } from '@react-navigation/elements';

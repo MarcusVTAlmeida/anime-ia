@@ -56,6 +56,10 @@ jest.mock('react-native-sound', () => {
   class MockSound {
     constructor(nome, basePath, onError) {
       this.nome = nome;
+      this.basePath = basePath;
+      this.played = false;
+      this.released = false;
+      MockSound.instancias.push(this);
       const retorno =
         typeof basePath === 'function' ? basePath : onError;
       if (typeof retorno === 'function') {
@@ -63,6 +67,7 @@ jest.mock('react-native-sound', () => {
       }
     }
     play(cb) {
+      this.played = true;
       if (cb) {
         cb(true);
       }
@@ -74,14 +79,19 @@ jest.mock('react-native-sound', () => {
       }
       return this;
     }
-    release() {}
-    setVolume() {
+    release() {
+      this.released = true;
+    }
+    setVolume(valor) {
+      this.volume = valor;
       return this;
     }
-    setNumberOfLoops() {
+    setNumberOfLoops(valor) {
+      this.loops = valor;
       return this;
     }
   }
+  MockSound.instancias = [];
   MockSound.MAIN_BUNDLE = '';
   MockSound.setCategory = jest.fn();
   return { __esModule: true, default: MockSound };
