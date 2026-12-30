@@ -8,6 +8,7 @@ import { carregarAparencia } from './src/services/aparencia';
 import { configurarMotorNarrador } from './src/services/narrador';
 import {
   carregarPreferenciasAudio,
+  definirDuckingTrilha,
   iniciarTrilha,
 } from './src/services/audio';
 import { registrarEvento } from './src/services/telemetria';
@@ -24,6 +25,15 @@ import {
 try {
   const Tts = require('react-native-tts').default;
   if (Tts) {
+    if (typeof Tts.addEventListener === 'function') {
+      try {
+        Tts.addEventListener('tts-start', () => definirDuckingTrilha(true));
+        Tts.addEventListener('tts-finish', () => definirDuckingTrilha(false));
+        Tts.addEventListener('tts-cancel', () => definirDuckingTrilha(false));
+      } catch {
+        // Eventos de voz indisponíveis: segue sem abaixar a trilha.
+      }
+    }
     let pronto = null;
     const garantirPronto = async () => {
       if (!pronto) {

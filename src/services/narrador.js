@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { definirDuckingTrilha } from './audio';
 
 /**
  * Narrador de voz.
@@ -246,4 +247,5 @@ export function pararNarracao() {
   } catch {
     // Sem motor: nada a parar.
   }
+  definirDuckingTrilha(false);
 }

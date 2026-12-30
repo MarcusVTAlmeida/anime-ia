@@ -13,11 +13,13 @@ import Sound from 'react-native-sound';
 const CHAVE = '@anime-ia/audio';
 const PADRAO = { trilha: true };
 const VOLUME_TRILHA = 0.2;
+const VOLUME_TRILHA_NARRACAO = 0.08;
 
 let preferencias = { ...PADRAO };
 let trilhaAtual = null;
 let carregandoTrilha = false;
 let categoriaConfigurada = false;
+let duckingAtivo = false;
 
 export function obterPreferenciasAudio() {
   return { ...preferencias };
@@ -29,6 +31,8 @@ export async function carregarPreferenciasAudio() {
     if (salvo) {
       const bruto = JSON.parse(salvo);
       preferencias = { trilha: bruto?.trilha !== false };
+    } else {
+      preferencias = { ...PADRAO };
     }
   } catch {
     preferencias = { ...PADRAO };
@@ -41,6 +45,24 @@ async function salvarPreferencias() {
     await AsyncStorage.setItem(CHAVE, JSON.stringify(preferencias));
   } catch {
     // Mantém a preferência apenas nesta sessão.
+  }
+}
+
+/**
+ * Abaixa a trilha enquanto o narrador por voz fala, para a leitura não
+ * competir com a música. Volta ao volume normal quando a fala termina.
+ */
+export function definirDuckingTrilha(ativo) {
+  duckingAtivo = Boolean(ativo);
+  if (!trilhaAtual) {
+    return;
+  }
+  try {
+    trilhaAtual.setVolume(
+      duckingAtivo ? VOLUME_TRILHA_NARRACAO : VOLUME_TRILHA,
+    );
+  } catch {
+    // Ignora falha ao ajustar o volume.
   }
 }
 
@@ -96,7 +118,9 @@ export function iniciarTrilha() {
       }
       try {
         som.setNumberOfLoops(-1);
-        som.setVolume(VOLUME_TRILHA);
+        som.setVolume(
+          duckingAtivo ? VOLUME_TRILHA_NARRACAO : VOLUME_TRILHA,
+        );
         som.play(() => {});
         trilhaAtual = som;
       } catch {
