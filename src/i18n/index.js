@@ -184,6 +184,7 @@ const TEXTOS = {
     'sobre.adPrivacy': 'Privacidade dos anúncios',
     'sobre.adPrivacyUnavailable':
       'As opções de privacidade de anúncios não estão disponíveis neste momento.',
+    'sobre.musicCredits': 'Créditos de música',
     'ficha.belongsTo': 'Pertence a {nome}.',
     'ficha.mastery': '{label}: {percent}% · evolui com o uso na história.',
     'config.audio': 'Trilha sonora',
@@ -582,6 +583,7 @@ const TEXTOS = {
     'sobre.adPrivacy': 'Ad privacy',
     'sobre.adPrivacyUnavailable':
       'Ad privacy options are not available right now.',
+    'sobre.musicCredits': 'Music credits',
     'ficha.belongsTo': 'Belongs to {nome}.',
     'ficha.mastery': 'Mastery: {percent}% · grows with use in the story.',
     'config.audio': 'Soundtrack',
@@ -974,6 +976,7 @@ const TEXTOS = {
     'sobre.adPrivacy': 'Privacidad de los anuncios',
     'sobre.adPrivacyUnavailable':
       'Las opciones de privacidad de anuncios no están disponibles ahora.',
+    'sobre.musicCredits': 'Créditos de música',
     'ficha.belongsTo': 'Pertenece a {nome}.',
     'ficha.mastery': 'Maestría: {percent}% · evoluciona con el uso en la historia.',
     'config.audio': 'Música',

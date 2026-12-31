@@ -17,6 +17,22 @@ const CORS_HEADERS = {
 };
 
 const MAX_BODY_BYTES = 512 * 1024;
+
+// Trílhas por clima via Openverse (conteúdo CC0/CC-BY). A chave da API é
+// opcional: com OPENVERSE_API_KEY os limites são maiores; sem ela o Worker
+// usa a cota anônima e o cache em KV evita buscas repetidas.
+const MUSIC_OPENVERSE_URL = 'https://api.openverse.org/v1/audio/';
+const MUSIC_CACHE_PREFIX = 'music:v2:';
+const MUSIC_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
+const MUSIC_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const MUSIC_HUMORES = {
+  leitura: { consulta: 'calm ambient piano music' },
+  tensao: { consulta: 'suspense tension thriller loop' },
+  terror: { consulta: 'horror dark ambient loop' },
+  combate: { consulta: 'action adventure battle loop' },
+  vitoria: { consulta: 'victory fanfare heroic' },
+  epilogo: { consulta: 'emotional piano ambient' },
+};
 const DEFAULT_MAX_PROMPT_CHARS = 32000;
 // Desafio semanal: prompt maior para usar o máximo da base de conhecimento.
 const MAX_PROMPT_CHARS_DESAFIO = 210000;
@@ -1241,6 +1257,280 @@ export async function executarModelos({
   return { ok: false, falhas: falhasGerais, estado };
 }
 
+export function normalizarHumorMusica(valor) {
+  const chave = String(valor || '')
+    .trim()
+    .toLowerCase();
+  return MUSIC_HUMORES[chave] ? chave : 'leitura';
+}
+
+const MUSICA_BLOQUEADA =
+  /\b(suicid\w*|self[- ]?harm|overdose|porn\w*|sex\w*|nude|naked|rape|drug\w*|cocaine|heroin|fuck\w*|bitch|kill\w*|murder\w*|gunshot|shotgun|rifle)\b/;
+
+function textoMusica(valor, limite) {
+  return String(valor || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, limite);
+}
+
+/**
+ * Filtra e normaliza os resultados da Openverse: só https, CC0/CC-BY, sem
+ * conteúdo adulto, duração de loop/faixa e indício de música/ambiente.
+ */
+export function extrairFaixasOpenverse(corpo) {
+  const lista = Array.isArray(corpo?.results) ? corpo.results : [];
+  const faixas = [];
+  const vistos = new Set();
+  for (const item of lista) {
+    if (!item || !item.id || !item.url || vistos.has(item.id)) {
+      continue;
+    }
+    const url = String(item.url);
+    if (!/^https:\/\//i.test(url)) {
+      continue;
+    }
+    if (item.mature === true) {
+      continue;
+    }
+    if (
+      Array.isArray(item.unstable__sensitivity) &&
+      item.unstable__sensitivity.length > 0
+    ) {
+      continue;
+    }
+    const licenca = String(item.license || '').toLowerCase();
+    if (licenca !== 'cc0' && licenca !== 'by') {
+      continue;
+    }
+    const duracao = Number(item.duration) || 0;
+    if (duracao < 25000 || duracao > 8 * 60 * 1000) {
+      continue;
+    }
+    const tipo = String(item.filetype || '').toLowerCase();
+    if (tipo && !['mp3', 'ogg', 'wav'].includes(tipo)) {
+      continue;
+    }
+    const tags = (Array.isArray(item.tags) ? item.tags : [])
+      .map(tag => tag?.name || '')
+      .join(' ');
+    const texto = `${item.title || ''} ${tags}`.toLowerCase();
+    if (
+      !/(music|musica|loop|ambient|atmos|soundtrack|theme|piano|orchestr|melod|song|pad|drone|cinematic|horror|suspense|tension|battle|action|victory|epic|fantasy|calm|dark)/.test(
+        texto,
+      )
+    ) {
+      continue;
+    }
+    if (MUSICA_BLOQUEADA.test(texto)) {
+      continue;
+    }
+    vistos.add(item.id);
+    faixas.push({
+      id: String(item.id),
+      titulo: textoMusica(item.title, 120) || 'Trilha',
+      autor: textoMusica(item.creator, 80) || 'Desconhecido',
+      licenca:
+        licenca === 'cc0'
+          ? 'CC0 1.0'
+          : `CC BY ${textoMusica(item.license_version, 10)}`.trim(),
+      licencaUrl: textoMusica(item.license_url, 200),
+      pagina: textoMusica(item.foreign_landing_url, 300),
+      provider: textoMusica(item.provider || item.source, 40),
+      url,
+      duracaoMs: duracao,
+      attribution:
+        textoMusica(item.attribution, 400) ||
+        `${textoMusica(item.title, 120)} \u2014 ${textoMusica(item.creator, 80)}`,
+    });
+  }
+  return faixas;
+}
+
+const OPENVERSE_TOKEN_URL = 'https://api.openverse.org/v1/auth_tokens/token/';
+const OPENVERSE_TOKEN_KV = 'music:token:v1';
+
+async function obterTokenOpenverse(env, { forcar = false } = {}) {
+  const clientId = String(env?.OPENVERSE_CLIENT_ID || '').trim();
+  const clientSecret = String(env?.OPENVERSE_CLIENT_SECRET || '').trim();
+  if (!clientId || !clientSecret) {
+    return '';
+  }
+  const kv = env?.MODEL_HEALTH;
+  if (!forcar && kv && typeof kv.get === 'function') {
+    try {
+      const salvo = await kv.get(OPENVERSE_TOKEN_KV);
+      if (salvo) {
+        const token = JSON.parse(salvo);
+        if (
+          token?.access_token &&
+          Number(token.expiraEm) > Date.now() + 60000
+        ) {
+          return String(token.access_token);
+        }
+      }
+    } catch {
+      // Sem cache de token: pede um novo.
+    }
+  }
+
+  const corpo = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: 'client_credentials',
+  });
+  const resposta = await fetch(OPENVERSE_TOKEN_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+      'User-Agent': 'anime-ia-worker/1.0',
+    },
+    body: corpo.toString(),
+  });
+  if (!resposta || !resposta.ok) {
+    throw new Error(`Openverse auth respondeu ${resposta?.status || 0}.`);
+  }
+  const dados = await resposta.json();
+  const token = String(dados?.access_token || '').trim();
+  if (!token) {
+    return '';
+  }
+  const expiresIn = Math.max(120, Number(dados?.expires_in) || 3600);
+  if (kv && typeof kv.put === 'function') {
+    try {
+      await kv.put(
+        OPENVERSE_TOKEN_KV,
+        JSON.stringify({
+          access_token: token,
+          expiraEm: Date.now() + expiresIn * 1000,
+        }),
+        { expirationTtl: Math.max(60, expiresIn - 60) },
+      );
+    } catch {
+      // Sem cache: o próximo pedido renova o token.
+    }
+  }
+  return token;
+}
+
+async function consultarOpenverse(env, params) {
+  const headers = {
+    Accept: 'application/json',
+    'User-Agent': 'anime-ia-worker/1.0',
+  };
+  let token = String(env?.OPENVERSE_API_KEY || '').trim();
+  const usaCredenciais = !token;
+  if (!token) {
+    try {
+      token = await obterTokenOpenverse(env);
+    } catch (falha) {
+      console.error(
+        '[worker/musica] falha ao autenticar Openverse',
+        falha?.message || falha,
+      );
+    }
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const url = `${MUSIC_OPENVERSE_URL}?${params.toString()}`;
+  let resposta = await fetch(url, { headers });
+  if (resposta?.status === 401 && token && usaCredenciais) {
+    try {
+      const novoToken = await obterTokenOpenverse(env, { forcar: true });
+      if (novoToken) {
+        headers.Authorization = `Bearer ${novoToken}`;
+        resposta = await fetch(url, { headers });
+      }
+    } catch {
+      // Mantém a resposta 401 original.
+    }
+  }
+  return resposta;
+}
+
+export async function obterMusicasHumor(env, humor) {
+  const chave = normalizarHumorMusica(humor);
+  const kv = env?.MODEL_HEALTH;
+  let cache = null;
+  if (kv && typeof kv.get === 'function') {
+    try {
+      const bruto = await kv.get(`${MUSIC_CACHE_PREFIX}${chave}`);
+      if (bruto) {
+        const salvo = JSON.parse(bruto);
+        if (salvo && Array.isArray(salvo.tracks) && salvo.tracks.length > 0) {
+          cache = salvo;
+          const idade = Date.now() - Date.parse(salvo.atualizadoEm || '');
+          if (Number.isFinite(idade) && idade >= 0 && idade < MUSIC_CACHE_TTL_MS) {
+            return { ...salvo, humor: chave, cache: 'kv' };
+          }
+        }
+      }
+    } catch {
+      // Cache indisponível: consulta a Openverse.
+    }
+  }
+
+  try {
+    const params = new URLSearchParams({
+      q: MUSIC_HUMORES[chave].consulta,
+      license: 'cc0,by',
+      duration: 'min:25000',
+      page_size: '20',
+    });
+    const resposta = await consultarOpenverse(env, params);
+    if (!resposta || !resposta.ok) {
+      throw new Error(`Openverse respondeu ${resposta?.status || 0}.`);
+    }
+    const corpo = await resposta.json();
+    const tracks = extrairFaixasOpenverse(corpo).slice(0, 12);
+    if (tracks.length === 0 && cache) {
+      return { ...cache, humor: chave, cache: 'kv-stale' };
+    }
+    const dados = {
+      ok: true,
+      humor: chave,
+      tracks,
+      atualizadoEm: new Date().toISOString(),
+    };
+    if (tracks.length > 0 && kv && typeof kv.put === 'function') {
+      try {
+        await kv.put(`${MUSIC_CACHE_PREFIX}${chave}`, JSON.stringify(dados), {
+          expirationTtl: MUSIC_CACHE_TTL_SECONDS,
+        });
+      } catch {
+        // Sem cache: a próxima requisição consulta de novo.
+      }
+    }
+    return dados;
+  } catch (falha) {
+    if (cache) {
+      return { ...cache, humor: chave, cache: 'kv-stale' };
+    }
+    throw falha;
+  }
+}
+
+async function responderMusica(request, env) {
+  const endereco =
+    typeof request?.url === 'string'
+      ? request.url
+      : 'https://worker.local/music';
+  const url = new URL(endereco);
+  const humor = normalizarHumorMusica(url.searchParams.get('humor'));
+  try {
+    const dados = await obterMusicasHumor(env, humor);
+    return json(dados);
+  } catch (falha) {
+    console.error(
+      '[worker/musica] falha ao consultar Openverse',
+      falha?.message || falha,
+    );
+    return erro('Trilha indispon\u00edvel agora.', 503);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
@@ -1248,6 +1538,15 @@ export default {
     }
 
     if (request.method === 'GET') {
+      const endereco =
+        typeof request?.url === 'string'
+          ? request.url
+          : 'https://worker.local/';
+      const url = new URL(endereco);
+      if (url.pathname === '/music') {
+        return responderMusica(request, env);
+      }
+
       const catalogo = await descobrirCatalogoModelos(env);
       const estado = await lerEstadoModelos(env, catalogo);
       const ordem = ordemDisponivelModelos(estado, catalogo);

@@ -68,12 +68,16 @@ jest.mock('react-native-sound', () => {
     }
     play(cb) {
       this.played = true;
-      if (cb) {
-        cb(true);
-      }
+      this.onEnd = typeof cb === 'function' ? cb : null;
       return this;
     }
+    finish() {
+      if (typeof this.onEnd === 'function') {
+        this.onEnd(true);
+      }
+    }
     stop(cb) {
+      this.stopped = true;
       if (cb) {
         cb();
       }

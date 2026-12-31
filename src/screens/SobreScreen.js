@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -21,6 +21,7 @@ import {
 import { ESPACO, FONTE, comAlfa, obterTema } from '../ui/tema';
 import { abrirOpcoesPrivacidadeAnuncios } from '../ads/ads';
 import IconeApp from '../ui/IconeApp';
+import { listarCreditosMusica } from '../services/audio';
 
 const EMAIL_CONTATO = 'marcusvta1134@gmail.com';
 
@@ -37,6 +38,21 @@ export default function SobreScreen({ route }) {
   const universoId = route.params?.universoId || UNIVERSO_PADRAO;
   const tema = obterTema(getUniverso(universoId));
   const { t, idioma, definirIdioma } = useIdioma();
+  const [creditosMusica, setCreditosMusica] = useState([]);
+
+  useEffect(() => {
+    let ativo = true;
+    listarCreditosMusica()
+      .then(lista => {
+        if (ativo) {
+          setCreditosMusica(lista);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   async function abrirPrivacidadeAnuncios() {
     const aberto = await abrirOpcoesPrivacidadeAnuncios();
@@ -168,6 +184,23 @@ export default function SobreScreen({ route }) {
             style={estilos.botao}
           />
         </View>
+
+        {creditosMusica.length > 0 ? (
+          <View style={estilos.secao}>
+            <TituloSecao tema={tema}>{t('sobre.musicCredits')}</TituloSecao>
+            <Cartao tema={tema}>
+              {creditosMusica.map((item, indice) => (
+                <View key={item.id}>
+                  {indice > 0 ? <View style={estilos.divisor} /> : null}
+                  <Text style={[estilos.ponto, { color: tema.texto }]}>
+                    {item.attribution ||
+                      `${item.titulo} — ${item.autor} (${item.licenca})`}
+                  </Text>
+                </View>
+              ))}
+            </Cartao>
+          </View>
+        ) : null}
 
         <View style={estilos.secao}>
           <TituloSecao tema={tema}>{t('sobre.fanTitle')}</TituloSecao>

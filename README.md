@@ -178,3 +178,19 @@ caso contrário, assina com debug apenas para testes locais.
   build e restaura os arquivos de teste ao final.
 - Ative a mensagem de privacidade (UMP) no AdMob e mantenha
   `docs/PRIVACIDADE.md` e o Data Safety atualizados antes de publicar.
+
+## Trilha adaptativa (Openverse)
+
+- O Worker expõe `GET /music?humor=leitura|tensao|terror|combate|vitoria|epilogo`
+  com faixas CC0/CC-BY da Openverse (previews de áudio, com atribuição).
+- Segredos do Worker: `OPENVERSE_CLIENT_ID` e `OPENVERSE_CLIENT_SECRET` (criados
+  em `api.openverse.org/v1/auth_tokens/register/`). O Worker troca por token
+  OAuth e guarda no KV; a chave nunca vai para o APK.
+- O Cloudflare compartilha IP de saída e a Openverse costuma responder 429
+  nesse caminho; por isso as playlists são semeadas/atualizadas localmente:
+  `node scripts/atualizar-musicas.js --publicar` (usa `openverse.local.json`,
+  ignorado pelo Git). O Worker guarda cache de 7 dias e serve a lista mesmo
+  vencida se a consulta ao vivo falhar.
+- No app, `audio.js` sorteia faixas por clima (sem repetir a anterior), baixa o
+  volume para 8% enquanto o narrador fala e cai na trilha local em loop quando
+  não há rede/faixa. Créditos das faixas tocadas aparecem em Sobre.

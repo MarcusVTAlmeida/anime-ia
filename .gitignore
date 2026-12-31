@@ -103,3 +103,10 @@ import-personagens.log
 
 # IDs reais do AdMob (somente build local da Play Store)
 admob.local.json
+
+# Credenciais locais da API Openverse (musicas)
+openverse.local.json
+openverse-token.json
+
+# Cache local das playlists da Openverse
+scripts/.musicas-cache/

@@ -44,8 +44,11 @@ import {
   narrarTexto,
   pararNarracao,
 } from '../services/narrador';
+import { useIsFocused } from '@react-navigation/native';
 import { useIdioma } from '../i18n';
 import useAlturaCabecalho from '../ui/useAlturaCabecalho';
+import { definirHumorTrilha } from '../services/audio';
+import { humorDaCena } from '../services/trilhaAdaptativa';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 import CartaoMomento from '../ui/CartaoMomento';
 import ConviteAnuncioPremiado from '../ads/ConviteAnuncioPremiado';
@@ -86,9 +89,11 @@ export default function HistoriaScreen({ navigation }) {
   } = useGame();
 
   const { t, idioma, traduzir: tr } = useIdioma();
+  const focado = useIsFocused();
   const termos = obterTermosUniverso(universo);
   const alturaCabecalho = useAlturaCabecalho();
   const [entrada, setEntrada] = useState('');
+  const [humorForcado, setHumorForcado] = useState(null);
   const [narradorLigado, setNarradorLigado] = useState(false);
   const vozDisponivel = narradorDisponivel();
   const [campoAcaoAberto, setCampoAcaoAberto] = useState(false);
@@ -163,6 +168,33 @@ export default function HistoriaScreen({ navigation }) {
       }
     };
   }, [navigation]);
+
+  useEffect(() => {
+    if (!focado) {
+      definirHumorTrilha('leitura');
+      return;
+    }
+    const base = humorDaCena({ campanha, mundo, personagem, mortePendente });
+    const forcado =
+      humorForcado && humorForcado.ate > Date.now() ? humorForcado.humor : null;
+    definirHumorTrilha(base === 'epilogo' ? 'epilogo' : forcado || base);
+  }, [focado, campanha, mundo, personagem, mortePendente, humorForcado]);
+
+  useEffect(() => {
+    if (!humorForcado) {
+      return undefined;
+    }
+    const restante = Math.max(0, humorForcado.ate - Date.now());
+    const timer = setTimeout(() => setHumorForcado(null), restante);
+    return () => clearTimeout(timer);
+  }, [humorForcado]);
+
+  useEffect(
+    () => () => {
+      definirHumorTrilha('leitura');
+    },
+    [],
+  );
 
   async function enviarDenunciaCena(motivo) {
     try {
@@ -310,6 +342,9 @@ export default function HistoriaScreen({ navigation }) {
       ultimaAcaoRef.current = '';
       setEntrada('');
       setCampoAcaoAberto(false);
+      if (resultado.combate?.resultado === 'vitoria') {
+        setHumorForcado({ humor: 'vitoria', ate: Date.now() + 9000 });
+      }
     }
   }
 
