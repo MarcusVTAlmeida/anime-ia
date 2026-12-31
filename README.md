@@ -183,14 +183,24 @@ caso contrário, assina com debug apenas para testes locais.
 
 - O Worker expõe `GET /music?humor=leitura|tensao|terror|combate|vitoria|epilogo`
   com faixas CC0/CC-BY da Openverse (previews de áudio, com atribuição).
+- Limites da Openverse: anônimo tem 10 buscas/dia (e 1000/dia, 100/min de burst;
+  o IP compartilhado do Cloudflare leva 429). Um app OAuth verificado tem
+  10.000 buscas/dia e 100/min. O registro recém-criado só passa a contar como
+  autenticado depois de clicar no link de verificação enviado por e-mail.
 - Segredos do Worker: `OPENVERSE_CLIENT_ID` e `OPENVERSE_CLIENT_SECRET` (criados
   em `api.openverse.org/v1/auth_tokens/register/`). O Worker troca por token
   OAuth e guarda no KV; a chave nunca vai para o APK.
-- O Cloudflare compartilha IP de saída e a Openverse costuma responder 429
-  nesse caminho; por isso as playlists são semeadas/atualizadas localmente:
+- As playlists ficam no KV sem expirar (até 40 faixas por clima, mescladas a
+  cada atualização). Para renovar localmente:
   `node scripts/atualizar-musicas.js --publicar` (usa `openverse.local.json`,
-  ignorado pelo Git). O Worker guarda cache de 7 dias e serve a lista mesmo
-  vencida se a consulta ao vivo falhar.
-- No app, `audio.js` sorteia faixas por clima (sem repetir a anterior), baixa o
-  volume para 8% enquanto o narrador fala e cai na trilha local em loop quando
-  não há rede/faixa. Créditos das faixas tocadas aparecem em Sobre.
+  ignorado pelo Git). O Worker também tenta a Openverse quando a lista tem mais
+  de 1 dia e, se falhar, continua servindo a lista salva.
+- No app, `audio.js` só toca enquanto a tela de História está em foco e o app
+  está aberto. O loop local começa na hora e cobre o carregamento das faixas
+  remotas; a próxima faixa é pré-carregada antes do fim; a escolha evita
+  repetir as últimas faixas do mesmo clima. Sem rede/faixa, o loop local
+  continua. O volume cai para 8% enquanto o narrador fala; créditos em Sobre.
+- Com o app minimizado durante a abertura de uma história ou um turno,
+  `notificacoesHistoria.js` avisa pelo sistema quando a cena fica pronta, com
+  mensagens sorteadas. Usa o mesmo interruptor de notificações de Ajustes e
+  depende da permissão de notificações do Android 13+.

@@ -52,6 +52,23 @@ jest.mock('react-native-share', () => ({
   default: { open: jest.fn(async () => ({ success: true })) },
 }));
 
+jest.mock('@notifee/react-native', () => {
+  const notifee = {
+    requestPermission: jest.fn(async () => ({ authorizationStatus: 1 })),
+    getNotificationSettings: jest.fn(async () => ({ authorizationStatus: 1 })),
+    createChannel: jest.fn(async () => 'canal'),
+    displayNotification: jest.fn(async () => {}),
+    cancelNotification: jest.fn(async () => {}),
+    createTriggerNotification: jest.fn(async () => {}),
+  };
+  return {
+    __esModule: true,
+    default: notifee,
+    AndroidImportance: { DEFAULT: 3, HIGH: 4 },
+    TriggerType: { TIMESTAMP: 0 },
+  };
+});
+
 jest.mock('react-native-sound', () => {
   class MockSound {
     constructor(nome, basePath, onError) {
@@ -63,12 +80,33 @@ jest.mock('react-native-sound', () => {
       const retorno =
         typeof basePath === 'function' ? basePath : onError;
       if (typeof retorno === 'function') {
-        setTimeout(() => retorno(null, { duration: 1, numberOfChannels: 1 }), 0);
+        const falhar = MockSound.falhar;
+        const erro =
+          typeof falhar === 'function'
+            ? falhar(this.nome)
+            : falhar && falhar.test
+              ? falhar.test(this.nome)
+              : false;
+        setTimeout(
+          () =>
+            erro
+              ? retorno(new Error('falha simulada'), null)
+              : retorno(null, { duration: 1, numberOfChannels: 1 }),
+          0,
+        );
       }
     }
     play(cb) {
       this.played = true;
+      this.paused = false;
       this.onEnd = typeof cb === 'function' ? cb : null;
+      return this;
+    }
+    pause(cb) {
+      this.paused = true;
+      if (typeof cb === 'function') {
+        cb();
+      }
       return this;
     }
     finish() {
@@ -96,6 +134,7 @@ jest.mock('react-native-sound', () => {
     }
   }
   MockSound.instancias = [];
+  MockSound.falhar = null;
   MockSound.MAIN_BUNDLE = '';
   MockSound.setCategory = jest.fn();
   return { __esModule: true, default: MockSound };

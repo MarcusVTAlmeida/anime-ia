@@ -9,8 +9,8 @@ import { configurarMotorNarrador } from './src/services/narrador';
 import {
   carregarPreferenciasAudio,
   definirDuckingTrilha,
-  iniciarTrilha,
 } from './src/services/audio';
+import { cancelarNotificacaoHistoria } from './src/services/notificacoesHistoria';
 import { registrarEvento } from './src/services/telemetria';
 import { flushSincronizacoesPendentes } from './src/services/worldStorage';
 import { iniciarAnuncios } from './src/ads/ads';
@@ -74,13 +74,7 @@ export default function App() {
     registrarEvento('app_open');
     iniciarAnuncios();
     let ativo = true;
-    carregarPreferenciasAudio()
-      .then(() => {
-        if (ativo) {
-          iniciarTrilha();
-        }
-      })
-      .catch(() => {});
+    carregarPreferenciasAudio().catch(() => {});
     carregarAparencia().then(() => {
       if (ativo) {
         setAparenciaPronta(true);
@@ -99,6 +93,8 @@ export default function App() {
     const assinatura = AppState.addEventListener('change', estado => {
       if (estado !== 'active') {
         flushSincronizacoesPendentes();
+      } else {
+        cancelarNotificacaoHistoria();
       }
     });
     return () => {

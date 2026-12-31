@@ -12,9 +12,12 @@ import {
   pararTrilha,
 } from '../src/services/audio';
 
+const fetchOriginal = global.fetch;
+
 beforeEach(async () => {
   await AsyncStorage.clear();
   Sound.instancias.length = 0;
+  Sound.falhar = null;
   limparCacheMusicas();
   configurarIA({ modo: 'mock', proxyUrl: '', timeoutMs: 30000 });
   definirHumorTrilha('leitura');
@@ -27,7 +30,13 @@ afterEach(() => {
   definirHumorTrilha('leitura');
   limparCacheMusicas();
   Sound.instancias.length = 0;
+  Sound.falhar = null;
   configurarIA({ modo: 'mock', proxyUrl: '', timeoutMs: 30000 });
+  if (fetchOriginal) {
+    global.fetch = fetchOriginal;
+  } else {
+    delete global.fetch;
+  }
   jest.restoreAllMocks();
 });
 
@@ -212,5 +221,148 @@ describe('trilha adaptativa online', () => {
     expect(local.loops).toBe(-1);
     expect(local.volume).toBe(0.2);
     expect(local.played).toBe(true);
+  });
+
+  test('o loop local começa na hora e cobre o carregamento da faixa remota', async () => {
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+    let resolverLeitura;
+    global.fetch = jest.fn(endereco => {
+      const url = String(endereco);
+      if (url.includes('/music?humor=leitura')) {
+        return new Promise(resolve => {
+          resolverLeitura = resolve;
+        });
+      }
+      return Promise.resolve(respostaPlaylist([]));
+    });
+
+    iniciarTrilha();
+    await new Promise(resolve => setTimeout(resolve, 30));
+
+    const local = Sound.instancias.find(
+      item => item.nome === 'trilha_ambiente',
+    );
+    expect(local).toBeTruthy();
+    expect(local.played).toBe(true);
+    expect(local.loops).toBe(-1);
+    expect(local.paused).toBe(false);
+
+    resolverLeitura(
+      respostaPlaylist([
+        {
+          id: 'r1',
+          titulo: 'Remota 1',
+          url: 'https://cdn.exemplo/r1.mp3',
+          attribution: 'Remota 1',
+        },
+      ]),
+    );
+    await new Promise(resolve => setTimeout(resolve, 30));
+
+    const remota = Sound.instancias.find(
+      item => item.nome === 'https://cdn.exemplo/r1.mp3',
+    );
+    expect(remota).toBeTruthy();
+    expect(remota.played).toBe(true);
+    expect(local.paused).toBe(true);
+  });
+
+  test('se a próxima faixa falhar, o loop local assume sem silêncio', async () => {
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    global.fetch = jest.fn(async endereco => {
+      if (String(endereco).includes('/music?humor=leitura')) {
+        return respostaPlaylist([
+          {
+            id: 'a',
+            titulo: 'A',
+            url: 'https://cdn.exemplo/a.mp3',
+            attribution: 'A',
+          },
+          {
+            id: 'b',
+            titulo: 'B',
+            url: 'https://cdn.exemplo/b.mp3',
+            attribution: 'B',
+          },
+        ]);
+      }
+      return respostaPlaylist([]);
+    });
+
+    iniciarTrilha();
+    await new Promise(resolve => setTimeout(resolve, 30));
+    const local = Sound.instancias.find(
+      item => item.nome === 'trilha_ambiente',
+    );
+    const primeira = Sound.instancias.find(
+      item => item.nome === 'https://cdn.exemplo/a.mp3',
+    );
+    expect(primeira.played).toBe(true);
+    expect(local.paused).toBe(true);
+
+    Sound.falhar = /b\.mp3$/;
+    primeira.finish();
+    await new Promise(resolve => setTimeout(resolve, 40));
+
+    const segunda = Sound.instancias.find(
+      item => item.nome === 'https://cdn.exemplo/b.mp3',
+    );
+    expect(segunda).toBeTruthy();
+    expect(segunda.released).toBe(true);
+    expect(local.paused).toBe(false);
+    expect(local.played).toBe(true);
+  });
+
+  test('pararTrilha encerra a faixa remota e o loop local', async () => {
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+    global.fetch = jest.fn(async endereco => {
+      if (String(endereco).includes('/music?humor=leitura')) {
+        return respostaPlaylist([
+          {
+            id: 'r1',
+            titulo: 'Remota 1',
+            url: 'https://cdn.exemplo/r1.mp3',
+            attribution: 'Remota 1',
+          },
+        ]);
+      }
+      return respostaPlaylist([]);
+    });
+
+    iniciarTrilha();
+    await new Promise(resolve => setTimeout(resolve, 30));
+    const local = Sound.instancias.find(
+      item => item.nome === 'trilha_ambiente',
+    );
+    const remota = Sound.instancias.find(
+      item => item.nome === 'https://cdn.exemplo/r1.mp3',
+    );
+    expect(remota.played).toBe(true);
+
+    pararTrilha();
+    expect(remota.stopped).toBe(true);
+    expect(remota.released).toBe(true);
+    expect(local.stopped).toBe(true);
+    expect(local.released).toBe(true);
+  });
+
+  test('ligar a preferência não inicia a trilha fora da História', async () => {
+    await definirTrilhaAtiva(false);
+    await definirTrilhaAtiva(true);
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(Sound.instancias).toHaveLength(0);
   });
 });

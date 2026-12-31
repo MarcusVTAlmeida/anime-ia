@@ -1,6 +1,7 @@
 import worker, {
   MUSIC_HUMORES,
   extrairFaixasOpenverse,
+  mesclarFaixasMusica,
   normalizarHumorMusica,
 } from '../worker/index';
 
@@ -129,15 +130,23 @@ test('GET /music busca por clima, usa cache no KV e envia a chave quando existe'
   expect(dados.humor).toBe('terror');
   expect(dados.tracks.map(item => item.id)).toEqual(['ok1']);
 
-  const url = new URL(fetchMock.mock.calls[0][0]);
-  expect(url.searchParams.get('q')).toBe(MUSIC_HUMORES.terror.consulta);
-  expect(url.searchParams.get('license')).toBe('cc0,by');
+  const urls = fetchMock.mock.calls.map(([endereco]) => new URL(endereco));
+  expect(urls[0].searchParams.get('q')).toBe(MUSIC_HUMORES.terror.consulta);
+  expect(urls.every(url => url.searchParams.get('license') === 'cc0,by')).toBe(
+    true,
+  );
+  expect(
+    urls.some(url =>
+      MUSIC_HUMORES.terror.consultas.includes(url.searchParams.get('q')),
+    ),
+  ).toBe(true);
   expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined();
   expect(mapa.has('music:v2:terror')).toBe(true);
 
+  const chamadasAntesDoCache = fetchMock.mock.calls.length;
   const r2 = await worker.fetch(req, { MODEL_HEALTH: kv }, {});
   expect(r2.status).toBe(200);
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledTimes(chamadasAntesDoCache);
 
   await worker.fetch(
     {
@@ -235,6 +244,95 @@ test('usa client_id/client_secret para obter e cachear o token OAuth da Openvers
     'Bearer token-oauth-123',
   );
 
+  const chamadasDepoisDoPrimeiro = fetchMock.mock.calls.length;
+  expect(chamadasDepoisDoPrimeiro).toBe(
+    1 + MUSIC_HUMORES.combate.consultas.length,
+  );
   await worker.fetch(req, env, {});
-  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(fetchMock).toHaveBeenCalledTimes(chamadasDepoisDoPrimeiro);
+});
+
+test('cache do KV sem expirar é servido quando a Openverse falha e mescla faixas novas', async () => {
+  const antigas = [
+    {
+      id: 'antiga-1',
+      titulo: 'Antiga 1',
+      url: 'https://cdn.exemplo/antiga-1.mp3',
+    },
+  ];
+  const agora = new Date();
+  const velho = new Date(agora.getTime() - 10 * 24 * 60 * 60 * 1000);
+  const { kv, mapa } = criarKv();
+  mapa.set(
+    'music:v2:terror',
+    JSON.stringify({
+      ok: true,
+      humor: 'terror',
+      tracks: antigas,
+      atualizadoEm: velho.toISOString(),
+    }),
+  );
+  const req = {
+    method: 'GET',
+    url: 'https://worker.local/music?humor=terror',
+    headers: { get: () => null },
+  };
+
+  global.fetch = jest.fn(async () => ({ ok: false, status: 429 }));
+  const falha = await worker.fetch(req, { MODEL_HEALTH: kv }, {});
+  expect(falha.status).toBe(200);
+  const dadosFalha = await falha.json();
+  expect(dadosFalha.tracks.map(item => item.id)).toEqual(['antiga-1']);
+  expect(dadosFalha.cache).toBe('kv-stale');
+
+  // A falha recente evita consultar a Openverse a cada requisição.
+  const antes = global.fetch.mock.calls.length;
+  await worker.fetch(req, { MODEL_HEALTH: kv }, {});
+  expect(global.fetch.mock.calls.length).toBe(antes);
+
+  // Depois do intervalo de nova tentativa, faixas novas são somadas às antigas.
+  const salvo = JSON.parse(mapa.get('music:v2:terror'));
+  salvo.ultimaTentativaEm = velho.toISOString();
+  mapa.set('music:v2:terror', JSON.stringify(salvo));
+  global.fetch = jest.fn(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      results: [
+        {
+          id: 'nova-1',
+          title: 'Dark Horror Ambient Loop',
+          license: 'cc0',
+          url: 'https://cdn.exemplo/nova-1.mp3',
+          duration: 60000,
+          filetype: 'mp3',
+          tags: [{ name: 'horror' }],
+          attribution: 'nova',
+        },
+      ],
+    }),
+  }));
+  const resposta = await worker.fetch(req, { MODEL_HEALTH: kv }, {});
+  expect(resposta.status).toBe(200);
+  const dados = await resposta.json();
+  expect(dados.tracks.map(item => item.id)).toEqual([
+    'nova-1',
+    'antiga-1',
+  ]);
+  expect(dados.tracks).toHaveLength(2);
+
+  const mescladas = mesclarFaixasMusica(
+    Array.from({ length: 40 }, (_, i) => ({ id: `velha-${i}` })),
+    [
+      { id: 'nova-a' },
+      { id: 'nova-a' },
+      { id: 'nova-b' },
+    ],
+  );
+  expect(mescladas).toHaveLength(40);
+  expect(mescladas.slice(0, 2).map(item => item.id)).toEqual([
+    'nova-a',
+    'nova-b',
+  ]);
+  expect(mescladas.some(item => item.id === 'velha-39')).toBe(false);
 });

@@ -23,15 +23,67 @@ const MAX_BODY_BYTES = 512 * 1024;
 // usa a cota anônima e o cache em KV evita buscas repetidas.
 const MUSIC_OPENVERSE_URL = 'https://api.openverse.org/v1/audio/';
 const MUSIC_CACHE_PREFIX = 'music:v2:';
-const MUSIC_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
-const MUSIC_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+// A lista fica no KV sem expirar. A Openverse só é consultada quando ela está
+// ausente ou velha, e o resultado é mesclado ao que já existe para aumentar a
+// variedade sem nunca encurtar as playlists.
+const MUSIC_REFRESH_MS = 24 * 60 * 60 * 1000;
+const MUSIC_RETRY_MS = 60 * 60 * 1000;
+const MUSIC_MAX_TRACKS = 40;
 export const MUSIC_HUMORES = {
-  leitura: { consulta: 'calm ambient piano music' },
-  tensao: { consulta: 'suspense tension thriller loop' },
-  terror: { consulta: 'horror dark ambient loop' },
-  combate: { consulta: 'action adventure battle loop' },
-  vitoria: { consulta: 'victory fanfare heroic' },
-  epilogo: { consulta: 'emotional piano ambient' },
+  leitura: {
+    consulta: 'calm ambient piano music',
+    consultas: [
+      'calm ambient piano music',
+      'relaxing fantasy music',
+      'peaceful orchestral ambient',
+      'soft piano study music',
+    ],
+  },
+  tensao: {
+    consulta: 'suspense tension thriller loop',
+    consultas: [
+      'suspense tension thriller loop',
+      'dark suspense music',
+      'mystery tension ambient',
+      'dramatic tension soundtrack',
+    ],
+  },
+  terror: {
+    consulta: 'horror dark ambient loop',
+    consultas: [
+      'horror dark ambient loop',
+      'creepy horror music',
+      'haunted ambient soundscape',
+      'eerie atmosphere music',
+    ],
+  },
+  combate: {
+    consulta: 'action adventure battle loop',
+    consultas: [
+      'action adventure battle loop',
+      'epic battle orchestral',
+      'intense action percussion',
+      'fight scene music',
+    ],
+  },
+  vitoria: {
+    consulta: 'victory fanfare heroic',
+    consultas: [
+      'victory fanfare heroic',
+      'triumphant orchestral music',
+      'heroic victory loop',
+      'celebratory orchestral music',
+    ],
+  },
+  epilogo: {
+    consulta: 'emotional piano ambient',
+    consultas: [
+      'emotional piano ambient',
+      'sad emotional soundtrack',
+      'melancholic piano music',
+      'reflective ambient music',
+    ],
+  },
 };
 const DEFAULT_MAX_PROMPT_CHARS = 32000;
 // Desafio semanal: prompt maior para usar o máximo da base de conhecimento.
@@ -1450,20 +1502,97 @@ async function consultarOpenverse(env, params) {
   return resposta;
 }
 
+export function mesclarFaixasMusica(existentes, novas) {
+  const vistos = new Set();
+  const lista = [];
+  for (const faixa of [
+    ...(Array.isArray(novas) ? novas : []),
+    ...(Array.isArray(existentes) ? existentes : []),
+  ]) {
+    if (!faixa?.id || vistos.has(faixa.id)) {
+      continue;
+    }
+    vistos.add(faixa.id);
+    lista.push(faixa);
+    if (lista.length >= MUSIC_MAX_TRACKS) {
+      break;
+    }
+  }
+  return lista;
+}
+
+async function consultarOpenversePorHumor(env, chave) {
+  const humor = MUSIC_HUMORES[chave];
+  const consultas = Array.isArray(humor?.consultas)
+    ? humor.consultas
+    : [humor?.consulta];
+  const faixas = [];
+  const vistos = new Set();
+  let ultimoErro = null;
+  for (const consulta of consultas) {
+    if (!consulta) {
+      continue;
+    }
+    try {
+      const params = new URLSearchParams({
+        q: consulta,
+        license: 'cc0,by',
+        duration: 'min:25000',
+        page_size: '20',
+      });
+      const resposta = await consultarOpenverse(env, params);
+      if (!resposta || !resposta.ok) {
+        throw new Error(`Openverse respondeu ${resposta?.status || 0}.`);
+      }
+      const corpo = await resposta.json();
+      for (const faixa of extrairFaixasOpenverse(corpo)) {
+        if (!vistos.has(faixa.id)) {
+          vistos.add(faixa.id);
+          faixas.push(faixa);
+        }
+      }
+    } catch (falha) {
+      ultimoErro = falha;
+      // Sem cota na primeira consulta, as próximas também vão falhar.
+      if (String(falha?.message || falha).includes('429')) {
+        break;
+      }
+    }
+  }
+  if (faixas.length === 0 && ultimoErro) {
+    throw ultimoErro;
+  }
+  return faixas;
+}
+
 export async function obterMusicasHumor(env, humor) {
   const chave = normalizarHumorMusica(humor);
   const kv = env?.MODEL_HEALTH;
+  const chaveKv = `${MUSIC_CACHE_PREFIX}${chave}`;
   let cache = null;
   if (kv && typeof kv.get === 'function') {
     try {
-      const bruto = await kv.get(`${MUSIC_CACHE_PREFIX}${chave}`);
+      const bruto = await kv.get(chaveKv);
       if (bruto) {
         const salvo = JSON.parse(bruto);
         if (salvo && Array.isArray(salvo.tracks) && salvo.tracks.length > 0) {
           cache = salvo;
           const idade = Date.now() - Date.parse(salvo.atualizadoEm || '');
-          if (Number.isFinite(idade) && idade >= 0 && idade < MUSIC_CACHE_TTL_MS) {
+          const tentativa =
+            Date.now() - Date.parse(salvo.ultimaTentativaEm || '');
+          const tentouRecentemente =
+            Number.isFinite(tentativa) &&
+            tentativa >= 0 &&
+            tentativa < MUSIC_RETRY_MS;
+          if (
+            Number.isFinite(idade) &&
+            idade >= 0 &&
+            idade < MUSIC_REFRESH_MS
+          ) {
             return { ...salvo, humor: chave, cache: 'kv' };
+          }
+          if (tentouRecentemente) {
+            return { ...salvo, humor: chave, cache: 'kv-stale' };
           }
         }
       }
@@ -1473,20 +1602,10 @@ export async function obterMusicasHumor(env, humor) {
   }
 
   try {
-    const params = new URLSearchParams({
-      q: MUSIC_HUMORES[chave].consulta,
-      license: 'cc0,by',
-      duration: 'min:25000',
-      page_size: '20',
-    });
-    const resposta = await consultarOpenverse(env, params);
-    if (!resposta || !resposta.ok) {
-      throw new Error(`Openverse respondeu ${resposta?.status || 0}.`);
-    }
-    const corpo = await resposta.json();
-    const tracks = extrairFaixasOpenverse(corpo).slice(0, 12);
-    if (tracks.length === 0 && cache) {
-      return { ...cache, humor: chave, cache: 'kv-stale' };
+    const novas = await consultarOpenversePorHumor(env, chave);
+    const tracks = mesclarFaixasMusica(cache?.tracks || [], novas);
+    if (tracks.length === 0) {
+      throw new Error('Openverse não retornou faixas.');
     }
     const dados = {
       ok: true,
@@ -1494,11 +1613,10 @@ export async function obterMusicasHumor(env, humor) {
       tracks,
       atualizadoEm: new Date().toISOString(),
     };
-    if (tracks.length > 0 && kv && typeof kv.put === 'function') {
+    if (kv && typeof kv.put === 'function') {
       try {
-        await kv.put(`${MUSIC_CACHE_PREFIX}${chave}`, JSON.stringify(dados), {
-          expirationTtl: MUSIC_CACHE_TTL_SECONDS,
-        });
+        // Sem expirationTtl: a playlist não desaparece do KV.
+        await kv.put(chaveKv, JSON.stringify(dados));
       } catch {
         // Sem cache: a próxima requisição consulta de novo.
       }
@@ -1506,6 +1624,17 @@ export async function obterMusicasHumor(env, humor) {
     return dados;
   } catch (falha) {
     if (cache) {
+      const salvo = {
+        ...cache,
+        ultimaTentativaEm: new Date().toISOString(),
+      };
+      if (kv && typeof kv.put === 'function') {
+        try {
+          await kv.put(chaveKv, JSON.stringify(salvo));
+        } catch {
+          // Mantém apenas a resposta em memória.
+        }
+      }
       return { ...cache, humor: chave, cache: 'kv-stale' };
     }
     throw falha;

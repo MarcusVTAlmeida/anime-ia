@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { AppState } from 'react-native';
 import { gerarTurno, obterConfigIA } from '../ai/aiClient';
 import {
   atualizarResumoDaHistoria,
@@ -55,6 +56,10 @@ import { obterPerfil } from '../services/perfil';
 import { registrarParticipacaoTemporada } from '../services/temporadaDesafio';
 import { registrarDiaJogado } from '../services/sequencia';
 import { registrarEvento } from '../services/telemetria';
+import {
+  appEmSegundoPlano,
+  notificarHistoriaPronta,
+} from '../services/notificacoesHistoria';
 import {
   carregarCampanha,
   carregarPersonagem,
@@ -890,6 +895,13 @@ export function GameProvider({ universoId, personagemId, children }) {
             if (ativo && abertura.modelo) {
               setModeloResposta(abertura.modelo);
             }
+            if (ativo && appEmSegundoPlano(AppState.currentState)) {
+              notificarHistoriaPronta({
+                tipo: 'abertura',
+                nome: abertura.personagem?.nome || personagemFinal?.nome,
+                idioma: obterIdiomaGlobal(),
+              }).catch(() => {});
+            }
           } finally {
             if (ativo) {
               setPreparandoAbertura(false);
@@ -924,7 +936,7 @@ export function GameProvider({ universoId, personagemId, children }) {
     };
   }, [universo, universoId, personagemId]);
 
-  const executarTurno = useCallback(
+  const executarTurnoBase = useCallback(
     async (acaoBruta, opcoes = {}) => {
       const acao = String(acaoBruta || '').trim();
 
@@ -1816,6 +1828,23 @@ export function GameProvider({ universoId, personagemId, children }) {
       }
     },
     [universo, universoId, personagem, campanha, mundo, pensando],
+  );
+
+  // Quando o jogador minimiza o app durante um turno, avisa no sistema assim
+  // que a nova cena fica pronta (o turno é salvo normalmente pelo provider).
+  const executarTurno = useCallback(
+    async (acaoBruta, opcoes = {}) => {
+      const resultado = await executarTurnoBase(acaoBruta, opcoes);
+      if (resultado?.ok && appEmSegundoPlano(AppState.currentState)) {
+        notificarHistoriaPronta({
+          tipo: 'turno',
+          nome: personagem?.nome,
+          idioma: obterIdiomaGlobal(),
+        }).catch(() => {});
+      }
+      return resultado;
+    },
+    [executarTurnoBase, personagem],
   );
 
   const mortePendente = Boolean(

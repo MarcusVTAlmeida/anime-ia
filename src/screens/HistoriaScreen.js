@@ -47,7 +47,7 @@ import {
 import { useIsFocused } from '@react-navigation/native';
 import { useIdioma } from '../i18n';
 import useAlturaCabecalho from '../ui/useAlturaCabecalho';
-import { definirHumorTrilha } from '../services/audio';
+import { iniciarTrilha, pararTrilha } from '../services/audio';
 import { humorDaCena } from '../services/trilhaAdaptativa';
 import { ESPACO, FONTE, RAIO, comAlfa } from '../ui/tema';
 import CartaoMomento from '../ui/CartaoMomento';
@@ -97,6 +97,11 @@ export default function HistoriaScreen({ navigation }) {
   const [narradorLigado, setNarradorLigado] = useState(false);
   const vozDisponivel = narradorDisponivel();
   const [campoAcaoAberto, setCampoAcaoAberto] = useState(false);
+  const [appAtivo, setAppAtivo] = useState(
+    () =>
+      AppState.currentState !== 'background' &&
+      AppState.currentState !== 'inactive',
+  );
   const [reiniciando, setReiniciando] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [itensModalAberto, setItensModalAberto] = useState(false);
@@ -147,6 +152,7 @@ export default function HistoriaScreen({ navigation }) {
 
   useEffect(() => {
     const inscricao = AppState.addEventListener?.('change', estado => {
+      setAppAtivo(estado === 'active');
       if (estado !== 'active') {
         pararNarracao();
       }
@@ -169,16 +175,19 @@ export default function HistoriaScreen({ navigation }) {
     };
   }, [navigation]);
 
+  // A trilha só toca enquanto a História está em foco, o app está aberto e
+  // existe uma aventura carregada. Ao sair da aba, minimizar ou desligar a
+  // preferência, pararTrilha encerra o áudio remoto e o loop local.
   useEffect(() => {
-    if (!focado) {
-      definirHumorTrilha('leitura');
+    if (!focado || !appAtivo || !campanha) {
+      pararTrilha();
       return;
     }
     const base = humorDaCena({ campanha, mundo, personagem, mortePendente });
     const forcado =
       humorForcado && humorForcado.ate > Date.now() ? humorForcado.humor : null;
-    definirHumorTrilha(base === 'epilogo' ? 'epilogo' : forcado || base);
-  }, [focado, campanha, mundo, personagem, mortePendente, humorForcado]);
+    iniciarTrilha(base === 'epilogo' ? 'epilogo' : forcado || base);
+  }, [focado, appAtivo, campanha, mundo, personagem, mortePendente, humorForcado]);
 
   useEffect(() => {
     if (!humorForcado) {
@@ -191,7 +200,7 @@ export default function HistoriaScreen({ navigation }) {
 
   useEffect(
     () => () => {
-      definirHumorTrilha('leitura');
+      pararTrilha();
     },
     [],
   );

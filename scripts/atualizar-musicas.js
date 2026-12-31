@@ -7,6 +7,8 @@
  *   node scripts/atualizar-musicas.js --publicar # gera e grava no KV do Worker
  *
  * Precisa de openverse.local.json (ignorado pelo Git) com client_id/client_secret.
+ * As faixas novas são mescladas às já existentes: uma consulta que falhar
+ * (ex.: cota anônima) nunca encolhe nem apaga a playlist atual.
  */
 const fs = require('fs');
 const path = require('path');
@@ -18,14 +20,46 @@ const cacheDir = path.join(__dirname, '.musicas-cache');
 const PREFIXO = 'music:v2:';
 const OPENVERSE_URL = 'https://api.openverse.org/v1/audio/';
 const TOKEN_URL = 'https://api.openverse.org/v1/auth_tokens/token/';
+const LIMITE_POR_HUMOR = 40;
+const ESPERA_ENTRE_BUSCAS_MS = 300;
 
 const HUMORES = {
-  leitura: 'calm ambient piano music',
-  tensao: 'suspense tension thriller loop',
-  terror: 'horror dark ambient loop',
-  combate: 'action adventure battle loop',
-  vitoria: 'victory fanfare heroic',
-  epilogo: 'emotional piano ambient',
+  leitura: [
+    'calm ambient piano music',
+    'relaxing fantasy music',
+    'peaceful orchestral ambient',
+    'soft piano study music',
+  ],
+  tensao: [
+    'suspense tension thriller loop',
+    'dark suspense music',
+    'mystery tension ambient',
+    'dramatic tension soundtrack',
+  ],
+  terror: [
+    'horror dark ambient loop',
+    'creepy horror music',
+    'haunted ambient soundscape',
+    'eerie atmosphere music',
+  ],
+  combate: [
+    'action adventure battle loop',
+    'epic battle orchestral',
+    'intense action percussion',
+    'fight scene music',
+  ],
+  vitoria: [
+    'victory fanfare heroic',
+    'triumphant orchestral music',
+    'heroic victory loop',
+    'celebratory orchestral music',
+  ],
+  epilogo: [
+    'emotional piano ambient',
+    'sad emotional soundtrack',
+    'melancholic piano music',
+    'reflective ambient music',
+  ],
 };
 
 const MUSICA_BLOQUEADA =
@@ -93,49 +127,97 @@ function extrairFaixas(corpo) {
   return faixas;
 }
 
-async function obterToken() {
-  const credenciais = JSON.parse(fs.readFileSync(credenciaisPath, 'utf8'));
-  const corpo = new URLSearchParams({
-    client_id: credenciais.client_id,
-    client_secret: credenciais.client_secret,
-    grant_type: 'client_credentials',
-  });
-  const resposta = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Accept: 'application/json',
-      'User-Agent': 'anime-ia-worker/1.0',
-    },
-    body: corpo.toString(),
-  });
-  if (!resposta.ok) {
-    throw new Error(`Openverse auth HTTP ${resposta.status}`);
+function mesclarFaixas(existentes, novas) {
+  const vistos = new Set();
+  const lista = [];
+  for (const faixa of [
+    ...(Array.isArray(novas) ? novas : []),
+    ...(Array.isArray(existentes) ? existentes : []),
+  ]) {
+    if (!faixa?.id || vistos.has(faixa.id)) continue;
+    vistos.add(faixa.id);
+    lista.push(faixa);
+    if (lista.length >= LIMITE_POR_HUMOR) break;
   }
-  const dados = await resposta.json();
-  return dados.access_token;
+  return lista;
 }
 
-async function buscarHumor(humor, consulta, token) {
-  const params = new URLSearchParams({
-    q: consulta,
-    license: 'cc0,by',
-    duration: 'min:25000',
-    page_size: '20',
-  });
-  const headers = {
-    Accept: 'application/json',
-    'User-Agent': 'anime-ia-worker/1.0',
-  };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const resposta = await fetch(`${OPENVERSE_URL}?${params.toString()}`, {
-    headers,
-  });
-  if (!resposta.ok) {
-    throw new Error(`Openverse HTTP ${resposta.status} (${humor})`);
+async function obterToken() {
+  try {
+    const credenciais = JSON.parse(fs.readFileSync(credenciaisPath, 'utf8'));
+    const corpo = new URLSearchParams({
+      client_id: credenciais.client_id,
+      client_secret: credenciais.client_secret,
+      grant_type: 'client_credentials',
+    });
+    const resposta = await fetch(TOKEN_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json',
+        'User-Agent': 'anime-ia-worker/1.0',
+      },
+      body: corpo.toString(),
+    });
+    if (!resposta.ok) {
+      console.warn(`Token Openverse indisponível (HTTP ${resposta.status}); seguindo sem token.`);
+      return '';
+    }
+    const dados = await resposta.json();
+    return String(dados?.access_token || '');
+  } catch (erro) {
+    console.warn(`Sem token Openverse (${erro?.message || erro}); seguindo sem token.`);
+    return '';
   }
-  const corpo = await resposta.json();
-  return extrairFaixas(corpo).slice(0, 12);
+}
+
+function esperar(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function buscarHumor(humor, consultas, token) {
+  const novas = [];
+  const vistos = new Set();
+  let ultimoErro = null;
+  for (const consulta of consultas) {
+    try {
+      const params = new URLSearchParams({
+        q: consulta,
+        license: 'cc0,by',
+        duration: 'min:25000',
+        page_size: '20',
+      });
+      const headers = {
+        Accept: 'application/json',
+        'User-Agent': 'anime-ia-worker/1.0',
+      };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const resposta = await fetch(`${OPENVERSE_URL}?${params.toString()}`, {
+        headers,
+      });
+      if (!resposta.ok) {
+        throw new Error(`Openverse HTTP ${resposta.status}`);
+      }
+      const corpo = await resposta.json();
+      for (const faixa of extrairFaixas(corpo)) {
+        if (!vistos.has(faixa.id)) {
+          vistos.add(faixa.id);
+          novas.push(faixa);
+        }
+      }
+    } catch (erro) {
+      ultimoErro = erro;
+      console.warn(`${humor}: consulta falhou (${erro?.message || erro}).`);
+      if (String(erro?.message || erro).includes('429')) {
+        break;
+      }
+    }
+    await esperar(ESPERA_ENTRE_BUSCAS_MS);
+  }
+  if (novas.length === 0 && ultimoErro) {
+    throw ultimoErro;
+  }
+  return novas;
 }
 
 function publicarNoKv(humor, arquivo) {
@@ -180,26 +262,41 @@ async function main() {
   fs.mkdirSync(cacheDir, { recursive: true });
   const token = await obterToken();
   let falhas = 0;
-  for (const [humor, consulta] of Object.entries(HUMORES)) {
+  for (const [humor, consultas] of Object.entries(HUMORES)) {
+    const arquivo = path.join(cacheDir, `${humor}.json`);
+    let existentes = [];
     try {
-      const tracks = await buscarHumor(humor, consulta, token);
-      const dados = {
-        ok: true,
-        humor,
-        tracks,
-        atualizadoEm: new Date().toISOString(),
-      };
-      const arquivo = path.join(cacheDir, `${humor}.json`);
-      fs.writeFileSync(arquivo, JSON.stringify(dados));
-      console.log(`${humor}: ${tracks.length} faixas`);
-      if (publicar && tracks.length > 0) {
-        const ok = publicarNoKv(humor, arquivo);
-        console.log(`  KV ${humor}: ${ok ? 'ok' : 'falhou'}`);
-        if (!ok) falhas += 1;
-      }
+      const salvo = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
+      existentes = Array.isArray(salvo?.tracks) ? salvo.tracks : [];
+    } catch {
+      // Sem cache local ainda.
+    }
+    let novas = [];
+    try {
+      novas = await buscarHumor(humor, consultas, token);
     } catch (erro) {
+      console.warn(`${humor}: sem faixas novas (${erro?.message || erro}).`);
+    }
+    const tracks = mesclarFaixas(existentes, novas);
+    if (tracks.length === 0) {
       falhas += 1;
-      console.error(`${humor}: ${erro?.message || erro}`);
+      console.error(`${humor}: nenhuma faixa disponível.`);
+      continue;
+    }
+    const dados = {
+      ok: true,
+      humor,
+      tracks,
+      atualizadoEm: new Date().toISOString(),
+    };
+    fs.writeFileSync(arquivo, JSON.stringify(dados));
+    console.log(
+      `${humor}: +${novas.length} novas, ${tracks.length} no total`,
+    );
+    if (publicar) {
+      const ok = publicarNoKv(humor, arquivo);
+      console.log(`  KV ${humor}: ${ok ? 'ok' : 'falhou'}`);
+      if (!ok) falhas += 1;
     }
   }
   process.exit(falhas > 0 ? 1 : 0);

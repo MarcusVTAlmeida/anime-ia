@@ -1,5 +1,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
+import { AppState } from 'react-native';
+import notifee from '@notifee/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GameProvider, useGame } from '../src/navigation/GameContext';
 import { criarCampanha, criarPersonagem } from '../src/engine/estado';
@@ -228,6 +230,42 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
       revelado: false,
     });
     expect(Array.isArray(campanhaSalva.pistas)).toBe(true);
+  });
+
+  test('avisa no sistema quando um turno termina com o app minimizado', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await renderizarSessao(personagem.id);
+
+    const estadoOriginal = AppState.currentState;
+    notifee.displayNotification.mockClear();
+    try {
+      AppState.currentState = 'background';
+      let resultado;
+      await ReactTestRenderer.act(async () => {
+        resultado = await ultimoContexto.executarTurno('Observar o porto.');
+        await new Promise(resolve => setTimeout(resolve, 30));
+      });
+      expect(resultado.ok).toBe(true);
+      expect(notifee.displayNotification).toHaveBeenCalled();
+      const aviso =
+        notifee.displayNotification.mock.calls[
+          notifee.displayNotification.mock.calls.length - 1
+        ][0];
+      expect(aviso.id).toBe('historia-pronta');
+      expect(aviso.body).toContain(personagem.nome);
+
+      notifee.displayNotification.mockClear();
+      AppState.currentState = 'active';
+      await ReactTestRenderer.act(async () => {
+        await ultimoContexto.executarTurno('Observar o porto de novo.');
+        await new Promise(resolve => setTimeout(resolve, 30));
+      });
+      expect(notifee.displayNotification).not.toHaveBeenCalled();
+    } finally {
+      AppState.currentState = estadoOriginal;
+    }
   });
 
   test('reabrir a campanha mantém o início salvo sem resortear', async () => {
