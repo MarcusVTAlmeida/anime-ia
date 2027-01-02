@@ -438,6 +438,39 @@ export function contarTurnosNoMesmoLocal(diario, localId) {
   return total;
 }
 
+export const LIMITE_MIN_TURNOS_LOCAL = 2;
+export const LIMITE_MAX_TURNOS_LOCAL = 5;
+
+function hashEstadiaLocal(texto) {
+  let hash = 7;
+  for (let i = 0; i < texto.length; i += 1) {
+    hash = (hash * 31 + texto.charCodeAt(i)) % 2147483647;
+  }
+  return hash;
+}
+
+/**
+ * Limite de turnos desta estadia no local atual, sorteado de forma estável
+ * (mesmo seed + local + início da estadia = mesmo limite) entre 2 e 5 turnos.
+ * Muda quando o jogador troca de local e volta depois.
+ */
+export function limiteTurnosNoLocal({
+  seed = 'animeia',
+  localId = '',
+  diario = [],
+  turnosNoLocal = null,
+} = {}) {
+  const eventos = normalizarEventos(Array.isArray(diario) ? diario : []);
+  const turnos =
+    turnosNoLocal === null || turnosNoLocal === undefined
+      ? contarTurnosNoMesmoLocal(eventos, localId)
+      : Math.max(0, Number(turnosNoLocal) || 0);
+  const inicioEstadia = Math.max(0, eventos.length - turnos);
+  const faixa = LIMITE_MAX_TURNOS_LOCAL - LIMITE_MIN_TURNOS_LOCAL + 1;
+  const base = hashEstadiaLocal(`${seed}|${localId}|${inicioEstadia}`);
+  return LIMITE_MIN_TURNOS_LOCAL + (base % faixa);
+}
+
 function formatarDiario(diario, limite = LIMITE_DIARIO_PROMPT) {
   const eventos = normalizarEventos(
     Array.isArray(diario) ? diario : [],
@@ -1032,6 +1065,14 @@ export function montarPrompt({
     campanha?.inicio?.localId ||
     null;
   const turnosNoLocal = contarTurnosNoMesmoLocal(diario, localAtualId);
+  const seedEstadia =
+    campanha?.seed || campanha?.inicio?.seed || campanha?.id || 'animeia';
+  const limiteTurnosLocal = limiteTurnosNoLocal({
+    seed: seedEstadia,
+    localId: localAtualId,
+    diario,
+    turnosNoLocal,
+  });
   const nomeLocalAtual = local?.nome || localAtualId || 'local atual';
   const resumoDaHistoria =
     campanha?.resumoDaHistoria || contexto.resumo || '';
@@ -1174,7 +1215,7 @@ export function montarPrompt({
 - Aliados que acompanham o protagonista ficam com ele até uma separação narrada; não os devolva a navios/prisões nem mude quem está em cena sem explicação.`,
     `REGRAS DE HISTÓRIA E AVANÇO:
 - ARCO DE ANIME: conte em atos — incidente incitante pessoal, chamado à aventura, viagem, aliados/tripulação, antagonista ativo com plano, reviravolta, clímax jogável e consequência. Cada etapa oculta é um ato; personagens, técnicas, facções e locais icônicos agem como personagens, não figurantes.
-- VIAGEM E RITMO: faça a trama avançar e mude de cenário quando houver motivo; cada local dura no máximo 3 turnos. Ao completar 3 turnos no mesmo lugar, a cena seguinte DEVE trazer uma virada concreta (o antagonista age, uma pista ou convite chega, ou surge uma escolha explícita de viajar). Só mude "mundo.localAtual" se a ação do jogador ou uma viagem narrada em cena levar o protagonista a outro local; nunca o teletransporte nem ignore a ação escolhida. Resuma deslocamentos e preparações em 1 frase e corte para a próxima decisão ou conflito; nunca gaste mais de 1 cena em burocracia, espera ou investigação local.
+- VIAGEM E RITMO: faça a trama avançar e mude de cenário quando houver motivo; cada local tem um limite sorteado de 2 a 5 turnos (o alerta de VIRADA DE CENA avisa quando o tempo se esgota). Quando o limite se esgotar, a cena seguinte DEVE trazer uma virada concreta (o antagonista age, uma pista ou convite chega, ou surge uma escolha explícita de viajar). Só mude "mundo.localAtual" se a ação do jogador ou uma viagem narrada em cena levar o protagonista a outro local; nunca o teletransporte nem ignore a ação escolhida. Resuma deslocamentos e preparações em 1 frase e corte para a próxima decisão ou conflito; nunca gaste mais de 1 cena em burocracia, espera ou investigação local.
 - INVESTIGAÇÃO CURTA: o mistério local é só o gatilho. Resolva-o em 1-2 turnos, transforme a pista em ameaça maior ou chamado para viajar e mostre o antagonista agindo (emboscada, roubo, ultimato, cerco ou oferta). Sem burocracia (selos, cera, listas, registros, papéis ou cargos menores).
 - TRIPULAÇÃO E ALIADOS: traga cedo 1-2 aliados ou rivais com nome, desejo e agenda própria; eles viajam, cobram, discordam e podem mudar de lado. A equipe cresce a cada ato e tem voz nas decisões.
 - ANTAGONISTA ATIVO: o antagonista/força maior tem rosto, plano e iniciativa desde o primeiro ato; age entre turnos (ataca, rouba, chantageia, fecha rotas, manda capangas), reage às escolhas e chega ao clímax como ameaça concreta.
@@ -1204,10 +1245,10 @@ ${regraEscolhas}
       termos,
       essencial ? 700 : ultraCompacto ? 850 : completo ? 2600 : 1800,
     ),
-    turnosNoLocal >= 3
-      ? `VIRADA DE CENA OBRIGATÓRIA (${turnosNoLocal} turnos em ${nomeLocalAtual}): NÃO continue apenas no mesmo cenário. Traga agora uma virada concreta: o antagonista age, uma pista ou convite chega, ou ofereça uma escolha explícita de viajar. Só informe "mundo.localAtual" com outro local válido (diferente de ${localAtualId}) se a ação do jogador ou a narrativa mostrar a viagem e a chegada; se o jogador escolher ficar, respeite a escolha e traga o evento até ele. Não teletransporte o protagonista.`
-      : turnosNoLocal === 2
-        ? `RITMO (2 turnos em ${nomeLocalAtual}): prepare a saída ou uma virada do antagonista; a próxima cena deve trazer uma novidade concreta, sem teletransportar o protagonista contra a escolha dele.`
+    turnosNoLocal >= limiteTurnosLocal
+      ? `VIRADA DE CENA OBRIGATÓRIA (${turnosNoLocal} turnos em ${nomeLocalAtual}; limite deste local: ${limiteTurnosLocal}): NÃO continue apenas no mesmo cenário. Traga agora uma virada concreta: o antagonista age, uma pista ou convite chega, ou ofereça uma escolha explícita de viajar. Só informe "mundo.localAtual" com outro local válido (diferente de ${localAtualId}) se a ação do jogador ou a narrativa mostrar a viagem e a chegada; se o jogador escolher ficar, respeite a escolha e traga o evento até ele. Não teletransporte o protagonista.`
+      : turnosNoLocal === limiteTurnosLocal - 1
+        ? `RITMO (${turnosNoLocal} de ${limiteTurnosLocal} turnos em ${nomeLocalAtual}): prepare a saída ou uma virada do antagonista; a próxima cena deve trazer uma novidade concreta, sem teletransportar o protagonista contra a escolha dele.`
         : '',
     memoriaPersistente,
     baseParaPrompt,
