@@ -9,6 +9,8 @@ import {
   OBJETIVO_MIN_TURNOS_POR_ETAPA,
   OBJETIVO_TURNOS_ATE_OPORTUNIDADE,
   OBJETIVO_TURNOS_CRITICOS,
+  infoLocalDoUniverso,
+  localAtendeCondicaoLocal,
   normalizarEtapasObjetivo,
   normalizarProgressoObjetivo,
 } from '../engine/objetivoCentral';
@@ -876,6 +878,8 @@ function montarBlocoObjetivoCentralOculto({
   universo,
   campanha,
   compacto = false,
+  local = null,
+  localInicial = null,
 } = {}) {
   if (!campanha || campanha.modoCriativo) {
     return '';
@@ -901,12 +905,34 @@ function montarBlocoObjetivoCentralOculto({
 
   const turnoAtual = progresso.turnosSemAvanco + 1;
   const atual = etapas[progresso.etapa];
+  const condicaoLocal = atual.condicaoLocal || null;
+  const descricaoLocal = condicaoLocal?.descricao || '';
+  const localPermitido = localAtendeCondicaoLocal(
+    condicaoLocal,
+    local,
+    localInicial,
+  );
+  const localBloqueia = Boolean(condicaoLocal) && !localPermitido;
+  const nomeLocal = local?.nome || local?.id || 'local atual';
+  const linhaCondicao = descricaoLocal
+    ? `Onde cumprir a etapa: ${descricaoLocal}.`
+    : '';
+  const linhaBloqueio = localBloqueia
+    ? `LOCAL ATUAL NÃO PERMITE ESTA ETAPA (${nomeLocal}): a cena e as escolhas devem mostrar que é preciso viajar para ${descricaoLocal}; não marque "objetivoMarco" nem "objetivoConcluido" enquanto o protagonista ficar aqui; se ele escolher ficar, siga a trama local sem concluir a etapa.`
+    : '';
   let orientacao = '';
-  if (turnoAtual >= OBJETIVO_TURNOS_CRITICOS) {
-    orientacao = `CRÍTICO (parado há ${progresso.turnosSemAvanco} turnos): NÃO abra nova subtrama nem persiga objetivo menor. Resuma tempo (dias/semanas/meses) e viagem se precisar e faça a ficção convergir para a etapa atual "${atual.titulo}": coloque o antagonista/obstáculo diante do jogador e apresente uma escolha decisiva que, se tomada, cumpre a etapa (se for a última, entrega o objetivo em cena). Se a ação do jogador neste turno já for razoável e compatível, considere a etapa cumprida com um evento concreto e marque "objetivoMarco" (e "objetivoConcluido": true se for a última): mostre o momento decisivo em cena, com antagonista, diálogo e consequência; resuma só a preparação em uma frase. Não entregue de graça nem adie. Se o local não permite cumpri-la, a convergência é a viagem: mostre o destino e ofereça a escolha de partir.`;
+  if (localBloqueia && turnoAtual >= OBJETIVO_TURNOS_CRITICOS) {
+    orientacao = `CRÍTICO (parado há ${progresso.turnosSemAvanco} turnos): a etapa atual "${atual.titulo}" exige outro local (${descricaoLocal}), e o protagonista está em ${nomeLocal}. NÃO conclua a etapa aqui: resuma a preparação (dias/semanas/meses) e faça a ficção convergir para a viagem — mostre o caminho ou o destino e ofereça uma escolha explícita de viajar; se a ação do jogador já for viajar, narre a chegada em cena.`;
+  } else if (
+    localBloqueia &&
+    turnoAtual >= OBJETIVO_TURNOS_ATE_OPORTUNIDADE
+  ) {
+    orientacao = `OPORTUNIDADE OBRIGATÓRIA (parado há ${progresso.turnosSemAvanco} turnos): crie nesta cena uma chance concreta de seguir viagem para cumprir a etapa atual ("${atual.titulo}") — mapa, navio, aliado, pista ou escolha explícita de partir — sem concluir a etapa neste local; pode resumir dias/semanas.`;
+  } else if (turnoAtual >= OBJETIVO_TURNOS_CRITICOS) {
+    orientacao = `CRÍTICO (parado há ${progresso.turnosSemAvanco} turnos): NÃO abra nova subtrama nem persiga objetivo menor. Resuma tempo (dias/semanas/meses) e viagem se precisar e faça a ficção convergir para a etapa atual "${atual.titulo}": coloque o antagonista/obstáculo diante do jogador e apresente uma escolha decisiva que, se tomada, cumpre a etapa (se for a última, entrega o objetivo em cena). Se a ação do jogador neste turno já for razoável e compatível, considere a etapa cumprida com um evento concreto e marque "objetivoMarco" (e "objetivoConcluido": true se for a última): mostre o momento decisivo em cena, com antagonista, diálogo e consequência; resuma só a preparação em uma frase. Não entregue de graça nem adie.`;
   } else if (turnoAtual >= OBJETIVO_TURNOS_ATE_OPORTUNIDADE) {
     orientacao = `OPORTUNIDADE OBRIGATÓRIA (parado há ${progresso.turnosSemAvanco} turnos): crie nesta cena uma chance concreta e não óbvia ligada DIRETAMENTE à etapa atual ("${atual.titulo}"), não a um objetivo menor; pode resumir dias/semanas; não entregue de graça.`;
-  } else if (turnoAtual >= OBJETIVO_MIN_TURNOS_POR_ETAPA) {
+  } else if (!localBloqueia && turnoAtual >= OBJETIVO_MIN_TURNOS_POR_ETAPA) {
     orientacao =
       'Preparação mínima cumprida: se a ação e o evento concreto cumprirem a etapa atual, marque "objetivoMarco" (e "objetivoConcluido": true se for a última).';
   }
@@ -920,6 +946,12 @@ function montarBlocoObjetivoCentralOculto({
       `Etapa ${progresso.etapa + 1}/${etapas.length}: ${atual.titulo}${descricaoAtual}`,
       `Turnos sem avanço: ${progresso.turnosSemAvanco} (este=${turnoAtual}, mínimo ${OBJETIVO_MIN_TURNOS_POR_ETAPA}). Cada etapa é um ato de arco de anime: viagem, aliados/tripulação e antagonista ativo; avance ≤1 etapa/turno só com evento concreto após o mínimo; escolhas variadas com trade-offs, sem indicar a certa; erros podem gerar "objetivoRetrocesso": true (máx. 1 etapa, nunca abaixo do início, com rota alternativa); nunca impossível. Na etapa final, clímax jogável: antagonista frente a frente e escolha decisiva que o enfrente ou engane; só conclua após a ação do jogador e mostre o desfecho em cena, sem resumir.`,
     ];
+    if (linhaCondicao) {
+      linhasCompactas.push(linhaCondicao);
+    }
+    if (linhaBloqueio) {
+      linhasCompactas.push(linhaBloqueio);
+    }
     if (atual.requisitoConclusao?.descricao) {
       linhasCompactas.push(
         `Conclusão da etapa final (evento + objetivoMarco devem mostrar em cena): ${atual.requisitoConclusao.descricao}.`,
@@ -957,6 +989,12 @@ function montarBlocoObjetivoCentralOculto({
     '- Erros podem atrasar o caminho; com retrocesso concreto, use "objetivoRetrocesso": true (máx. 1 etapa, nunca abaixo do início) e ofereça uma rota alternativa. Nunca torne o objetivo impossível.',
   ];
 
+  if (linhaCondicao) {
+    linhas.push(`- ${linhaCondicao}`);
+  }
+  if (linhaBloqueio) {
+    linhas.push(`- ${linhaBloqueio}`);
+  }
   if (atual.requisitoConclusao?.descricao) {
     linhas.push(
       `- CONCLUSÃO DA ETAPA FINAL: só marque "objetivoConcluido": true quando o "evento" e o "objetivoMarco" mostrarem em cena: ${atual.requisitoConclusao.descricao}.`,
@@ -998,6 +1036,10 @@ export function montarPrompt({
   const local = mundoAtivo
     ? knowledge.getIsland(mundo.jogador?.localAtual)
     : (universo.locais || []).find(item => item.id === localAtual);
+  const localObjetivo = infoLocalDoUniverso(
+    universo,
+    mundoAtivo ? mundo?.jogador?.localAtual : localAtual,
+  );
   const npcsRelevantes = (universo.npcs || [])
     .filter(npc => !localAtual || npc.localId === localAtual)
     .slice(0, 4);
@@ -1047,6 +1089,8 @@ export function montarPrompt({
       universo,
       campanha,
       compacto: modoEnxuto,
+      local: localObjetivo,
+      localInicial: campanha?.inicio?.localId || null,
     });
     const regraEscolhas =
       '- ESCOLHAS SEM RESPOSTA ÓBVIA: opções com métodos e trade-offs diferentes (risco, custo, aliança, moral), sem uma opção obviamente certa ou errada e sem rotular ou destacar a que ajuda o objetivo.';

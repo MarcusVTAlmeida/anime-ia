@@ -183,4 +183,59 @@ describe('inícios e etapas como arcos de anime', () => {
     expect(prompt).toContain('frente a frente');
     expect(prompt.length).toBeLessThanOrEqual(30000);
   });
+
+  test('prompt mostra onde cumprir a etapa e bloqueia conclusao no local errado', () => {
+    const universo = getUniverso('onepiece');
+    const personagem = personagemDe(universo);
+    const inicio = universo.knowledge.criarInicioCampanha({
+      universo,
+      personagem,
+      seed: 'objetivo-local-prompt',
+      agora: AGORA,
+    });
+    const base = criarCampanha({ universo, personagem, inicio });
+    const mundo = mundoDe(universo, personagem, inicio, base);
+    mundo.jogador.localAtual = 'foosha-village';
+    const campanhaFinal = {
+      ...base,
+      inicio: { ...base.inicio, localId: 'foosha-village' },
+      objetivoEtapa: 3,
+      objetivoTurnosSemAvanco: 11,
+      objetivoUltimoMarco: 'Etapa anterior.',
+    };
+    const noErrado = montarPrompt({
+      universo,
+      personagem,
+      memoria: campanhaFinal.memoria,
+      acao: 'Esperar na praia.',
+      localAtual: 'foosha-village',
+      missoes: campanhaFinal.missoes,
+      mundo,
+      campanha: campanhaFinal,
+    });
+    expect(noErrado).toContain('Onde cumprir a etapa:');
+    expect(noErrado).toContain('Em Laugh Tale');
+    expect(noErrado).toContain('NÃO PERMITE ESTA ETAPA');
+    expect(noErrado).toMatch(
+      /CRÍTICO \(parado há 11 turnos\): a etapa atual/,
+    );
+    expect(noErrado).toContain('convergir para a viagem');
+    expect(noErrado.length).toBeLessThanOrEqual(30000);
+
+    mundo.jogador.localAtual = 'laugh-tale';
+    const noCerto = montarPrompt({
+      universo,
+      personagem,
+      memoria: campanhaFinal.memoria,
+      acao: 'Entrar em Laugh Tale.',
+      localAtual: 'laugh-tale',
+      missoes: campanhaFinal.missoes,
+      mundo,
+      campanha: campanhaFinal,
+    });
+    expect(noCerto).toContain('Onde cumprir a etapa:');
+    expect(noCerto).not.toContain('NÃO PERMITE ESTA ETAPA');
+    expect(noCerto).not.toContain('convergir para a viagem');
+    expect(noCerto.length).toBeLessThanOrEqual(30000);
+  });
 });
