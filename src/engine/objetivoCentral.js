@@ -32,6 +32,120 @@ function normalizarParaBusca(valor) {
     .trim();
 }
 
+function listaTextos(valor, max = 80) {
+  const itens = Array.isArray(valor) ? valor : [valor];
+  return itens.map(item => texto(item, max)).filter(Boolean);
+}
+
+function normalizarCondicaoLocal(bruto) {
+  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) {
+    return null;
+  }
+  const condicao = {
+    descricao: texto(bruto.descricao, 240),
+    locais: listaTextos(bruto.locais).map(normalizarParaBusca),
+    tipos: listaTextos(bruto.tipos).map(normalizarParaBusca),
+    termos: listaTextos(bruto.termos).map(normalizarParaBusca),
+    foraDoInicio: bruto.foraDoInicio === true,
+  };
+  if (
+    !condicao.locais.length &&
+    !condicao.tipos.length &&
+    !condicao.termos.length &&
+    !condicao.foraDoInicio
+  ) {
+    return null;
+  }
+  return condicao;
+}
+
+/**
+ * Confere se o local atende a condicao da etapa. Entre locais/tipos/termos basta
+ * um criterio; foraDoInicio e uma exigencia adicional.
+ */
+export function localAtendeCondicaoLocal(
+  condicao,
+  local,
+  localInicial = null,
+) {
+  if (!condicao) {
+    return true;
+  }
+  const localInfo =
+    typeof local === "string"
+      ? { id: local }
+      : local && typeof local === "object"
+        ? local
+        : null;
+  const locais = Array.isArray(condicao.locais) ? condicao.locais : [];
+  const tipos = Array.isArray(condicao.tipos) ? condicao.tipos : [];
+  const termos = Array.isArray(condicao.termos) ? condicao.termos : [];
+  if (locais.length || tipos.length || termos.length) {
+    if (!localInfo) {
+      return false;
+    }
+    const id = normalizarParaBusca(localInfo.id);
+    const tipo = normalizarParaBusca(localInfo.tipo);
+    const textoLocal = normalizarParaBusca(
+      [
+        localInfo.id,
+        localInfo.nome,
+        localInfo.tipo,
+        localInfo.regiao,
+        localInfo.mar,
+        localInfo.localizacao,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    const atende =
+      locais.some(item => normalizarParaBusca(item) === id) ||
+      tipos.some(item => normalizarParaBusca(item) === tipo) ||
+      termos.some(item => {
+        const termo = normalizarParaBusca(item);
+        return termo.length > 0 && textoLocal.includes(termo);
+      });
+    if (!atende) {
+      return false;
+    }
+  }
+  if (condicao.foraDoInicio && localInfo && localInicial) {
+    return (
+      normalizarParaBusca(localInfo.id) !== normalizarParaBusca(localInicial)
+    );
+  }
+  return true;
+}
+
+export function infoLocalDoUniverso(universo, localId) {
+  const id = texto(localId, 120);
+  if (!id) {
+    return null;
+  }
+  const knowledge = universo && universo.knowledge;
+  const canonico =
+    knowledge && typeof knowledge.getIsland === "function"
+      ? knowledge.getIsland(id)
+      : null;
+  if (canonico) {
+    return canonico;
+  }
+  const lista =
+    knowledge && typeof knowledge.getIlhas === "function"
+      ? knowledge.getIlhas()
+      : [];
+  const ilha = Array.isArray(lista)
+    ? lista.find(item => item && item.id === id)
+    : null;
+  if (ilha) {
+    return ilha;
+  }
+  const original = (universo && universo.locais ? universo.locais : []).find(
+    item => item && item.id === id,
+  );
+  return original || { id, nome: id };
+}
+
 function normalizarRequisitoConclusao(bruto) {
   const grupos = Array.isArray(bruto?.grupos)
     ? bruto.grupos
@@ -84,6 +198,7 @@ export function normalizarEtapasObjetivo(universo) {
       id: texto(etapa?.id, 48) || `etapa-${indice + 1}`,
       titulo: texto(etapa?.titulo, 120),
       descricao: texto(etapa?.descricao, 400),
+      condicaoLocal: normalizarCondicaoLocal(etapa?.condicaoLocal),
       requisitoConclusao: normalizarRequisitoConclusao(
         etapa?.requisitoConclusao,
       ),
@@ -111,13 +226,22 @@ export function avaliarProgressoObjetivo({
   etapas = [],
   mudancasMundo = {},
   resumoEvento = '',
-  objetivoCriativo = '',
+  objetivoCriativo = "",
   modoCriativo = false,
+  localAtual = null,
+  localInicial = null,
 } = {}) {
   const lista = Array.isArray(etapas) ? etapas : [];
   const total = lista.length;
   const base = normalizarProgressoObjetivo(progressoAtual, total);
   const avisos = [];
+  let bloqueioLocal = null;
+  const localEfetivoObjetivo =
+    localAtual && typeof localAtual === "object"
+      ? localAtual
+      : localAtual
+        ? { id: String(localAtual), nome: String(localAtual) }
+        : null;
   const mudancas =
     mudancasMundo && typeof mudancasMundo === 'object' ? mudancasMundo : {};
   const evento = texto(resumoEvento || mudancas.evento, 400);
@@ -135,6 +259,7 @@ export function avaliarProgressoObjetivo({
           retrocedeu: false,
           concluiu: false,
           marco: base.ultimoMarco,
+          bloqueioLocal,
           avisos,
         };
       }
@@ -144,6 +269,7 @@ export function avaliarProgressoObjetivo({
         retrocedeu: false,
         concluiu: true,
         marco: base.ultimoMarco,
+        bloqueioLocal,
         avisos,
       };
     }
@@ -153,6 +279,7 @@ export function avaliarProgressoObjetivo({
       retrocedeu: false,
       concluiu: false,
       marco: base.ultimoMarco,
+      bloqueioLocal,
       avisos,
     };
   }
@@ -169,6 +296,7 @@ export function avaliarProgressoObjetivo({
       retrocedeu: false,
       concluiu: false,
       marco: base.ultimoMarco,
+      bloqueioLocal,
       avisos,
     };
   }
@@ -184,6 +312,7 @@ export function avaliarProgressoObjetivo({
       retrocedeu: false,
       concluiu: false,
       marco: base.ultimoMarco,
+      bloqueioLocal,
       avisos,
     };
   }
@@ -204,6 +333,26 @@ export function avaliarProgressoObjetivo({
     } else if (turnoAtual < OBJETIVO_MIN_TURNOS_POR_ETAPA) {
       avisos.push(
         `Avanço do objetivo adiado: o caminho ainda precisa de preparação (mínimo de ${OBJETIVO_MIN_TURNOS_POR_ETAPA} turnos entre etapas).`,
+      );
+    } else if (
+      lista[etapa]?.condicaoLocal &&
+      !localAtendeCondicaoLocal(
+        lista[etapa].condicaoLocal,
+        localEfetivoObjetivo,
+        localInicial,
+      )
+    ) {
+      const condicao = lista[etapa].condicaoLocal;
+      const localNome =
+        (localEfetivoObjetivo && (localEfetivoObjetivo.nome || localEfetivoObjetivo.id)) ||
+        "local atual";
+      bloqueioLocal = {
+        descricao: condicao.descricao,
+        localNome,
+        etapa,
+      };
+      avisos.push(
+        `Avanço do objetivo ignorado: a etapa "${lista[etapa].titulo}" exige outro local (${condicao.descricao || "outro local"}); o protagonista está em ${localNome}. Mostre que é preciso viajar até lá antes de concluir.`,
       );
     } else {
       const ehUltima = etapa === total - 1;
@@ -258,6 +407,7 @@ export function avaliarProgressoObjetivo({
     retrocedeu,
     concluiu,
     marco: avancou ? marco : base.ultimoMarco,
+    bloqueioLocal,
     avisos,
   };
 }

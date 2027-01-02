@@ -13,7 +13,15 @@
     {
       "id": "veu-e-traidores",
       "titulo": "Véu e traição",
-      "descricao": "Viaje a Tóquio ou Kyoto atrás de um aliado ou técnica capaz de conter Sukuna. Um traidor ou seguidor do inimigo age: enfrente-o, exponha-o ou negocie com custo, sem repetir a mesma investigação."
+      "descricao": "Viaje a Tóquio ou Kyoto atrás de um aliado ou técnica capaz de conter Sukuna. Um traidor ou seguidor do inimigo age: enfrente-o, exponha-o ou negocie com custo, sem repetir a mesma investigação.",
+      "condicaoLocal": {
+        "descricao": "Em Toquio ou Kyoto",
+        "termos": [
+          "tokyo",
+          "toquio",
+          "kyoto"
+        ]
+      }
     },
     {
       "id": "interceptar-sukuna",

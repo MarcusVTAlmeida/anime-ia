@@ -13,17 +13,37 @@
     {
       "id": "sombras-e-aliancas",
       "titulo": "Aliados e sombras",
-      "descricao": "Viaje para outra vila ou fronteira, conquiste aliados e treine uma técnica que o torne digno do título. O rival move suas peças nos bastidores: exponha ou contorne uma traição concreta."
+      "descricao": "Viaje para outra vila ou fronteira, conquiste aliados e treine uma técnica que o torne digno do título. O rival move suas peças nos bastidores: exponha ou contorne uma traição concreta.",
+      "condicaoLocal": {
+        "descricao": "Fora da vila ou local onde a jornada comecou (outra vila ou fronteira)",
+        "foraDoInicio": true
+      }
     },
     {
       "id": "crise-na-vila",
       "titulo": "A crise decisiva",
-      "descricao": "O antagonista provoca uma crise na vila (ataque, golpe político ou cerco) para impedir sua ascensão. Lidere a defesa ou a contraofensiva em cena, com custo real e a vila como testemunha."
+      "descricao": "O antagonista provoca uma crise na vila (ataque, golpe político ou cerco) para impedir sua ascensão. Lidere a defesa ou a contraofensiva em cena, com custo real e a vila como testemunha.",
+      "condicaoLocal": {
+        "descricao": "Em uma vila ninja, com a vila como testemunha",
+        "tipos": [
+          "Vila Ninja"
+        ]
+      }
     },
     {
       "id": "kage",
       "titulo": "O chapéu de Kage em cena",
       "descricao": "No clímax jogável, o rival fica diante de você e da vila: apresente uma escolha decisiva, faça o confronto final e a proclamação como Kage acontecerem em cena (resuma só a preparação), com o preço e as consequências para aliados e rivais.",
+      "condicaoLocal": {
+        "descricao": "Em uma das cinco vilas com Kage (Konohagakure, Sunagakure, Kirigakure, Kumogakure ou Iwagakure)",
+        "locais": [
+          "konohagakure",
+          "sunagakure",
+          "kirigakure",
+          "kumogakure",
+          "iwagakure"
+        ]
+      },
       "requisitoConclusao": {
         "descricao": "o confronto final e a proclamação como Kage em cena",
         "grupos": [

@@ -2,6 +2,8 @@ import {
   OBJETIVO_MIN_TURNOS_POR_ETAPA,
   OBJETIVO_TURNOS_ATE_OPORTUNIDADE,
   avaliarProgressoObjetivo,
+  infoLocalDoUniverso,
+  localAtendeCondicaoLocal,
   normalizarEtapasObjetivo,
   normalizarProgressoObjetivo,
 } from '../src/engine/objetivoCentral';
@@ -124,6 +126,7 @@ describe('objetivo central — regras de progresso', () => {
       turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
       ultimoMarco: 'Etapa anterior.',
     };
+    const localLaughTale = infoLocalDoUniverso(UNIVERSO, 'laugh-tale');
     const semMarcarConclusao = avaliarProgressoObjetivo({
       progressoAtual: preparo,
       etapas: ETAPAS,
@@ -131,6 +134,7 @@ describe('objetivo central — regras de progresso', () => {
         objetivoMarco: 'Chegou a Laugh Tale.',
         evento: 'O jogador chegou a Laugh Tale.',
       },
+      localAtual: localLaughTale,
     });
     expect(semMarcarConclusao.avancou).toBe(false);
     expect(semMarcarConclusao.concluiu).toBe(false);
@@ -144,6 +148,7 @@ describe('objetivo central — regras de progresso', () => {
         evento: 'O jogador chegou a Laugh Tale e encontrou o One Piece.',
         objetivoConcluido: true,
       },
+      localAtual: localLaughTale,
     });
     expect(conclusao.avancou).toBe(true);
     expect(conclusao.concluiu).toBe(true);
@@ -321,8 +326,20 @@ describe('objetivo central — regras de progresso', () => {
       expect(prompt).toContain(final.titulo);
       expect(prompt.length).toBeLessThanOrEqual(30000);
 
+      const candidatos = [
+        ...(universo.knowledge?.getIlhas?.() || []),
+        ...(universo.locais || []),
+      ];
       let progresso = { etapa: 0, turnosSemAvanco: 0, ultimoMarco: '' };
       for (let i = 0; i < etapas.length; i += 1) {
+        const localPermitido =
+          candidatos.find(local =>
+            localAtendeCondicaoLocal(
+              etapas[i].condicaoLocal,
+              infoLocalDoUniverso(universo, local.id),
+              'inicio-campanha',
+            ),
+          ) || candidatos[0];
         for (let t = 0; t < OBJETIVO_MIN_TURNOS_POR_ETAPA - 1; t += 1) {
           const r = avaliarProgressoObjetivo({
             progressoAtual: progresso,
@@ -331,6 +348,7 @@ describe('objetivo central — regras de progresso', () => {
               objetivoMarco: `Marco cedo ${t}`,
               evento: 'O jogador se prepara.',
             },
+            localAtual: localPermitido,
           });
           expect(r.avancou).toBe(false);
           progresso = r.progresso;
@@ -347,6 +365,8 @@ describe('objetivo central — regras de progresso', () => {
               : `Evento concreto que cumpre a etapa ${i + 1}.`,
             ...(ultima ? { objetivoConcluido: true } : {}),
           },
+          localAtual: localPermitido,
+          localInicial: 'inicio-campanha',
         });
         expect(r.avancou).toBe(true);
         expect(r.concluiu).toBe(ultima);
@@ -383,6 +403,18 @@ describe('objetivo central — regras de progresso', () => {
         turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
         ultimoMarco: 'Etapa anterior.',
       };
+      const candidatos = [
+        ...(universo.knowledge?.getIlhas?.() || []),
+        ...(universo.locais || []),
+      ];
+      const localFinal =
+        candidatos.find(local =>
+          localAtendeCondicaoLocal(
+            etapas[ultimo].condicaoLocal,
+            infoLocalDoUniverso(universo, local.id),
+            'inicio-campanha',
+          ),
+        ) || candidatos[0];
 
       const bloqueada = avaliarProgressoObjetivo({
         progressoAtual: preparo,
@@ -392,6 +424,7 @@ describe('objetivo central — regras de progresso', () => {
           evento: promessas[id],
           objetivoConcluido: true,
         },
+        localAtual: localFinal,
       });
       expect(`${id}:${bloqueada.concluiu}`).toBe(`${id}:false`);
       expect(bloqueada.progresso.etapa).toBe(ultimo);
@@ -405,6 +438,7 @@ describe('objetivo central — regras de progresso', () => {
           evento: evidencias[id],
           objetivoConcluido: true,
         },
+        localAtual: localFinal,
       });
       expect(`${id}:${aceita.concluiu}`).toBe(`${id}:true`);
       expect(aceita.progresso.etapa).toBe(etapas.length);
@@ -430,6 +464,7 @@ describe('objetivo central — regras de progresso', () => {
           evento: texto,
           objetivoConcluido: true,
         },
+        localAtual: infoLocalDoUniverso(getUniverso('onepiece'), 'laugh-tale'),
       });
       expect(r.concluiu).toBe(true);
     }
@@ -487,7 +522,9 @@ describe('objetivo central — integração com validarMundo', () => {
           evento: ultima
             ? conclusaoFinal
             : `Evento concreto que cumpre a etapa ${etapa + 1}.`,
-          ...(ultima ? { objetivoConcluido: true } : {}),
+          ...(ultima
+            ? { objetivoConcluido: true, localAtual: 'laugh-tale' }
+            : {}),
         },
         opcoes(progresso),
       );
@@ -555,6 +592,132 @@ describe('objetivo central — integração com validarMundo', () => {
     );
     expect(r2.alteracoes.progressoObjetivo.etapa).toBe(0);
     expect(r2.alteracoes.progressoObjetivo.retrocedeu).toBe(false);
+  });
+  test('validarMundo bloqueia etapa no local errado e libera ao viajar no mesmo turno', () => {
+    const mundo = mundoInicial();
+    mundo.jogador.localAtual = 'foosha-village';
+    const progressoFinal = {
+      etapa: ETAPAS.length - 1,
+      turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
+      ultimoMarco: 'Etapa anterior.',
+    };
+    const evidencia = 'Chegou a Laugh Tale e encontrou o One Piece.';
+    const contexto = {
+      agora: AGORA,
+      universo: UNIVERSO,
+      acao: 'Entrar em Laugh Tale.',
+      progressoObjetivo: progressoFinal,
+      localInicial: 'foosha-village',
+    };
+    const errado = validarMundo(
+      mundo,
+      {
+        objetivoMarco: evidencia,
+        evento: evidencia,
+        objetivoConcluido: true,
+      },
+      contexto,
+    );
+    expect(errado.alteracoes.objetivoConcluido).toBe(false);
+    expect(errado.alteracoes.progressoObjetivo.etapa).toBe(ETAPAS.length - 1);
+    expect(errado.alteracoes.objetivoBloqueioLocal?.descricao).toBeTruthy();
+    expect(errado.avisos.join(' ')).toContain('Laugh Tale');
+
+    const viajou = validarMundo(
+      mundo,
+      {
+        localAtual: 'laugh-tale',
+        objetivoMarco: evidencia,
+        evento: evidencia,
+        objetivoConcluido: true,
+      },
+      contexto,
+    );
+    expect(viajou.mundo.jogador.localAtual).toBe('laugh-tale');
+    expect(viajou.alteracoes.objetivoConcluido).toBe(true);
+    expect(viajou.alteracoes.objetivoBloqueioLocal).toBeUndefined();
+  });
+
+  test('regras por universo bloqueiam Kage fora das vilas e respeitam foraDoInicio', () => {
+    const naruto = getUniverso('naruto');
+    const mundoN = naruto.knowledge.criarEstadoInicial(
+      naruto.knowledge.getTimeline()[0].id,
+      AGORA,
+    );
+    mundoN.jogador.localAtual = 'amegakure';
+    const progressoKage = {
+      etapa: 3,
+      turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
+      ultimoMarco: 'Etapa anterior.',
+    };
+    const evidenciaKage = 'Foi proclamado Kage diante da vila.';
+    const baseNaruto = {
+      agora: AGORA,
+      universo: naruto,
+      acao: 'Aguardar a proclamacao.',
+      progressoObjetivo: progressoKage,
+      localInicial: 'konohagakure',
+    };
+    const emAmegakure = validarMundo(
+      mundoN,
+      {
+        objetivoMarco: evidenciaKage,
+        evento: evidenciaKage,
+        objetivoConcluido: true,
+      },
+      baseNaruto,
+    );
+    expect(emAmegakure.alteracoes.objetivoConcluido).toBe(false);
+    expect(emAmegakure.alteracoes.objetivoBloqueioLocal?.descricao).toContain(
+      'Kage',
+    );
+
+    mundoN.jogador.localAtual = 'sunagakure';
+    const emSunagakure = validarMundo(
+      mundoN,
+      {
+        objetivoMarco: evidenciaKage,
+        evento: evidenciaKage,
+        objetivoConcluido: true,
+      },
+      baseNaruto,
+    );
+    expect(emSunagakure.alteracoes.objetivoConcluido).toBe(true);
+
+    const mundoOp = mundoInicial();
+    mundoOp.jogador.localAtual = 'foosha-village';
+    const progressoRota = {
+      etapa: 1,
+      turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
+      ultimoMarco: 'Etapa anterior.',
+    };
+    const evidenciaRota = 'Atravessou o mar e achou o primeiro Poneglyph.';
+    const ficou = validarMundo(
+      mundoOp,
+      { objetivoMarco: evidenciaRota, evento: evidenciaRota },
+      {
+        agora: AGORA,
+        universo: UNIVERSO,
+        acao: 'Ficar na ilha.',
+        progressoObjetivo: progressoRota,
+        localInicial: 'foosha-village',
+      },
+    );
+    expect(ficou.alteracoes.progressoObjetivo.etapa).toBe(1);
+    expect(ficou.alteracoes.objetivoBloqueioLocal).toBeTruthy();
+
+    const semInicio = validarMundo(
+      mundoOp,
+      { objetivoMarco: evidenciaRota, evento: evidenciaRota },
+      {
+        agora: AGORA,
+        universo: UNIVERSO,
+        acao: 'Ficar na ilha.',
+        progressoObjetivo: progressoRota,
+      },
+    );
+    expect(semInicio.alteracoes.progressoObjetivo.etapa).toBe(2);
+    expect(semInicio.alteracoes.objetivoBloqueioLocal).toBeUndefined();
   });
 });
 
@@ -677,5 +840,237 @@ describe('objetivo central — campanha e prompt', () => {
     expect(OBJETIVO_TURNOS_ATE_OPORTUNIDADE).toBeGreaterThan(
       OBJETIVO_MIN_TURNOS_POR_ETAPA,
     );
+  });
+});
+
+describe('objetivo central - condicao de local', () => {
+  const naruto = getUniverso('naruto');
+  const etapasNaruto = normalizarEtapasObjetivo(naruto);
+  const infoNaruto = id => infoLocalDoUniverso(naruto, id);
+
+  test('confere local por vilas, tipo, termos e fora do inicio', () => {
+    const etapaKage = etapasNaruto[3];
+    expect(etapaKage.condicaoLocal?.descricao).toBeTruthy();
+    expect(
+      localAtendeCondicaoLocal(
+        etapaKage.condicaoLocal,
+        infoNaruto('konohagakure'),
+        'konohagakure',
+      ),
+    ).toBe(true);
+    expect(
+      localAtendeCondicaoLocal(
+        etapaKage.condicaoLocal,
+        infoNaruto('amegakure'),
+        'konohagakure',
+      ),
+    ).toBe(false);
+
+    const etapaCrise = etapasNaruto[2];
+    expect(
+      localAtendeCondicaoLocal(etapaCrise.condicaoLocal, {
+        id: 'x',
+        nome: 'X',
+        tipo: 'Vila Ninja',
+      }),
+    ).toBe(true);
+    expect(
+      localAtendeCondicaoLocal(etapaCrise.condicaoLocal, {
+        id: 'y',
+        nome: 'Y',
+        tipo: 'Floresta',
+      }),
+    ).toBe(false);
+
+    const etapaViajar = etapasNaruto[1];
+    expect(
+      localAtendeCondicaoLocal(
+        etapaViajar.condicaoLocal,
+        { id: 'konohagakure', nome: 'Konohagakure' },
+        'konohagakure',
+      ),
+    ).toBe(false);
+    expect(
+      localAtendeCondicaoLocal(
+        etapaViajar.condicaoLocal,
+        { id: 'sunagakure', nome: 'Sunagakure' },
+        'konohagakure',
+      ),
+    ).toBe(true);
+    expect(
+      localAtendeCondicaoLocal(
+        etapaViajar.condicaoLocal,
+        { id: 'konohagakure', nome: 'Konohagakure' },
+        null,
+      ),
+    ).toBe(true);
+
+    expect(
+      localAtendeCondicaoLocal(etapaKage.condicaoLocal, null, 'konohagakure'),
+    ).toBe(false);
+    expect(localAtendeCondicaoLocal(null, null)).toBe(true);
+  });
+
+  test('universos usam termos e Laugh Tale de acordo com o proprio mundo', () => {
+    const onepiece = getUniverso('onepiece');
+    const jujutsu = getUniverso('jujutsu');
+    const hxh = getUniverso('hunterxhunter');
+    const opFinal = normalizarEtapasObjetivo(onepiece)[3];
+    const laugh = infoLocalDoUniverso(onepiece, 'laugh-tale');
+    expect(laugh?.nome).toBe('Laugh Tale');
+    expect(
+      localAtendeCondicaoLocal(
+        opFinal.condicaoLocal,
+        laugh,
+        'foosha-village',
+      ),
+    ).toBe(true);
+    expect(
+      localAtendeCondicaoLocal(
+        opFinal.condicaoLocal,
+        infoLocalDoUniverso(onepiece, 'foosha-village'),
+        'foosha-village',
+      ),
+    ).toBe(false);
+
+    const jjEtapa = normalizarEtapasObjetivo(jujutsu)[1];
+    expect(
+      localAtendeCondicaoLocal(
+        jjEtapa.condicaoLocal,
+        infoLocalDoUniverso(jujutsu, 'cantina-da-escola'),
+        null,
+      ),
+    ).toBe(true);
+    expect(
+      localAtendeCondicaoLocal(
+        jjEtapa.condicaoLocal,
+        infoLocalDoUniverso(jujutsu, 'tokyo-jujutsu-high'),
+        null,
+      ),
+    ).toBe(true);
+
+    const hxEtapa = normalizarEtapasObjetivo(hxh)[3];
+    expect(
+      localAtendeCondicaoLocal(
+        hxEtapa.condicaoLocal,
+        infoLocalDoUniverso(hxh, 'continente-escurido'),
+        null,
+      ),
+    ).toBe(true);
+    expect(
+      localAtendeCondicaoLocal(
+        hxEtapa.condicaoLocal,
+        infoLocalDoUniverso(hxh, 'ilha-da-baleia'),
+        null,
+      ),
+    ).toBe(false);
+  });
+
+  test('bloqueia avanco no local errado e libera no local permitido', () => {
+    const onepiece = getUniverso('onepiece');
+    const etapas = normalizarEtapasObjetivo(onepiece);
+    const preparo = {
+      etapa: etapas.length - 1,
+      turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
+      ultimoMarco: 'Etapa anterior.',
+    };
+    const evidencia = 'Chegou a Laugh Tale e encontrou o One Piece.';
+    const errado = avaliarProgressoObjetivo({
+      progressoAtual: preparo,
+      etapas,
+      mudancasMundo: {
+        objetivoMarco: evidencia,
+        evento: evidencia,
+        objetivoConcluido: true,
+      },
+      localAtual: infoLocalDoUniverso(onepiece, 'foosha-village'),
+      localInicial: 'foosha-village',
+    });
+    expect(errado.avancou).toBe(false);
+    expect(errado.concluiu).toBe(false);
+    expect(errado.bloqueioLocal?.descricao).toBeTruthy();
+    expect(errado.avisos.join(' ')).toContain('Laugh Tale');
+    expect(errado.progresso.etapa).toBe(etapas.length - 1);
+
+    const certo = avaliarProgressoObjetivo({
+      progressoAtual: preparo,
+      etapas,
+      mudancasMundo: {
+        objetivoMarco: evidencia,
+        evento: evidencia,
+        objetivoConcluido: true,
+      },
+      localAtual: infoLocalDoUniverso(onepiece, 'laugh-tale'),
+      localInicial: 'foosha-village',
+    });
+    expect(certo.concluiu).toBe(true);
+    expect(certo.bloqueioLocal).toBeNull();
+
+    const etapasN = etapasNaruto;
+    const rFica = avaliarProgressoObjetivo({
+      progressoAtual: {
+        etapa: 1,
+        turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
+      },
+      etapas: etapasN,
+      mudancasMundo: {
+        objetivoMarco: 'Conquistou aliados.',
+        evento: 'Conquistou aliados em outra vila.',
+      },
+      localAtual: infoLocalDoUniverso(naruto, 'konohagakure'),
+      localInicial: 'konohagakure',
+    });
+    expect(rFica.avancou).toBe(false);
+    expect(rFica.bloqueioLocal?.etapa).toBe(1);
+    const rViaja = avaliarProgressoObjetivo({
+      progressoAtual: {
+        etapa: 1,
+        turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
+      },
+      etapas: etapasN,
+      mudancasMundo: {
+        objetivoMarco: 'Conquistou aliados.',
+        evento: 'Conquistou aliados em Sunagakure.',
+      },
+      localAtual: infoLocalDoUniverso(naruto, 'sunagakure'),
+      localInicial: 'konohagakure',
+    });
+    expect(rViaja.avancou).toBe(true);
+    expect(rViaja.bloqueioLocal).toBeNull();
+  });
+
+  test('toda etapa com condicao de local tem descricao e local alcancavel', () => {
+    for (const id of [
+      'onepiece',
+      'naruto',
+      'dragonball',
+      'jujutsu',
+      'hunterxhunter',
+    ]) {
+      const universo = getUniverso(id);
+      const etapas = normalizarEtapasObjetivo(universo);
+      const candidatos = [
+        ...(universo.knowledge?.getIlhas?.() || []),
+        ...(universo.locais || []),
+      ];
+      for (const etapa of etapas) {
+        if (!etapa.condicaoLocal) {
+          continue;
+        }
+        expect(`${id}:${etapa.id}:desc`).toBe(
+          `${id}:${etapa.id}:${etapa.condicaoLocal.descricao ? 'desc' : ''}`,
+        );
+        const alcanca = candidatos.some(local =>
+          localAtendeCondicaoLocal(
+            etapa.condicaoLocal,
+            infoLocalDoUniverso(universo, local.id),
+            'inicio-campanha',
+          ),
+        );
+        expect(`${id}:${etapa.id}:${alcanca}`).toBe(
+          `${id}:${etapa.id}:true`,
+        );
+      }
+    }
   });
 });

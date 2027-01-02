@@ -13,7 +13,11 @@
     {
       "id": "rota-proibida",
       "titulo": "Rota proibida: ilha e Poneglyph",
-      "descricao": "Atravessar o mar até uma ilha perigosa e conseguir com aliados a primeira parte do caminho (Poneglyph, mapa ou sobrevivente). O antagonista deve agir: roubar, emboscar ou tomar reféns; a viagem e o confronto acontecem em cena."
+      "descricao": "Atravessar o mar até uma ilha perigosa e conseguir com aliados a primeira parte do caminho (Poneglyph, mapa ou sobrevivente). O antagonista deve agir: roubar, emboscar ou tomar reféns; a viagem e o confronto acontecem em cena.",
+      "condicaoLocal": {
+        "descricao": "Fora da ilha onde a jornada comecou, em alto-mar ou em outra ilha",
+        "foraDoInicio": true
+      }
     },
     {
       "id": "cerco-do-inimigo",
@@ -24,6 +28,12 @@
       "id": "laugh-tale",
       "titulo": "Laugh Tale em cena",
       "descricao": "No clímax jogável, o antagonista fica frente a frente com a tripulação em Laugh Tale: apresente uma escolha decisiva, faça o confronto final e a descoberta do One Piece acontecerem em cena (resuma só a preparação) e mostre o preço e a consequência.",
+      "condicaoLocal": {
+        "descricao": "Em Laugh Tale, no fim da Grand Line",
+        "locais": [
+          "laugh-tale"
+        ]
+      },
       "requisitoConclusao": {
         "descricao": "chegar a Laugh Tale e encontrar o One Piece em cena",
         "grupos": [

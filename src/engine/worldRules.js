@@ -158,6 +158,14 @@ function resolverIlha(valor, contexto = {}) {
     return canonica;
   }
 
+  const locaisExtras = Array.isArray(contexto.locais) ? contexto.locais : [];
+  const extra = locaisExtras.find(
+    item => item && (item.id === limpo || item.id === alvo || slug(item.nome) === alvo),
+  );
+  if (extra) {
+    return { ...extra };
+  }
+
   const locaisValidos = Array.isArray(contexto.locaisValidos)
     ? contexto.locaisValidos
     : [];
@@ -165,12 +173,7 @@ function resolverIlha(valor, contexto = {}) {
     return { id: limpo, nome: limpo };
   }
 
-  const locaisExtras = Array.isArray(contexto.locais) ? contexto.locais : [];
-  const extra = locaisExtras.find(
-    item => item && (item.id === limpo || item.id === alvo || slug(item.nome) === alvo),
-  );
-
-  return extra ? { ...extra } : null;
+  return null;
 }
 
 function resolverFruta(valor, contexto = {}) {
@@ -539,6 +542,22 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
 
   const etapasObjetivo = normalizarEtapasObjetivo(contexto?.universo);
   const objetivoCriativoAtivo = Boolean(contexto?.objetivoCriativo);
+  const localInicial =
+    contexto?.localInicial || contexto?.inicio?.localId || null;
+  const temPropostaLocal =
+    mudancasMundo.localAtual !== null &&
+    mudancasMundo.localAtual !== undefined &&
+    Boolean(String(mudancasMundo.localAtual).trim());
+  const localProposto = temPropostaLocal
+    ? resolverIlha(mudancasMundo.localAtual, contexto)
+    : null;
+  const localAtualId = novo.jogador.localAtual || '';
+  const localEfetivo =
+    localProposto ||
+    resolverIlha(localAtualId, contexto) || {
+      id: localAtualId,
+      nome: localAtualId,
+    };
   const avaliacaoObjetivo = avaliarProgressoObjetivo({
     progressoAtual: contexto?.progressoObjetivo,
     etapas: etapasObjetivo,
@@ -546,10 +565,18 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     resumoEvento,
     objetivoCriativo: contexto?.objetivoCriativo || '',
     modoCriativo: objetivoCriativoAtivo,
+    localAtual: localEfetivo,
+    localInicial,
   });
   avisos.push(...avaliacaoObjetivo.avisos);
   if (avaliacaoObjetivo.concluiu) {
     alteracoes.objetivoConcluido = true;
+  }
+  if (avaliacaoObjetivo.bloqueioLocal) {
+    alteracoes.objetivoBloqueioLocal = {
+      ...avaliacaoObjetivo.bloqueioLocal,
+      localId: localEfetivo.id || localAtualId,
+    };
   }
   if (!objetivoCriativoAtivo && etapasObjetivo.length > 0) {
     alteracoes.progressoObjetivo = {
@@ -571,13 +598,8 @@ export function validarMundo(mundoAtual, mudancasMundo = {}, contexto = {}) {
     avisos.push('O evento do turno era inválido e foi ignorado.');
   }
 
-  if (
-    Object.prototype.hasOwnProperty.call(mudancasMundo, 'localAtual') &&
-    mudancasMundo.localAtual !== null &&
-    mudancasMundo.localAtual !== undefined &&
-    String(mudancasMundo.localAtual).trim()
-  ) {
-    const ilha = resolverIlha(mudancasMundo.localAtual, contexto);
+  if (temPropostaLocal) {
+    const ilha = localProposto;
     if (ilha) {
       if (ilha.id !== novo.jogador.localAtual) {
         novo.jogador.localAtual = ilha.id;

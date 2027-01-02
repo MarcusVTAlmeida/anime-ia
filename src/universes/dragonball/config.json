@@ -13,7 +13,11 @@
     {
       "id": "cacada-pelo-universo",
       "titulo": "Caçada pelo universo",
-      "descricao": "Viaje por pelo menos um lugar distante (cidade, deserto, planeta ou nave) atrás das próximas Esferas. O rival usa capangas ou um exército; enfrente-o ou supere-o em astúcia, com treino e aliados crescendo."
+      "descricao": "Viaje por pelo menos um lugar distante (cidade, deserto, planeta ou nave) atrás das próximas Esferas. O rival usa capangas ou um exército; enfrente-o ou supere-o em astúcia, com treino e aliados crescendo.",
+      "condicaoLocal": {
+        "descricao": "Fora do local onde a cacada comecou (outra cidade, deserto, planeta ou nave)",
+        "foraDoInicio": true
+      }
     },
     {
       "id": "duelo-pela-ultima",

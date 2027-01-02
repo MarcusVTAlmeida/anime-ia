@@ -588,7 +588,10 @@ function escolherVinculo(situacao, rng) {
 function escolherLocal({ universo, ponto, vinculo, mundo, rng }) {
   const mares = MARES_POR_PONTO[ponto.id] || [];
   const canonicos = ILHAS.filter(
-    ilha => ilha.verificar !== true && mares.includes(ilha.mar),
+    ilha =>
+      ilha.verificar !== true &&
+      ilha.id !== 'laugh-tale' &&
+      mares.includes(ilha.mar),
   );
   const originais = (Array.isArray(universo?.locais) ? universo.locais : [])
     .map(local => ({ ...local, original: true }));

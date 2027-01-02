@@ -374,6 +374,17 @@
       "verificar": false,
       "revisaoWiki": "2026-11-09T20:37:22Z",
       "verificadoEm": "2026-11-24"
+    },
+    {
+      "id": "laugh-tale",
+      "nome": "Laugh Tale",
+      "mar": "New World",
+      "localizacao": "New World",
+      "descricao": "Ilha lendaria no fim da Grand Line, onde Gol D. Roger deixou o One Piece. So chega quem encontrar o caminho e o tesouro.",
+      "perigo": "Alto",
+      "verificar": false,
+      "revisaoWiki": null,
+      "verificadoEm": "2027-01-02"
     }
   ]
 }

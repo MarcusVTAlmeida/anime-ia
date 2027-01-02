@@ -13,7 +13,11 @@
     {
       "id": "nen-e-travessia",
       "titulo": "Nen, aliados e preparação",
-      "descricao": "Aprenda ou aperfeiçoe um Hatsu viajando com aliados e consiga um meio concreto de atravessar (patrocínio, mapa, nave ou guia). O rival ou a Trupe Fantasma cruza seu caminho e cobra um preço."
+      "descricao": "Aprenda ou aperfeiçoe um Hatsu viajando com aliados e consiga um meio concreto de atravessar (patrocínio, mapa, nave ou guia). O rival ou a Trupe Fantasma cruza seu caminho e cobra um preço.",
+      "condicaoLocal": {
+        "descricao": "Fora do local onde a jornada comecou, viajando com aliados",
+        "foraDoInicio": true
+      }
     },
     {
       "id": "cerco-a-expedicao",
@@ -24,6 +28,12 @@
       "id": "continente-escuro",
       "titulo": "O Continente Escuro em cena",
       "descricao": "No clímax jogável, o líder da expedição rival fica frente a frente com você na travessia: apresente uma escolha decisiva, faça o confronto final e a chegada ao Continente Escuro acontecerem em cena (resuma só a preparação), mostre o preço de firmar-se como Hunter lendário.",
+      "condicaoLocal": {
+        "descricao": "No Continente Escuro",
+        "termos": [
+          "continente escuro"
+        ]
+      },
       "requisitoConclusao": {
         "descricao": "chegar ao Continente Escuro e firmar-se como Hunter lendário em cena",
         "grupos": [
