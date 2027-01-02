@@ -36,6 +36,8 @@ import { concluirMissoes } from '../engine/missoes';
 import { validarMundo } from '../engine/worldRules';
 import {
   OBJETIVO_TURNOS_CRITICOS,
+  infoLocalDoUniverso,
+  localAtendeCondicaoLocal,
   normalizarEtapasObjetivo,
 } from '../engine/objetivoCentral';
 import {
@@ -152,6 +154,10 @@ function resultadoTemViolacaoGrave(resultado) {
     Array.isArray(resultado.violacoesGraves) &&
     resultado.violacoesGraves.length > 0
   );
+}
+
+function resultadoTemBloqueioLocal(resultado) {
+  return Boolean(resultado?.alteracoes?.objetivoBloqueioLocal);
 }
 
 function descreverViolacoes(resultado) {
@@ -1285,6 +1291,8 @@ export function GameProvider({ universoId, personagemId, children }) {
           ],
           personagem,
           universo,
+          inicio: campanha.inicio,
+          localInicial: campanha.inicio?.localId || null,
           pistas: campanha.pistas || [],
           segredos: campanha.segredos || [],
           objetivoCriativo: campanha.objetivoCriativo || '',
@@ -1353,16 +1361,65 @@ export function GameProvider({ universoId, personagemId, children }) {
         const naEtapaFinalObjetivo =
           etapasObjetivo.length > 0 &&
           etapaObjetivoAtual === etapasObjetivo.length - 1;
+        const etapaFinalObjetivo = naEtapaFinalObjetivo
+          ? etapasObjetivo[etapasObjetivo.length - 1]
+          : null;
+        const localInicialObjetivo = campanha.inicio?.localId || null;
+
+        let tentouCorrecaoLocal = false;
+        if (resultadoTemBloqueioLocal(resultadoMundo) && !resposta.aviso) {
+          tentouCorrecaoLocal = true;
+          const bloqueio =
+            resultadoMundo.alteracoes.objetivoBloqueioLocal;
+          const etapaBloqueada =
+            etapasObjetivo[bloqueio.etapa] || etapaFinalObjetivo;
+          const tituloBloqueado =
+            etapaBloqueada?.titulo || 'etapa atual';
+          const promptLocal = `${prompt}\n\nCORREÇÃO OBRIGATÓRIA DO OBJETIVO (local): a etapa atual "${tituloBloqueado}" exige outro local (${bloqueio.descricao}), mas o protagonista está em ${bloqueio.localNome}. Reescreva o turno SEM marcar "mundo.objetivoMarco" nem "mundo.objetivoConcluido": mostre na cena e nas escolhas que é preciso viajar para cumprir a etapa (avise antes, ofereça uma escolha explícita de viajar ou desenvolva a preparação no local atual). Se a ação do jogador já for viajar para esse destino, narre a viagem e a chegada em cena; só então, se a etapa for realmente cumprida ali, marque o marco.`;
+          try {
+            const respostaLocal = await chamarIA(promptLocal);
+            const resultadoLocal = validarRespostaDoMundo(respostaLocal);
+            if (
+              respostaLocal &&
+              !respostaLocal.aviso &&
+              !resultadoTemViolacaoGrave(resultadoLocal) &&
+              !resultadoTemBloqueioLocal(resultadoLocal)
+            ) {
+              resposta = respostaLocal;
+              resultadoMundo = resultadoLocal;
+              mundoFinal = resultadoLocal.mundo;
+              avisosMundo.push(...(resultadoLocal.avisos || []));
+              avisosMundo.push(
+                'O objetivo não podia avançar neste local; o narrador conduziu a cena para a viagem.',
+              );
+            }
+          } catch {
+            // Mantém o turno original se a correção de local falhar.
+          }
+        }
+
+        const localFinalAposCorrecao = infoLocalDoUniverso(
+          universo,
+          mundoFinal?.jogador?.localAtual || campanha.localAtual,
+        );
+        const etapaFinalPermitida = localAtendeCondicaoLocal(
+          etapaFinalObjetivo?.condicaoLocal,
+          localFinalAposCorrecao,
+          localInicialObjetivo,
+        );
         if (
           naEtapaFinalObjetivo &&
           turnosObjetivo + 1 >= OBJETIVO_TURNOS_CRITICOS &&
-          !resultadoMundo.alteracoes?.progressoObjetivo?.avancou
+          !resultadoMundo.alteracoes?.progressoObjetivo?.avancou &&
+          (etapaFinalPermitida || !tentouCorrecaoLocal)
         ) {
-          const etapaFinal = etapasObjetivo[etapasObjetivo.length - 1];
+          const etapaFinal = etapaFinalObjetivo;
           const requisitoFinal = etapaFinal.requisitoConclusao?.descricao
             ? ` Para concluir, o evento e "objetivoMarco" devem mostrar em cena: ${etapaFinal.requisitoConclusao.descricao}.`
             : '';
-          const promptClimax = `${prompt}\n\nCORREÇÃO OBRIGATÓRIA DO OBJETIVO (o jogador está há ${turnosObjetivo + 1} turnos na etapa final "${etapaFinal.titulo}" sem avanço): a resposta anterior ignorou o aviso CRÍTICO e continuou uma subtrama menor. Reescreva o turno para que a ficção convirja e cumpra a etapa final AGORA: ${etapaFinal.descricao}${requisitoFinal} Você tem autorização para resumir um intervalo de tempo (dias, semanas, meses ou anos) em uma frase, se necessário, sem pedir nova confirmação ao jogador. Se a ação do jogador não for claramente contrária ao objetivo, faça o desfecho acontecer neste turno (a nomeação, conquista, chegada ou proclamação ocorre) e mostre o momento decisivo em cena, com o antagonista/obstáculo frente a frente, diálogo e consequência — sem resumir o clímax em burocracia; narre as consequências e preencha "mundo.objetivoMarco" e "mundo.objetivoConcluido": true com um "mundo.evento" concreto. Se a ação do jogador for claramente contrária, mostre o custo e inclua nas "escolhas" uma opção direta e decisiva para cumprir a etapa no próximo turno.`;
+          const promptClimax = etapaFinalPermitida
+            ? `${prompt}\n\nCORREÇÃO OBRIGATÓRIA DO OBJETIVO (o jogador está há ${turnosObjetivo + 1} turnos na etapa final "${etapaFinal.titulo}" sem avanço): a resposta anterior ignorou o aviso CRÍTICO e continuou uma subtrama menor. Reescreva o turno para que a ficção convirja e cumpra a etapa final AGORA: ${etapaFinal.descricao}${requisitoFinal} Você tem autorização para resumir um intervalo de tempo (dias, semanas, meses ou anos) em uma frase, se necessário, sem pedir nova confirmação ao jogador. Se a ação do jogador não for claramente contrária ao objetivo, faça o desfecho acontecer neste turno (a nomeação, conquista, chegada ou proclamação ocorre) e mostre o momento decisivo em cena, com o antagonista/obstáculo frente a frente, diálogo e consequência — sem resumir o clímax em burocracia; narre as consequências e preencha "mundo.objetivoMarco" e "mundo.objetivoConcluido": true com um "mundo.evento" concreto. Se a ação do jogador for claramente contrária, mostre o custo e inclua nas "escolhas" uma opção direta e decisiva para cumprir a etapa no próximo turno.`
+            : `${prompt}\n\nCORREÇÃO OBRIGATÓRIA DO OBJETIVO (local): o jogador está há ${turnosObjetivo + 1} turnos na etapa final "${etapaFinal.titulo}" sem avanço, mas essa etapa exige outro local (${etapaFinal.condicaoLocal?.descricao || 'outro local'}), e o protagonista está em ${localFinalAposCorrecao?.nome || localFinalAposCorrecao?.id || campanha.localAtual}. NÃO conclua a etapa aqui: resuma a preparação e faça a ficção convergir para a viagem — mostre o caminho ou destino e ofereça uma escolha explícita de viajar; se a ação do jogador já for viajar para lá, narre a viagem e a chegada em cena. Não marque "mundo.objetivoMarco" nem "mundo.objetivoConcluido" se o protagonista não chegar ao local exigido neste turno.`;
           let respostaClimax = null;
           try {
             respostaClimax = await chamarIA(promptClimax);
@@ -1373,7 +1430,8 @@ export function GameProvider({ universoId, personagemId, children }) {
             const resultadoClimax = validarRespostaDoMundo(respostaClimax);
             if (
               !respostaClimax.aviso &&
-              !resultadoTemViolacaoGrave(resultadoClimax)
+              !resultadoTemViolacaoGrave(resultadoClimax) &&
+              !resultadoTemBloqueioLocal(resultadoClimax)
             ) {
               resposta = respostaClimax;
               resultadoMundo = resultadoClimax;
@@ -1392,7 +1450,10 @@ export function GameProvider({ universoId, personagemId, children }) {
           const respostaAvanco = await chamarIA(promptAvanco);
           const resultadoAvanco = validarRespostaDoMundo(respostaAvanco);
 
-          if (!resultadoTemViolacaoGrave(resultadoAvanco)) {
+          if (
+            !resultadoTemViolacaoGrave(resultadoAvanco) &&
+            !resultadoTemBloqueioLocal(resultadoAvanco)
+          ) {
             resposta = respostaAvanco;
             resultadoMundo = resultadoAvanco;
             mundoFinal = resultadoAvanco.mundo;
@@ -1441,14 +1502,15 @@ export function GameProvider({ universoId, personagemId, children }) {
           repetiuTipoRitmo;
         if (cenaParadaRitmo && !resposta.aviso) {
           const motivoRitmo = `Os últimos turnos repetiram cenas do tipo "${tipoAtualRitmo}"`;
-          const promptRitmo = `${prompt}\n\nVIRADA DE CENA (ritmo): ${motivoRitmo}. Reescreva este turno com uma virada concreta dentro do contexto: o antagonista age, uma pista ou convite chega, ou o protagonista avança o objetivo com um evento concreto; só mude o local se a história pedir e se a ação do jogador ou a narrativa mostrar a viagem e a chegada — nunca teletransporte o protagonista nem ignore a ação escolhida. Ofereça escolhas com métodos diferentes (ação direta/movimento, custo social/astúcia, risco) e não repita negociação/investigação no mesmo lugar.`;
+          const promptRitmo = `${prompt}\n\nVIRADA DE CENA (ritmo): ${motivoRitmo}. Reescreva este turno com uma virada concreta dentro do contexto: o antagonista age, uma pista ou convite chega, ou o protagonista avança o objetivo com um evento concreto; só mude o local se a história pedir e se a ação do jogador ou a narrativa mostrar a viagem e a chegada — nunca teletransporte o protagonista nem ignore a ação escolhida. Ofereça escolhas com métodos diferentes (ação direta/movimento, custo social/astúcia, risco) e não repita negociação/investigação no mesmo lugar. Respeite o local exigido pela etapa atual do objetivo: não conclua a etapa em local que não permite, mostrando em vez disso a viagem ou a preparação.`;
           try {
             const respostaRitmo = await chamarIA(promptRitmo);
             const resultadoRitmo = validarRespostaDoMundo(respostaRitmo);
             if (
               respostaRitmo &&
               !respostaRitmo.aviso &&
-              !resultadoTemViolacaoGrave(resultadoRitmo)
+              !resultadoTemViolacaoGrave(resultadoRitmo) &&
+              !resultadoTemBloqueioLocal(resultadoRitmo)
             ) {
               resposta = respostaRitmo;
               resultadoMundo = resultadoRitmo;

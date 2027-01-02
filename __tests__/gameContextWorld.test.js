@@ -501,7 +501,7 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     const mundo = criarEstadoInicial('romance-dawn', AGORA, {
       seed: 'seed-objetivo-normal',
     });
-    mundo.jogador.localAtual = campanha.localAtual;
+    mundo.jogador.localAtual = 'laugh-tale';
 
     await salvarPersonagem(personagem);
     await salvarCampanha(campanha);
@@ -624,6 +624,119 @@ describe('GameContext — seed e compatibilidade do mundo', () => {
     expect(campanhaSalva.epilogo).toBeTruthy();
     expect(campanhaSalva.objetivoConcluido).toBe(true);
     expect(campanhaSalva.objetivoEtapa).toBe(4);
+  });
+
+  test('objetivo bloqueado por local e reescrito uma vez e avanca ao viajar', async () => {
+    const { personagem, campanha } = criarSessaoBase();
+    campanha.inicio.localId = 'foosha-village';
+    campanha.localAtual = 'foosha-village';
+    campanha.objetivoEtapa = 1;
+    campanha.objetivoTurnosSemAvanco = 2;
+    campanha.objetivoUltimoMarco = 'Preparo concluido.';
+    campanha.aberturaIA = {
+      status: 'local',
+      origem: 'local',
+      geradaEm: null,
+      narrativa: campanha.inicio.abertura,
+      escolhas: campanha.inicio.escolhas,
+      aviso: null,
+    };
+    const mundo = criarEstadoInicial('romance-dawn', AGORA, {
+      seed: 'seed-objetivo-local',
+    });
+    mundo.jogador.localAtual = 'foosha-village';
+
+    await salvarPersonagem(personagem);
+    await salvarCampanha(campanha);
+    await salvarMundo('onepiece', personagem.id, mundo);
+    await renderizarSessao(personagem.id);
+
+    const respostaBase = {
+      narrativa: 'A aventura continua.',
+      escolhas: ['Seguir.'],
+      mudancas: { vida: 0, itens: [] },
+      mundo: {
+        localAtual: null,
+        npcs: [],
+        frutaComida: null,
+        haki: {},
+        recompensa: null,
+        objetivoAtual: null,
+        proximoPasso: null,
+        pistas: [],
+        segredoRevelado: null,
+        objetivoMarco: 'Encontrou o primeiro Poneglyph.',
+        objetivoRetrocesso: false,
+        objetivoConcluido: false,
+        evento: 'O jogador encontrou o primeiro Poneglyph.',
+        eventoTipo: 'investigacao',
+        eventoCausaId: null,
+        eventoOrigem: 'jogador',
+        eventoPersonagens: [],
+        eventoId: null,
+      },
+    };
+    const respostaNoLugarErrado = {
+      ...respostaBase,
+      narrativa: 'No porto de Foosha, voce encontra um Poneglyph escondido.',
+    };
+    const respostaViajando = {
+      ...respostaBase,
+      narrativa:
+        'Voce atravessa o mar ate Arabasta e encontra o primeiro Poneglyph.',
+      mundo: { ...respostaBase.mundo, localAtual: 'arabasta' },
+    };
+
+    const promptsEnviados = [];
+    let postCount = 0;
+    global.fetch = jest.fn().mockImplementation((url, opcoes = {}) => {
+      if (opcoes.method !== 'POST') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            principal: 'modelo-status',
+            ordem: ['modelo-status'],
+          }),
+        });
+      }
+      postCount += 1;
+      promptsEnviados.push(String(opcoes.body || ''));
+      const corpoResposta =
+        postCount === 1 ? respostaNoLugarErrado : respostaViajando;
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({
+          choices: [{ message: { content: JSON.stringify(corpoResposta) } }],
+        }),
+      });
+    });
+    configurarFirebase({
+      auth: () => ({
+        currentUser: { getIdToken: jest.fn(async () => 'token-local') },
+      }),
+    });
+    configurarIA({
+      modo: 'remoto',
+      proxyUrl: 'https://proxy.exemplo/v1',
+      timeoutMs: 30000,
+    });
+
+    let resultado;
+    await ReactTestRenderer.act(async () => {
+      resultado = await ultimoContexto.executarTurno('Seguir uma pista.');
+    });
+
+    expect(resultado.ok).toBe(true);
+    expect(postCount).toBe(2);
+    expect(promptsEnviados[1]).toContain(
+      'CORREÇÃO OBRIGATÓRIA DO OBJETIVO (local)',
+    );
+    expect(ultimoContexto.campanha.objetivoEtapa).toBe(2);
+    expect(ultimoContexto.mundo.jogador.localAtual).toBe('arabasta');
+    expect(await carregarMundo('onepiece', personagem.id)).toBeTruthy();
   });
 
   test('campanha nova recebe a abertura da IA com a base completa e mantém o turno zero', async () => {
