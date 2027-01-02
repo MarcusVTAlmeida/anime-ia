@@ -438,39 +438,6 @@ export function contarTurnosNoMesmoLocal(diario, localId) {
   return total;
 }
 
-export const LIMITE_MIN_TURNOS_LOCAL = 2;
-export const LIMITE_MAX_TURNOS_LOCAL = 5;
-
-function hashEstadiaLocal(texto) {
-  let hash = 7;
-  for (let i = 0; i < texto.length; i += 1) {
-    hash = (hash * 31 + texto.charCodeAt(i)) % 2147483647;
-  }
-  return hash;
-}
-
-/**
- * Limite de turnos desta estadia no local atual, sorteado de forma estável
- * (mesmo seed + local + início da estadia = mesmo limite) entre 2 e 5 turnos.
- * Muda quando o jogador troca de local e volta depois.
- */
-export function limiteTurnosNoLocal({
-  seed = 'animeia',
-  localId = '',
-  diario = [],
-  turnosNoLocal = null,
-} = {}) {
-  const eventos = normalizarEventos(Array.isArray(diario) ? diario : []);
-  const turnos =
-    turnosNoLocal === null || turnosNoLocal === undefined
-      ? contarTurnosNoMesmoLocal(eventos, localId)
-      : Math.max(0, Number(turnosNoLocal) || 0);
-  const inicioEstadia = Math.max(0, eventos.length - turnos);
-  const faixa = LIMITE_MAX_TURNOS_LOCAL - LIMITE_MIN_TURNOS_LOCAL + 1;
-  const base = hashEstadiaLocal(`${seed}|${localId}|${inicioEstadia}`);
-  return LIMITE_MIN_TURNOS_LOCAL + (base % faixa);
-}
-
 function formatarDiario(diario, limite = LIMITE_DIARIO_PROMPT) {
   const eventos = normalizarEventos(
     Array.isArray(diario) ? diario : [],
@@ -1058,22 +1025,6 @@ export function montarPrompt({
   const diario = campanha?.diario?.length
     ? campanha.diario
     : mundo?.eventos || [];
-  const localAtualId =
-    mundo?.jogador?.localAtual ||
-    localAtual ||
-    campanha?.localAtual ||
-    campanha?.inicio?.localId ||
-    null;
-  const turnosNoLocal = contarTurnosNoMesmoLocal(diario, localAtualId);
-  const seedEstadia =
-    campanha?.seed || campanha?.inicio?.seed || campanha?.id || 'animeia';
-  const limiteTurnosLocal = limiteTurnosNoLocal({
-    seed: seedEstadia,
-    localId: localAtualId,
-    diario,
-    turnosNoLocal,
-  });
-  const nomeLocalAtual = local?.nome || localAtualId || 'local atual';
   const resumoDaHistoria =
     campanha?.resumoDaHistoria || contexto.resumo || '';
   const inicio = campanha?.inicio || null;
@@ -1215,13 +1166,13 @@ export function montarPrompt({
 - Aliados que acompanham o protagonista ficam com ele até uma separação narrada; não os devolva a navios/prisões nem mude quem está em cena sem explicação.`,
     `REGRAS DE HISTÓRIA E AVANÇO:
 - ARCO DE ANIME: conte em atos — incidente incitante pessoal, chamado à aventura, viagem, aliados/tripulação, antagonista ativo com plano, reviravolta, clímax jogável e consequência. Cada etapa oculta é um ato; personagens, técnicas, facções e locais icônicos agem como personagens, não figurantes.
-- VIAGEM E RITMO: faça a trama avançar e mude de cenário quando houver motivo; cada local tem um limite sorteado de 2 a 5 turnos (o alerta de VIRADA DE CENA avisa quando o tempo se esgota). Quando o limite se esgotar, a cena seguinte DEVE trazer uma virada concreta (o antagonista age, uma pista ou convite chega, ou surge uma escolha explícita de viajar). Só mude "mundo.localAtual" se a ação do jogador ou uma viagem narrada em cena levar o protagonista a outro local; nunca o teletransporte nem ignore a ação escolhida. Resuma deslocamentos e preparações em 1 frase e corte para a próxima decisão ou conflito; nunca gaste mais de 1 cena em burocracia, espera ou investigação local.
+- VIAGEM E RITMO (CONTEXTO): mude de cenário apenas quando a história pedir — objetivo, missão, pista, ameaça, viagem escolhida pelo jogador ou acontecimento que force a saída. Não há prazo nem contagem de turnos para sair: se o local atual é o palco certo para o objetivo (ex.: treinar ou competir na própria vila para se tornar Kage, investigar a mesma cidade, acompanhar a tripulação), fique nele e faça a trama avançar com eventos, aliados, antagonista e desafios locais. Se a cena pedir viagem, avise antes: deixe claro na narrativa e/ou ofereça uma escolha explícita de viajar ("Viajar para ..."). Só mude "mundo.localAtual" quando a ação do jogador for de viagem/deslocamento ou quando uma viagem narrada em cena (fuga, captura, salto de tempo) levar o protagonista a outro local; se o jogador escolher ficar, respeite a escolha e traga o próximo evento até ele. Nunca teletransporte o protagonista. Resuma deslocamentos em 1 frase e corte para a próxima decisão ou conflito; não gaste cenas em burocracia, espera ou investigação repetitiva.
 - INVESTIGAÇÃO CURTA: o mistério local é só o gatilho. Resolva-o em 1-2 turnos, transforme a pista em ameaça maior ou chamado para viajar e mostre o antagonista agindo (emboscada, roubo, ultimato, cerco ou oferta). Sem burocracia (selos, cera, listas, registros, papéis ou cargos menores).
 - TRIPULAÇÃO E ALIADOS: traga cedo 1-2 aliados ou rivais com nome, desejo e agenda própria; eles viajam, cobram, discordam e podem mudar de lado. A equipe cresce a cada ato e tem voz nas decisões.
 - ANTAGONISTA ATIVO: o antagonista/força maior tem rosto, plano e iniciativa desde o primeiro ato; age entre turnos (ataca, rouba, chantageia, fecha rotas, manda capangas), reage às escolhas e chega ao clímax como ameaça concreta.
 - CONSEQUÊNCIAS REAIS: violência dói, erros custam caro, aliados cobram, inimigos retaliam; sem soluções mágicas ou promoções absurdas.
 - CLÍMAX JOGÁVEL: o último ato é confronto em cena, não resumo. O antagonista/obstáculo final fica frente a frente com o jogador e age — não apenas observa ou recua. A escolha decisiva deve enfrentá-lo, enganá-lo ou pactuar com custo; só no turno seguinte, após a ação do jogador, mostre o desfecho em cena e marque "objetivoConcluido": true. Não resuma o clímax nem o deixe para o epílogo; resuma só a preparação.
-- ROTAÇÃO DE CENAS: alterne os tipos de cena e nunca repita o mesmo em turnos seguidos: viagem/novo local, aliado ou NPC novo, confronto social (negociação, traição, ameaça), descoberta curta, ação/combate e consequência do antagonista. Se os últimos turnos foram de investigação ou negociação no mesmo lugar, este turno deve ser de viagem, reviravolta ou ação.
+- ROTAÇÃO DE CENAS: alterne os tipos de cena e nunca repita o mesmo em turnos seguidos: viagem/novo local (quando a história pedir), aliado ou NPC novo, confronto social (negociação, traição, ameaça), descoberta curta, ação/combate e consequência do antagonista. Se os últimos turnos foram de investigação ou negociação no mesmo lugar, traga uma reviravolta, ação ou uma escolha explícita de viajar — mas só troque de local se a história pedir e a ação do jogador ou a narrativa mostrarem a viagem e a chegada.
 - ESCOLHAS VARIADAS: 1-3 opções com métodos realmente diferentes (ação direta/movimento, confronto, astúcia/risco, custo social, proteção/fuga), com trade-offs reais, sem indicar a certa ou a errada e sem repetir as opções ou verbos do turno anterior (não ofereça de novo "negociar", "investigar" ou "recuar" logo em seguida). No máximo 1 opção de examinar/negociar; pelo menos 1 de ação direta, viagem ou confronto. O protagonista decide e age, não pede permissão a cada passo.
 - Conflitos sociais e capangas menores se resolvem em cena com custo/efeito, sem abrir combate por turnos; reserve o combate do motor para duelos relevantes.
 ${regraCampanha}
@@ -1245,11 +1196,6 @@ ${regraEscolhas}
       termos,
       essencial ? 700 : ultraCompacto ? 850 : completo ? 2600 : 1800,
     ),
-    turnosNoLocal >= limiteTurnosLocal
-      ? `VIRADA DE CENA OBRIGATÓRIA (${turnosNoLocal} turnos em ${nomeLocalAtual}; limite deste local: ${limiteTurnosLocal}): NÃO continue apenas no mesmo cenário. Traga agora uma virada concreta: o antagonista age, uma pista ou convite chega, ou ofereça uma escolha explícita de viajar. Só informe "mundo.localAtual" com outro local válido (diferente de ${localAtualId}) se a ação do jogador ou a narrativa mostrar a viagem e a chegada; se o jogador escolher ficar, respeite a escolha e traga o evento até ele. Não teletransporte o protagonista.`
-      : turnosNoLocal === limiteTurnosLocal - 1
-        ? `RITMO (${turnosNoLocal} de ${limiteTurnosLocal} turnos em ${nomeLocalAtual}): prepare a saída ou uma virada do antagonista; a próxima cena deve trazer uma novidade concreta, sem teletransportar o protagonista contra a escolha dele.`
-        : '',
     memoriaPersistente,
     baseParaPrompt,
     `FICHA DO JOGADOR:\nNome: ${personagem.nome}\nEstilo: ${formatarEstilo(

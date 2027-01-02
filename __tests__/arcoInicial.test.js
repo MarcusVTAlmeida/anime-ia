@@ -1,10 +1,4 @@
-import {
-  LIMITE_MAX_TURNOS_LOCAL,
-  LIMITE_MIN_TURNOS_LOCAL,
-  limiteTurnosNoLocal,
-  montarPrompt,
-  montarPromptAbertura,
-} from '../src/ai/promptBuilder';
+import { montarPrompt, montarPromptAbertura } from '../src/ai/promptBuilder';
 import { obterGanchosArco } from '../src/engine/arcoInicial';
 import { criarCampanha, criarPersonagem } from '../src/engine/estado';
 import { getUniverso } from '../src/universes';
@@ -143,7 +137,7 @@ describe('inícios e etapas como arcos de anime', () => {
     }
   });
 
-  test('alerta de ritmo aparece após turnos no mesmo local e exige virada sem teletransporte', () => {
+  test('viagem depende do contexto e não existe prazo de turnos para sair do local', () => {
     const universo = getUniverso('onepiece');
     const personagem = personagemDe(universo);
     const inicio = universo.knowledge.criarInicioCampanha({
@@ -155,91 +149,35 @@ describe('inícios e etapas como arcos de anime', () => {
     const campanha = criarCampanha({ universo, personagem, inicio });
     const mundo = mundoDe(universo, personagem, inicio, campanha);
     const local = mundo?.jogador?.localAtual || campanha.localAtual;
-    const criarDiario = quantidade =>
-      Array.from({ length: quantidade }, (_, indice) => ({
-        ordem: indice + 1,
-        tipo: 'investigacao',
-        resumo: `Evento local ${indice + 1}`,
-        personagens: [],
-        local,
-        em: new Date(AGORA).toISOString(),
-      }));
+    const diario = Array.from({ length: 8 }, (_, indice) => ({
+      ordem: indice + 1,
+      tipo: indice % 2 === 0 ? 'investigacao' : 'social',
+      resumo: `Evento local ${indice + 1}`,
+      personagens: [],
+      local,
+      em: new Date(AGORA + indice * 60000).toISOString(),
+    }));
 
-    const semAlerta = montarPrompt({
+    const prompt = montarPrompt({
       universo,
       personagem,
       memoria: campanha.memoria,
-      acao: 'Seguir viagem.',
+      acao: 'Treinar mais um dia na vila.',
       localAtual: local,
       missoes: campanha.missoes,
       mundo,
-      campanha: { ...campanha, diario: criarDiario(1) },
+      campanha: { ...campanha, diario },
     });
-    expect(semAlerta).not.toContain('VIRADA DE CENA OBRIGATÓRIA');
 
-    const comAlerta = montarPrompt({
-      universo,
-      personagem,
-      memoria: campanha.memoria,
-      acao: 'Seguir viagem.',
-      localAtual: local,
-      missoes: campanha.missoes,
-      mundo,
-      campanha: { ...campanha, diario: criarDiario(5) },
-    });
-    expect(comAlerta).toContain('VIRADA DE CENA OBRIGATÓRIA');
-    expect(comAlerta).toContain('respeite a escolha');
-    expect(comAlerta).not.toContain('mude de local neste turno');
-    expect(comAlerta).toMatch(/5 turnos em/);
-    expect(comAlerta).toContain('Aliados que acompanham o protagonista');
-    expect(comAlerta).toContain('frente a frente');
-    expect(comAlerta.length).toBeLessThanOrEqual(30000);
-  });
-
-  test('limite de turnos por local é sorteado entre 2 e 5 e estável na mesma estadia', () => {
-    const diarioDe = (quantidade, local = 'foosha-village') =>
-      Array.from({ length: quantidade }, (_, indice) => ({
-        ordem: indice + 1,
-        tipo: 'social',
-        resumo: `Evento ${indice + 1}`,
-        personagens: [],
-        local,
-        em: new Date(AGORA + indice * 60000).toISOString(),
-      }));
-
-    const limites = new Set();
-    for (let indice = 0; indice < 40; indice += 1) {
-      const limite = limiteTurnosNoLocal({
-        seed: `seed-${indice}`,
-        localId: 'foosha-village',
-        diario: diarioDe(3),
-      });
-      expect(limite).toBeGreaterThanOrEqual(LIMITE_MIN_TURNOS_LOCAL);
-      expect(limite).toBeLessThanOrEqual(LIMITE_MAX_TURNOS_LOCAL);
-      limites.add(limite);
-    }
-    expect(limites.size).toBeGreaterThanOrEqual(2);
-
-    const mesmaEstadia = [2, 3, 4, 5].map(quantidade =>
-      limiteTurnosNoLocal({
-        seed: 'seed-estavel',
-        localId: 'foosha-village',
-        diario: diarioDe(quantidade),
-      }),
-    );
-    expect(new Set(mesmaEstadia).size).toBe(1);
-
-    const outraEstadia = [
-      ...diarioDe(3, 'foosha-village'),
-      ...diarioDe(2, 'gecko-islands'),
-      ...diarioDe(1, 'foosha-village'),
-    ];
-    const limiteDepois = limiteTurnosNoLocal({
-      seed: 'seed-estavel',
-      localId: 'foosha-village',
-      diario: outraEstadia,
-    });
-    expect(limiteDepois).toBeGreaterThanOrEqual(LIMITE_MIN_TURNOS_LOCAL);
-    expect(limiteDepois).toBeLessThanOrEqual(LIMITE_MAX_TURNOS_LOCAL);
+    expect(prompt).toContain('VIAGEM E RITMO (CONTEXTO)');
+    expect(prompt).toContain('Não há prazo nem contagem de turnos para sair');
+    expect(prompt).toContain('se tornar Kage');
+    expect(prompt).toContain('avise antes');
+    expect(prompt).toContain('respeite a escolha');
+    expect(prompt).not.toContain('VIRADA DE CENA OBRIGATÓRIA');
+    expect(prompt).not.toContain('limite sorteado');
+    expect(prompt).toContain('Aliados que acompanham o protagonista');
+    expect(prompt).toContain('frente a frente');
+    expect(prompt.length).toBeLessThanOrEqual(30000);
   });
 });

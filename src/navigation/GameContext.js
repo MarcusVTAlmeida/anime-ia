@@ -15,8 +15,6 @@ import {
   registrarTurno,
 } from '../ai/memory';
 import {
-  contarTurnosNoMesmoLocal,
-  limiteTurnosNoLocal,
   montarPrompt,
   montarPromptAbertura,
   montarPromptEpilogo,
@@ -1409,29 +1407,12 @@ export function GameProvider({ universoId, personagemId, children }) {
           }
         }
 
-        // Ritmo e variedade: se a cena ficou parada no mesmo lugar ou repetindo
-        // o mesmo tipo de evento, pede uma virada ao narrador antes de aceitar.
+        // Ritmo e variedade: se a cena repetir o mesmo tipo de evento, pede
+        // uma virada ao narrador antes de aceitar — sem forçar troca de local.
         const localAntesRitmo =
           mundoAtual?.jogador?.localAtual || campanha.localAtual;
         const localDepoisRitmo =
           mundoFinal?.jogador?.localAtual || localAntesRitmo;
-        const diarioRitmo = campanha.diario?.length
-          ? campanha.diario
-          : mundoAtual?.eventos || [];
-        const turnosNoLocalRitmo = contarTurnosNoMesmoLocal(
-          diarioRitmo,
-          localAntesRitmo,
-        );
-        const limiteRitmoLocal = limiteTurnosNoLocal({
-          seed:
-            campanha.seed ||
-            campanha.inicio?.seed ||
-            campanha.id ||
-            'animeia',
-          localId: localAntesRitmo,
-          diario: diarioRitmo,
-          turnosNoLocal: turnosNoLocalRitmo,
-        });
         const avancouObjetivoRitmo = Boolean(
           resultadoMundo.alteracoes?.progressoObjetivo?.avancou,
         );
@@ -1457,20 +1438,10 @@ export function GameProvider({ universoId, personagemId, children }) {
           !avancouObjetivoRitmo &&
           !combateAgoraRitmo &&
           !mudouLocalRitmo &&
-          (turnosNoLocalRitmo >= limiteRitmoLocal || repetiuTipoRitmo);
+          repetiuTipoRitmo;
         if (cenaParadaRitmo && !resposta.aviso) {
-          const nomeLocalRitmo =
-            universo.knowledge?.getIsland?.(localAntesRitmo)?.nome ||
-            (universo.locais || []).find(
-              local => local.id === localAntesRitmo,
-            )?.nome ||
-            localAntesRitmo ||
-            'o local atual';
-          const motivoRitmo =
-            turnosNoLocalRitmo >= limiteRitmoLocal
-              ? `O jogador está há ${turnosNoLocalRitmo} turnos em ${nomeLocalRitmo} (limite deste local: ${limiteRitmoLocal})`
-              : `Os últimos turnos repetiram cenas do tipo "${tipoAtualRitmo}"`;
-          const promptRitmo = `${prompt}\n\nVIRADA DE CENA (ritmo): ${motivoRitmo}. Reescreva este turno com uma virada concreta: o antagonista age, uma pista ou convite chega, ou o protagonista avança o objetivo com um evento concreto; só mude o local se a ação do jogador ou a narrativa mostrar a viagem e a chegada, e nunca teletransporte o protagonista nem ignore a ação escolhida. Ofereça escolhas com métodos diferentes (ação direta/movimento, custo social/astúcia, risco) e não repita negociação/investigação no mesmo lugar.`;
+          const motivoRitmo = `Os últimos turnos repetiram cenas do tipo "${tipoAtualRitmo}"`;
+          const promptRitmo = `${prompt}\n\nVIRADA DE CENA (ritmo): ${motivoRitmo}. Reescreva este turno com uma virada concreta dentro do contexto: o antagonista age, uma pista ou convite chega, ou o protagonista avança o objetivo com um evento concreto; só mude o local se a história pedir e se a ação do jogador ou a narrativa mostrar a viagem e a chegada — nunca teletransporte o protagonista nem ignore a ação escolhida. Ofereça escolhas com métodos diferentes (ação direta/movimento, custo social/astúcia, risco) e não repita negociação/investigação no mesmo lugar.`;
           try {
             const respostaRitmo = await chamarIA(promptRitmo);
             const resultadoRitmo = validarRespostaDoMundo(respostaRitmo);
