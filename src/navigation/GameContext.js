@@ -61,6 +61,10 @@ import {
   notificarHistoriaPronta,
 } from '../services/notificacoesHistoria';
 import {
+  iniciarProgressoHistoria,
+  pararProgressoHistoria,
+} from '../services/progressoHistoria';
+import {
   carregarCampanha,
   carregarPersonagem,
   removerPersonagem,
@@ -879,9 +883,14 @@ export function GameProvider({ universoId, personagemId, children }) {
           if (ativo) {
             setPreparandoAbertura(true);
           }
+          iniciarProgressoHistoria({
+            tipo: 'abertura',
+            idioma: obterIdiomaGlobal(),
+          });
 
+          let abertura = null;
           try {
-            const abertura = await gerarAberturaComIA({
+            abertura = await gerarAberturaComIA({
               universo,
               universoId,
               personagem: personagemFinal,
@@ -895,17 +904,18 @@ export function GameProvider({ universoId, personagemId, children }) {
             if (ativo && abertura.modelo) {
               setModeloResposta(abertura.modelo);
             }
-            if (ativo && appEmSegundoPlano(AppState.currentState)) {
-              notificarHistoriaPronta({
-                tipo: 'abertura',
-                nome: abertura.personagem?.nome || personagemFinal?.nome,
-                idioma: obterIdiomaGlobal(),
-              }).catch(() => {});
-            }
           } finally {
+            pararProgressoHistoria();
             if (ativo) {
               setPreparandoAbertura(false);
             }
+          }
+          if (ativo && abertura && appEmSegundoPlano(AppState.currentState)) {
+            notificarHistoriaPronta({
+              tipo: 'abertura',
+              nome: abertura.personagem?.nome || personagemFinal?.nome,
+              idioma: obterIdiomaGlobal(),
+            }).catch(() => {});
           }
         }
 
@@ -1834,7 +1844,18 @@ export function GameProvider({ universoId, personagemId, children }) {
   // que a nova cena fica pronta (o turno é salvo normalmente pelo provider).
   const executarTurno = useCallback(
     async (acaoBruta, opcoes = {}) => {
-      const resultado = await executarTurnoBase(acaoBruta, opcoes);
+      // O serviço de primeiro plano mantém a geração viva se o app for
+      // minimizado; sem ele o sistema cancela a requisição em andamento.
+      iniciarProgressoHistoria({
+        tipo: 'turno',
+        idioma: obterIdiomaGlobal(),
+      });
+      let resultado;
+      try {
+        resultado = await executarTurnoBase(acaoBruta, opcoes);
+      } finally {
+        pararProgressoHistoria();
+      }
       if (resultado?.ok && appEmSegundoPlano(AppState.currentState)) {
         notificarHistoriaPronta({
           tipo: 'turno',

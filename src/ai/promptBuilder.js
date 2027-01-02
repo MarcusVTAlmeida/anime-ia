@@ -1174,7 +1174,7 @@ export function montarPrompt({
 - Aliados que acompanham o protagonista ficam com ele até uma separação narrada; não os devolva a navios/prisões nem mude quem está em cena sem explicação.`,
     `REGRAS DE HISTÓRIA E AVANÇO:
 - ARCO DE ANIME: conte em atos — incidente incitante pessoal, chamado à aventura, viagem, aliados/tripulação, antagonista ativo com plano, reviravolta, clímax jogável e consequência. Cada etapa oculta é um ato; personagens, técnicas, facções e locais icônicos agem como personagens, não figurantes.
-- VIAGEM E RITMO: faça a trama viajar de verdade; cada local dura no máximo 3 turnos. Ao completar 3 turnos no mesmo lugar, a cena seguinte DEVE ocorrer em outro local (com "mundo.localAtual" mudado) ou sofrer uma virada do antagonista com salto de tempo. Resuma deslocamentos e preparações em 1 frase e corte para a próxima decisão ou conflito; nunca gaste mais de 1 cena em burocracia, espera ou investigação local.
+- VIAGEM E RITMO: faça a trama avançar e mude de cenário quando houver motivo; cada local dura no máximo 3 turnos. Ao completar 3 turnos no mesmo lugar, a cena seguinte DEVE trazer uma virada concreta (o antagonista age, uma pista ou convite chega, ou surge uma escolha explícita de viajar). Só mude "mundo.localAtual" se a ação do jogador ou uma viagem narrada em cena levar o protagonista a outro local; nunca o teletransporte nem ignore a ação escolhida. Resuma deslocamentos e preparações em 1 frase e corte para a próxima decisão ou conflito; nunca gaste mais de 1 cena em burocracia, espera ou investigação local.
 - INVESTIGAÇÃO CURTA: o mistério local é só o gatilho. Resolva-o em 1-2 turnos, transforme a pista em ameaça maior ou chamado para viajar e mostre o antagonista agindo (emboscada, roubo, ultimato, cerco ou oferta). Sem burocracia (selos, cera, listas, registros, papéis ou cargos menores).
 - TRIPULAÇÃO E ALIADOS: traga cedo 1-2 aliados ou rivais com nome, desejo e agenda própria; eles viajam, cobram, discordam e podem mudar de lado. A equipe cresce a cada ato e tem voz nas decisões.
 - ANTAGONISTA ATIVO: o antagonista/força maior tem rosto, plano e iniciativa desde o primeiro ato; age entre turnos (ataca, rouba, chantageia, fecha rotas, manda capangas), reage às escolhas e chega ao clímax como ameaça concreta.
@@ -1205,9 +1205,9 @@ ${regraEscolhas}
       essencial ? 700 : ultraCompacto ? 850 : completo ? 2600 : 1800,
     ),
     turnosNoLocal >= 3
-      ? `MUDANÇA DE CENÁRIO OBRIGATÓRIA (${turnosNoLocal} turnos em ${nomeLocalAtual}): resuma a preparação em 1 frase e mude de local neste turno — informe em "mundo.localAtual" o id de outro local válido da base (diferente de ${localAtualId}) e narre a chegada, OU faça o antagonista agir em outro lugar com salto de tempo ("eventoTipo": "viagem"). Não continue no mesmo local nem ofereça de novo examinar/negociar no lugar.`
+      ? `VIRADA DE CENA OBRIGATÓRIA (${turnosNoLocal} turnos em ${nomeLocalAtual}): NÃO continue apenas no mesmo cenário. Traga agora uma virada concreta: o antagonista age, uma pista ou convite chega, ou ofereça uma escolha explícita de viajar. Só informe "mundo.localAtual" com outro local válido (diferente de ${localAtualId}) se a ação do jogador ou a narrativa mostrar a viagem e a chegada; se o jogador escolher ficar, respeite a escolha e traga o evento até ele. Não teletransporte o protagonista.`
       : turnosNoLocal === 2
-        ? `RITMO (2 turnos em ${nomeLocalAtual}): prepare a saída; a próxima cena deve mudar de cenário ou trazer uma virada do antagonista.`
+        ? `RITMO (2 turnos em ${nomeLocalAtual}): prepare a saída ou uma virada do antagonista; a próxima cena deve trazer uma novidade concreta, sem teletransportar o protagonista contra a escolha dele.`
         : '',
     memoriaPersistente,
     baseParaPrompt,
@@ -1315,7 +1315,7 @@ ${regraIdiomaNarrativa()}
 - "narrativa": segunda pessoa, com ritmo de cena de anime: comece com ação, fala ou imagem concreta (evite clima genérico); frases curtas, verbos fortes, 1 detalhe sensorial por parágrafo, diálogos com voz própria e corte seco no fim, sem resumo ou moral. Ações/conversas comuns: 1-2 parágrafos curtos (até ~400 caracteres); até 800 só em acontecimento decisivo. Nada de burocracia, listas ou explicações longas; não repita resumo, diário, ambiente ou contexto.
 - "escolhas": 1 a 3 opções curtas, distintas, coerentes e com métodos diferentes; não defina classe, poderes ou habilidades nelas.
 - "mudancas.vida": 0 seguro; -1 a -${ferimentoLeve} leve; -${ferimentoLeve + 1} a -${ferimentoSerio} sério; -${ferimentoSerio + 1} a -${limiteVida} letal (positivo só para cura real). "mudancas.itens": só obtidos de fato, até ${limiteItens}. Nunca altere atributos ou vida/inventário máximos; a morte só vale pelo estado validado.
-- "mundo.localAtual": id de ilha do contexto; null se não viajou.
+- - "mundo.localAtual": id de ilha do contexto somente se a cena narrar a viagem e a chegada a outro local; null se o protagonista ficou no mesmo local.
 - "mundo.npcs": só presentes/agindo. Canônico: "id" exato da lista; figurante: "procedural": true, "id" curto, "nome", "papel", "essencia"; "memoria" em 1 linha.
 - "mundo.frutaComida": só se consumiu/obteve ${termos.fruta.toLowerCase()} disponível; senão null. "mundo.haki": máx. 1 passo de ${termos.haki.toLowerCase()} por tipo; null/omita sem mudança. Poderes conquistados: registre no evento, respeite exclusividade, máx. 1 passo/turno.
 - "mundo.recompensa": novo valor absoluto (variação máx. 30.000.000), null se igual. "mundo.objetivoAtual"/"mundo.proximoPasso": curtos ou null se iguais.

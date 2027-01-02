@@ -137,7 +137,7 @@ describe('inícios e etapas como arcos de anime', () => {
     }
   });
 
-  test('alerta de ritmo aparece após turnos no mesmo local e exige mudança de cena', () => {
+  test('alerta de ritmo aparece após turnos no mesmo local e exige virada sem teletransporte', () => {
     const universo = getUniverso('onepiece');
     const personagem = personagemDe(universo);
     const inicio = universo.knowledge.criarInicioCampanha({
@@ -169,7 +169,7 @@ describe('inícios e etapas como arcos de anime', () => {
       mundo,
       campanha: { ...campanha, diario: criarDiario(2) },
     });
-    expect(semAlerta).not.toContain('MUDANÇA DE CENÁRIO OBRIGATÓRIA');
+    expect(semAlerta).not.toContain('VIRADA DE CENA OBRIGATÓRIA');
 
     const comAlerta = montarPrompt({
       universo,
@@ -181,7 +181,9 @@ describe('inícios e etapas como arcos de anime', () => {
       mundo,
       campanha: { ...campanha, diario: criarDiario(5) },
     });
-    expect(comAlerta).toContain('MUDANÇA DE CENÁRIO OBRIGATÓRIA');
+    expect(comAlerta).toContain('VIRADA DE CENA OBRIGATÓRIA');
+    expect(comAlerta).toContain('respeite a escolha');
+    expect(comAlerta).not.toContain('mude de local neste turno');
     expect(comAlerta).toMatch(/5 turnos em/);
     expect(comAlerta).toContain('Aliados que acompanham o protagonista');
     expect(comAlerta).toContain('frente a frente');

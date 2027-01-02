@@ -1,4 +1,5 @@
 import configuracaoPadrao from './config.json';
+import { requisicaoRede } from './httpIA';
 import { obterRespostaSimulada } from '../mocks';
 import { obterAuth } from '../services/firebase';
 import { MAX_CARACTERES_MARCO_OBJETIVO } from '../engine/objetivoCentral';
@@ -654,7 +655,7 @@ async function chamarRemotoUmaVez(payload, config) {
   try {
     const idToken = await obterIdTokenProxy();
 
-    const resposta = await fetch(config.proxyUrl, {
+    const resposta = await requisicaoRede(config.proxyUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
