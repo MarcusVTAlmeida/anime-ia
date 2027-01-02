@@ -117,6 +117,7 @@ describe('inícios e etapas como arcos de anime', () => {
 
       expect(prompt).toContain('ARCO DE ANIME');
       expect(prompt).toContain('VIAGEM E RITMO');
+      expect(prompt).toContain('Local x objetivo');
       expect(prompt).toContain('INVESTIGAÇÃO CURTA');
       expect(prompt).toContain('TRIPULAÇÃO E ALIADOS');
       expect(prompt).toContain('ANTAGONISTA ATIVO');
@@ -171,9 +172,11 @@ describe('inícios e etapas como arcos de anime', () => {
 
     expect(prompt).toContain('VIAGEM E RITMO (CONTEXTO)');
     expect(prompt).toContain('Não há prazo nem contagem de turnos para sair');
-    expect(prompt).toContain('se tornar Kage');
     expect(prompt).toContain('avise antes');
     expect(prompt).toContain('respeite a escolha');
+    expect(prompt).toContain('Local x objetivo');
+    expect(prompt).toContain('objetivoConcluido');
+    expect(prompt).toContain('Se não permitir');
     expect(prompt).not.toContain('VIRADA DE CENA OBRIGATÓRIA');
     expect(prompt).not.toContain('limite sorteado');
     expect(prompt).toContain('Aliados que acompanham o protagonista');
