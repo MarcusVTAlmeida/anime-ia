@@ -109,10 +109,15 @@ export function localAtendeCondicaoLocal(
       return false;
     }
   }
-  if (condicao.foraDoInicio && localInfo && localInicial) {
-    return (
-      normalizarParaBusca(localInfo.id) !== normalizarParaBusca(localInicial)
-    );
+  if (condicao.foraDoInicio) {
+    if (!localInfo || !normalizarParaBusca(localInfo.id)) {
+      return false;
+    }
+    if (localInicial) {
+      return (
+        normalizarParaBusca(localInfo.id) !== normalizarParaBusca(localInicial)
+      );
+    }
   }
   return true;
 }
@@ -325,6 +330,26 @@ export function avaliarProgressoObjetivo({
   let retrocedeu = false;
   let concluiu = false;
 
+  const condicaoEtapaAtual = lista[etapa]?.condicaoLocal || null;
+  const localNomeAtual =
+    (localEfetivoObjetivo &&
+      (localEfetivoObjetivo.nome || localEfetivoObjetivo.id)) ||
+    'local atual';
+  const localBloqueadoParaEtapa =
+    Boolean(condicaoEtapaAtual) &&
+    !localAtendeCondicaoLocal(
+      condicaoEtapaAtual,
+      localEfetivoObjetivo,
+      localInicial,
+    );
+  if ((marco || querConcluir) && localBloqueadoParaEtapa) {
+    bloqueioLocal = {
+      descricao: condicaoEtapaAtual.descricao,
+      localNome: localNomeAtual,
+      etapa,
+    };
+  }
+
   if (marco) {
     if (!evento) {
       avisos.push(
@@ -334,25 +359,9 @@ export function avaliarProgressoObjetivo({
       avisos.push(
         `Avanço do objetivo adiado: o caminho ainda precisa de preparação (mínimo de ${OBJETIVO_MIN_TURNOS_POR_ETAPA} turnos entre etapas).`,
       );
-    } else if (
-      lista[etapa]?.condicaoLocal &&
-      !localAtendeCondicaoLocal(
-        lista[etapa].condicaoLocal,
-        localEfetivoObjetivo,
-        localInicial,
-      )
-    ) {
-      const condicao = lista[etapa].condicaoLocal;
-      const localNome =
-        (localEfetivoObjetivo && (localEfetivoObjetivo.nome || localEfetivoObjetivo.id)) ||
-        "local atual";
-      bloqueioLocal = {
-        descricao: condicao.descricao,
-        localNome,
-        etapa,
-      };
+    } else if (localBloqueadoParaEtapa) {
       avisos.push(
-        `Avanço do objetivo ignorado: a etapa "${lista[etapa].titulo}" exige outro local (${condicao.descricao || "outro local"}); o protagonista está em ${localNome}. Mostre que é preciso viajar até lá antes de concluir.`,
+        `Avanço do objetivo ignorado: a etapa "${lista[etapa].titulo}" exige outro local (${condicaoEtapaAtual.descricao || 'outro local'}); o protagonista está em ${localNomeAtual}. Mostre que é preciso viajar até lá antes de concluir.`,
       );
     } else {
       const ehUltima = etapa === total - 1;

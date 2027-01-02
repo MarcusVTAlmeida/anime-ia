@@ -215,6 +215,8 @@ describe('objetivo central — regras de progresso', () => {
         objetivoRetrocesso: true,
         evento: 'O jogador concluiu a etapa apesar do custo.',
       },
+      localAtual: infoLocalDoUniverso(UNIVERSO, 'arabasta'),
+      localInicial: 'foosha-village',
     });
     expect(avancaEVence.avancou).toBe(true);
     expect(avancaEVence.retrocedeu).toBe(false);
@@ -908,6 +910,16 @@ describe('objetivo central - condicao de local', () => {
     expect(
       localAtendeCondicaoLocal(etapaKage.condicaoLocal, null, 'konohagakure'),
     ).toBe(false);
+    expect(
+      localAtendeCondicaoLocal(etapaViajar.condicaoLocal, null, 'konohagakure'),
+    ).toBe(false);
+    expect(
+      localAtendeCondicaoLocal(
+        etapaViajar.condicaoLocal,
+        { id: '', nome: '' },
+        'konohagakure',
+      ),
+    ).toBe(false);
     expect(localAtendeCondicaoLocal(null, null)).toBe(true);
   });
 
@@ -1072,5 +1084,59 @@ describe('objetivo central - condicao de local', () => {
         );
       }
     }
+  });
+
+  test('tentativa de objetivo no local errado bloqueia mesmo sem evento ou marco', () => {
+    const onepiece = getUniverso('onepiece');
+    const etapas = normalizarEtapasObjetivo(onepiece);
+    const preparo = {
+      etapa: etapas.length - 1,
+      turnosSemAvanco: OBJETIVO_MIN_TURNOS_POR_ETAPA - 1,
+      ultimoMarco: 'Etapa anterior.',
+    };
+    const localErrado = infoLocalDoUniverso(onepiece, 'foosha-village');
+    const evidencia = 'Chegou a Laugh Tale e encontrou o One Piece.';
+    const semEvento = avaliarProgressoObjetivo({
+      progressoAtual: preparo,
+      etapas,
+      mudancasMundo: {
+        objetivoMarco: evidencia,
+        objetivoConcluido: true,
+      },
+      localAtual: localErrado,
+      localInicial: 'foosha-village',
+    });
+    expect(semEvento.avancou).toBe(false);
+    expect(semEvento.bloqueioLocal?.descricao).toContain('Laugh Tale');
+
+    const soConclusao = avaliarProgressoObjetivo({
+      progressoAtual: preparo,
+      etapas,
+      mudancasMundo: { objetivoConcluido: true },
+      localAtual: localErrado,
+      localInicial: 'foosha-village',
+    });
+    expect(soConclusao.concluiu).toBe(false);
+    expect(soConclusao.bloqueioLocal?.descricao).toContain('Laugh Tale');
+
+    const mundo = mundoInicial();
+    mundo.jogador.localAtual = 'foosha-village';
+    const resultado = validarMundo(
+      mundo,
+      {
+        objetivoMarco: evidencia,
+        objetivoConcluido: true,
+      },
+      {
+        agora: AGORA,
+        universo: UNIVERSO,
+        acao: 'Entrar em Laugh Tale.',
+        progressoObjetivo: preparo,
+        localInicial: 'foosha-village',
+      },
+    );
+    expect(resultado.alteracoes.objetivoBloqueioLocal?.descricao).toContain(
+      'Laugh Tale',
+    );
   });
 });
